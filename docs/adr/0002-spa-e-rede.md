@@ -1,0 +1,27 @@
+# ADR 0002: Spa em grade e rede
+
+- Status: aceita, aprovada em 2026-12-25 (Lucas)
+- Data: 2026-12-25
+
+## Contexto
+Dezenas de coisas mudam ao mesmo tempo: clientes, toalhas, salas, funcionários e obra. Tudo isso acontece online e precisa ser guardado de um dia para o outro. A construção muda o caminho com gente andando.
+
+## Decisão
+1. O spa é uma grade. Terreno, sala, tapume e corredor ocupam casas inteiras; pessoas andam livres por cima.
+2. Cliente, objeto, sala, funcionário, obra, dia e dívida são regras de `core/`, em passo fixo, sem cena.
+3. Quem hospeda decide tudo. Cada um prevê só o próprio andar.
+4. Todo objeto tem número e um dono por vez.
+5. Pessoas, clientes e funcionários não se bloqueiam.
+6. O mesmo estado serve para gravar, para enviar a quem entra no meio e para testar.
+
+## Alternativas consideradas
+- **Construção livre, sem grade:** mais liberdade, mas caminho e rede ficam muito mais difíceis, e decorar livremente está fora do lançamento.
+- **Navegação pronta da engine:** pede recalcular a malha a cada obra; a grade já resolve e pode ser testada sem cena.
+- **Personagens que se bloqueiam:** daria mais confusão em corredor estreito, mas um funcionário parado trancaria o spa.
+
+## Como confirmar
+Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100 ms. Aprovado quando um dia inteiro termina sem objeto duplicado ou perdido e o próprio andar não salta mais de 0,5 m.
+
+## Consequências
+- **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
+- **Negativas:** a maquete fica quadrada; a arte precisa disfarçar a grade.
