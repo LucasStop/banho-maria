@@ -62,7 +62,7 @@ Marcos: "P" é o protótipo cinza; "V", os primeiros dias completos com arte, co
 - Proposta: voz, jogar com desconhecidos, ranking, celular e console.
 
 ## Medidas de sucesso (proposta)
-- **Protótipo:** três pessoas jogam sozinhas e em dupla; pelo menos duas pedem mais um dia, e a obra é citada como parte boa. Se não, a ideia muda antes da arte.
+- **Protótipo:** o agente testa no Mac e no Nitro, sozinho e com as duas máquinas na mesma sala, e tudo funciona. Quando o Lucas joga, o sinal bom é: ele quer mais um dia e a obra é parte boa. Se não, a ideia muda antes da arte. O teste com três pessoas foi adiado em 2026-12-26; o teste do Lucas não trava. A diversão que ninguém testou é um risco aceito.
 - **Lançamento:** três pessoas de fora terminam os 10 dias, uma em cada sistema, sem ajuda.
 
 ## Further Notes
