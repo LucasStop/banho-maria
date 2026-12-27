@@ -34,6 +34,7 @@ static func add_room(spa_in: Spa, kind: int, plot: int) -> Room:
 		var shelf: int = spa_in.station_of(Station.Kind.SHELF)
 		spa_in.add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, shelf)
 	spa_in.refresh_grid()
+	Works.supply(spa_in)
 	return room
 
 
@@ -48,6 +49,43 @@ static func put(spa_in: Spa, person: int, cell: Vector2i) -> void:
 
 static func thing(spa_in: Spa, kind: Thing.Kind) -> Thing:
 	return spa_in.things.filter(func(one: Thing) -> bool: return one.kind == kind)[0]
+
+
+## Põe este objeto na mão da pessoa 1. O que ela levava cai ali.
+static func hold(spa_in: Spa, kind: int) -> void:
+	var held: Thing = spa_in.held_by(1)
+	if held != null and held.kind == kind:
+		return
+	if held != null:
+		held.drop(spa_in.person_with(1).pos)
+	thing(spa_in, kind).give(Thing.Place.HAND, 1)
+
+
+static func use(spa_in: Spa, kind: int, target: Vector2i) -> bool:
+	hold(spa_in, kind)
+	return spa_in.act(1, Spa.Verb.USE, target)
+
+
+static func hold_use(spa_in: Spa, seconds: float) -> void:
+	spa_in.person_with(1).use = true
+	run(spa_in, seconds)
+	spa_in.person_with(1).use = false
+	run(spa_in, STEP)
+
+
+## O cliente 1 já dentro da sala, no começo do serviço.
+static func enter(spa_in: Spa, index: int) -> Client:
+	var room: Room = spa_in.rooms[index]
+	var client: Client = Client.new(1)
+	client.phase = Client.Phase.BATHING
+	client.patience = 40.0
+	client.wants = [room.kind]
+	client.room = index
+	client.wait = room.seconds(spa_in.balance)
+	room.client = client.id
+	room.is_inside = true
+	spa_in.clients.append(client)
+	return client
 
 
 ## Joga o dia com um robô por pessoa e devolve o primeiro problema, ou "".

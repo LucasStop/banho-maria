@@ -7,12 +7,10 @@ extends Room
 ## Segundos de fogo que restam.
 var fire: float = 0.0
 var is_steamy: bool = false
-## Segundos de vassoura que faltam.
-var ash: float = 0.0
 
 
 func fields() -> PackedStringArray:
-	return super() + PackedStringArray(["fire", "is_steamy", "ash"])
+	return super() + PackedStringArray(["fire", "is_steamy"])
 
 
 func need(_balance: Balance) -> Need:
@@ -51,20 +49,11 @@ func use(thing: Thing, balance: Balance) -> bool:
 	return false
 
 
-func labor(_thing: Thing, delta: float) -> bool:
-	if not is_used or client != 0:
-		return false
-	ash = maxf(0.0, ash - delta)
-	is_used = ash > 0.0
-	return true
-
-
 func leave(balance: Balance) -> void:
 	super(balance)
 	is_steamy = false
-	ash = balance.sweep_seconds
 
 
-func step(delta: float, _balance: Balance) -> int:
+func step(delta: float, balance: Balance) -> int:
 	fire = maxf(0.0, fire - delta)
-	return 0
+	return super(delta, balance)

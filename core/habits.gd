@@ -21,6 +21,10 @@ static func give(spa: Spa, client: Client) -> void:
 			if kinds.size() < 2:
 				return
 			client.wait = spa.balance.doubt_seconds
+		Client.Habit.THRIFTY:
+			# Da lama não se leva toalha.
+			if client.wants[-1] == Room.Kind.MUD:
+				return
 		Client.Habit.HASTY:
 			client.patience_most *= spa.balance.hasty_patience
 			client.patience = client.patience_most
@@ -81,7 +85,7 @@ static func tip(spa: Spa, client: Client) -> float:
 
 ## O economista sai com a toalha e ainda disfarça um pouco na porta.
 static func pocket(spa: Spa, client: Client, towel: Thing) -> void:
-	if client.habit == Client.Habit.THRIFTY:
+	if client.habit == Client.Habit.THRIFTY and towel != null:
 		towel.give(Thing.Place.CLIENT, client.id)
 		client.wait = spa.balance.door_seconds
 

@@ -110,9 +110,12 @@ func test_the_buttons_say_what_they_do_and_do_it() -> void:
 
 
 ## Em toda situação de um dia, botão com efeito tem texto e texto tem botão com efeito.
-func test_no_button_is_silent_or_lies_through_a_day() -> void:
+func test_no_button_is_silent_or_lies_through_a_day(
+	kinds: Array, day: int, _test_parameters: Array = [[[1], 4], [[1, 2, 3], 8]]
+) -> void:
 	var spa: Spa = Bench.spa(1)
-	Bench.add_room(spa, Room.Kind.SAUNA, 1)
+	for kind: int in kinds:
+		Bench.add_room(spa, kind, kind)
 	var wrong: Dictionary[String, bool] = {}
 	var watch: Callable = func() -> void:
 		for verb: Spa.Verb in [Spa.Verb.GRAB, Spa.Verb.USE]:
@@ -126,7 +129,7 @@ func test_no_button_is_silent_or_lies_through_a_day() -> void:
 				wrong["%d %s %s" % [verb, target, words]] = true
 			elif acts and tr(words[0]) == words[0]:
 				wrong[words[0]] = true
-	assert_str(Bench.play_day(spa, 4, watch)).is_empty()
+	assert_str(Bench.play_day(spa, day, watch)).is_empty()
 	assert_array(wrong.keys()).is_empty()
 
 

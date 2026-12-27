@@ -89,6 +89,9 @@ MOP = recipe(
     scatter("step/puddle", 1.2, 8, 4, 10, gain=-10, lowpass=3500),
 )
 SWEEP = recipe("sweep_loop", "a broom sweeping", scatter("broom/sweep", 1.5, 8, 2, 4))
+RUB = recipe("rub_loop", "oiled hands rubbing a back", scatter("hands/rub", 1.2, 8, 2, 4, pitch=-2))
+SHEET = recipe("sheet_loop", "a bed sheet pulled and smoothed", scatter("cloth/rustle", 1.5, 8, 3, 6))
+MIX = recipe("mix_loop", "thick mud stirred in a bowl", scatter("step/mud", 1.8, 8, 4, 6))
 FOOT = recipe(
     "foot_tap",
     "someone tapping a foot impatiently",
@@ -146,6 +149,19 @@ SOUNDS = {
     "fire_out": (FIRE_OUT, 32, -17.0, 0.9),
     "sweep_loop": (SWEEP, 33, -28.0, 4.0),
     "mop_loop": (MOP, 34, -28.0, 4.0),
+    # Massagem e lama.
+    "take_rosemary": (["--sound", "bottle/clink"], 80, -21.0, 0.35),
+    "put_rosemary": (["--sound", "tock/wood"], 81, -20.0, 0.3),
+    "take_lavender": (["--sound", "tick/glass"], 82, -21.0, 0.3),
+    "put_lavender": (["--sound", "bottle/clink"], 83, -21.0, 0.3),
+    "take_mud": (["--sound", "step/mud"], 84, -19.0, 0.5),
+    "put_mud": (["--sound", "step/mud"], 85, -20.0, 0.45),
+    "oil": (["--sound", "cork/pop"], 86, -19.0, 0.6),
+    "rub_loop": (RUB, 87, -28.0, 4.0),
+    "sheet_loop": (SHEET, 88, -27.0, 4.0),
+    "mud_in": (["--sound", "splash/plunge"], 89, -18.0, 0.7),
+    "mix_loop": (MIX, 90, -27.0, 4.0),
+    "rinse": (["--sound", "splash/big"], 91, -18.0, 1.3),
     # O spa.
     "arrive": (["--sound", "bell/shop"], 35, -20.0, 1.2),
     "paid": (["--sound", "cash_register/open"], 36, -17.0, 1.3),

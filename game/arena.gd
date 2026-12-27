@@ -9,14 +9,31 @@ signal asked(verb: int, target: Vector2i)
 
 const TOWELS: PackedStringArray = ["toalha", "toalha_usada", "toalha_molhada"]
 ## Na ordem de `Thing.Kind`.
-const TOOLS: PackedStringArray = ["", "sais", "pano", "lenha", "balde"]
+const TOOLS: PackedStringArray = [
+	"", "sais", "pano", "lenha", "balde", "alecrim", "lavanda", "lama"
+]
 ## Na ordem de `Client.Habit`.
 const CLIENTS: PackedStringArray = [
 	"cliente", "seresteiro", "apressada", "friorento", "indecisa", "economista", "dorminhoco"
 ]
 ## O que só aparece no meio do dia.
 const LATER: PackedStringArray = [
-	"banheira", "agua", "espuma", "vapor", "sauna", "fogo", "cinza", "poca"
+	"banheira",
+	"agua",
+	"espuma",
+	"vapor",
+	"sauna",
+	"fogo",
+	"cinza",
+	"poca",
+	"maca",
+	"lencol",
+	"lencol_usado",
+	"coberta",
+	"lama_sala",
+	"lama_bacia",
+	"lama_suja",
+	"mascara"
 ]
 const WORKERS: PackedStringArray = ["ajudante", "pedreiro", "tapume", "material", "caixote"]
 ## Parte do que falta que se anda por passo, quando a rede corrige o lugar.
@@ -28,12 +45,15 @@ const LEAP: float = 2.0
 ## Mais perto que isto do lugar certo, a pessoa está parada.
 const NEAR: float = 0.03
 ## Altura do tampo de cada posto, na ordem de `Station.Kind`.
-const TABLES: PackedFloat32Array = [0.8, 1.1, 0.8, 0.8, 0.72, 0.79]
+const TABLES: PackedFloat32Array = [0.8, 1.1, 0.8, 0.8, 0.72, 0.79, 0.75]
 const PILE: float = 0.24
 ## Do chão à mão, com os braços à frente.
 const HAND: Vector2 = Vector2(0.55, 0.78)
 const BENCH: float = -0.08
 const TUB: float = 0.12
+## Altura de quem está deitado na maca e, do meio dela até os pés, o recuo.
+const TABLE: float = 0.98
+const FEET: float = 0.95
 
 var spa: Spa
 var players: Array[Player] = []
@@ -290,6 +310,14 @@ func _show_client(client: Client, body: Body) -> void:
 	body.wear_robe(not is_bath)
 	var is_seated: bool = is_inside or client.phase == Client.Phase.WAITING
 	var height: float = TUB if is_bath else BENCH if is_seated else 0.0
+	var mud: Mud = spa.rooms[client.room] as Mud if is_inside else null
+	body.wear_mask(mud != null and mud.is_masked())
+	if is_inside and _rooms[client.room].kind == Room.Kind.MASSAGE:
+		body.position = Blocks.at(client.pos + Vector2.RIGHT * FEET, TABLE)
+		body.pose("idle")
+		body.lie()
+		return
+	body.rotation = Vector3(0.0, body.rotation.y, 0.0)
 	if _follow_to(body, client.pos, height):
 		body.pose("angry" if client.is_angry else "walk")
 	elif is_seated:

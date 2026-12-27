@@ -92,7 +92,7 @@ func _plan() -> void:
 	for kind: int in range(1, 4):
 		var has: bool = _open.has(kind)
 		if not has and spa.paid >= kind and spa.money >= spa.balance.build_prices[kind]:
-			# Só o dinheiro importa aqui; massagem e lama ainda não existem como regra.
+			# Só o dinheiro importa aqui: a sala não é erguida de verdade.
 			spa.money -= spa.balance.build_prices[kind]
 			_open[kind] = spa.day + 1
 

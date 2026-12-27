@@ -20,6 +20,8 @@ extends Resource
 @export_group("Salas")
 ## Quanto dura o serviço, na ordem de `Room.Kind`.
 @export var service_seconds: PackedFloat32Array
+## Varrer a cinza, trocar o lençol ou lavar a bacia.
+@export var tidy_seconds: float
 
 @export_group("Banheira")
 @export var fill_seconds: float
@@ -36,7 +38,12 @@ extends Resource
 ## Fogo que uma lenha dá e o máximo que a sauna guarda.
 @export var wood_seconds: float
 @export var fire_most: float
-@export var sweep_seconds: float
+
+@export_group("Lama")
+## Quantas pessoas levam lama ao mesmo tempo.
+@export var clays: int
+@export var mix_seconds: float
+@export var spread_seconds: float
 
 @export_group("Toalha")
 @export var towels: int

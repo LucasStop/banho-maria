@@ -8,6 +8,8 @@ const BLEND: float = 0.12
 ## O modelo, em `assets/models/`.
 var who: String
 
+## A máscara de lama. Só quem já foi à sala de lama tem uma.
+var _mask: Node3D
 var _player: AnimationPlayer
 var _robes: Array[Node] = []
 
@@ -34,3 +36,15 @@ func look(way: Vector2) -> void:
 func wear_robe(is_on: bool) -> void:
 	for robe: Node3D in _robes:
 		robe.visible = is_on
+
+
+func wear_mask(is_on: bool) -> void:
+	if is_on and _mask == null:
+		_mask = Models.put(find_child("head", true, false), "mascara", Vector3.ZERO)
+	if _mask != null:
+		_mask.visible = is_on
+
+
+## De bruços ao longo da maca, com a cabeça à esquerda.
+func lie() -> void:
+	basis = Basis(Vector3.FORWARD, Vector3.LEFT, Vector3.UP)

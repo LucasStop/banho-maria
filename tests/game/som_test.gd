@@ -71,6 +71,9 @@ func test_the_first_look_and_a_new_day_are_silent() -> void:
 
 
 func test_each_thing_sounds_when_taken_and_when_put() -> void:
+	Bench.add_room(_spa, Room.Kind.MASSAGE, 1)
+	Bench.add_room(_spa, Room.Kind.MUD, 2)
+	_look()
 	for kind: int in Thing.Kind.values():
 		var thing: Thing = Bench.thing(_spa, kind)
 		thing.give(Thing.Place.HAND, HOLDER)
@@ -81,6 +84,44 @@ func test_each_thing_sounds_when_taken_and_when_put() -> void:
 		thing.drop(Vector2(6, 5))
 		_look()
 		assert_array(_effects.heard).is_equal([StringName("put_" + SpaEffects.THINGS[kind])])
+
+
+func test_the_massage_sounds_at_each_step() -> void:
+	var room: Massage = Bench.add_room(_spa, Room.Kind.MASSAGE, 1)
+	room.client = 1
+	room.is_inside = true
+	_look()
+	room.is_oiled = true
+	_look()
+	assert_array(_effects.heard).is_equal([&"oil"])
+	room.hands = 0.1
+	_look()
+	assert_bool(_effects.is_humming(&"rub_loop")).is_true()
+	room.leave(_spa.balance)
+	room.is_used = true
+	_look()
+	room.mess -= 0.1
+	_look()
+	assert_bool(_effects.is_humming(&"sheet_loop")).is_true()
+
+
+func test_the_mud_sounds_at_each_step() -> void:
+	var room: Mud = Bench.add_room(_spa, Room.Kind.MUD, 1)
+	_look()
+	room.has_mud = true
+	room.mix = 5.0
+	_look()
+	assert_array(_effects.heard).is_equal([&"mud_in"])
+	room.mix = 4.9
+	_look()
+	assert_bool(_effects.is_humming(&"mix_loop")).is_true()
+	room.client = 1
+	room.wants_towel = true
+	_look()
+	room.wants_towel = false
+	room.leave(_spa.balance)
+	_look()
+	assert_array(_effects.heard).is_equal([&"rinse"])
 
 
 func test_the_laundry_runs_and_ends() -> void:
@@ -144,11 +185,11 @@ func test_the_sauna_warns_before_it_gets_cold() -> void:
 ## Pelo que diminui, e não por quem esfrega: o comando dos outros não chega ao convidado.
 func test_mopping_and_sweeping_sound_while_the_dirt_goes_away() -> void:
 	var sauna: Sauna = _spa.rooms[1]
-	sauna.ash = 3.0
+	sauna.mess = 3.0
 	_spa.wet[Vector2i(4, 4)] = 1.0
 	_look()
 	assert_array(_effects.heard).is_empty()
-	sauna.ash = 2.9
+	sauna.mess = 2.9
 	_spa.wet[Vector2i(4, 4)] = 0.9
 	_look()
 	assert_array(_effects.heard).is_equal([&"sweep_loop", &"mop_loop"])

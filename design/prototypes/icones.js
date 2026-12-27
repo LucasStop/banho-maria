@@ -1,6 +1,6 @@
 /* Ícones de 16 x 16 do DESIGN.md §4.4. Cada letra é uma cor; ponto é vazio.
    O jogo usa os mesmos desenhos em PNG, tirados deste arquivo. */
-const INK = {k:"#5B2333", r:"#D97F8D", d:"#B3152B", y:"#F2C14E", g:"#5FB7A8", w:"#FFFCF6", b:"#2C6E8F", o:"#8A5200", m:"#C9BFC2", l:"#8FD6DC", t:"#C98F55"};
+const INK = {k:"#5B2333", r:"#D97F8D", d:"#B3152B", y:"#F2C14E", g:"#5FB7A8", w:"#FFFCF6", b:"#2C6E8F", o:"#8A5200", m:"#C9BFC2", l:"#8FD6DC", t:"#C98F55", u:"#8E6BB5"};
 const ICONS = {
 cadeado:"................|.....kkkkkk.....|....k......k....|...k..kkkk..k...|...k.k....k.k...|...k.k....k.k...|..kkkkkkkkkkkk..|.kmmmmmmmmmmmmk.|.kmmmmmkkmmmmmk.|.kmmmmkkkkmmmmk.|.kmmmmmkkmmmmmk.|.kmmmmmkkmmmmmk.|.kmmmmmmmmmmmmk.|..kkkkkkkkkkkk..|................|................",
 ok:".....kkkkkk.....|...kkggggggkk...|..kggggggggggk..|.kgggggggggwwgk.|.kggggggggwwwgk.|kggggggggwwwgggk|kgwwggggwwwggggk|kgwwwggwwwgggggk|kggwwwwwwggggggk|kgggwwwwgggggggk|kggggwwggggggggk|.kggggggggggggk.|.kggggggggggggk.|..kggggggggggk..|...kkggggggkk...|.....kkkkkk.....",
@@ -18,6 +18,10 @@ banheira:"....w...w..w|...w...w..w|....w...w..w|...w...w..w||kkkkkkkkkkkkkkkk|kw
 sauna:"................|...w....w....w..|..w....w....w...|...w....w....w..|..w....w....w...|................|...kkkk.kkkk....|..kmmmmkmmmmk...|.kmmmmkmmmmmmk..|.kkkkkkkkkkkkkk.|.ktkttkttkttktk.|.ktkryrryrryktk.|.ktkyyyyyyyyktk.|.kkkkkkkkkkkkkk.",
 massagem:"......kkkk|.....kttttk|......kkkk|......kwwk|.....kwwwwk|....kwwwwwwk|...kyyyyyyyyk|...kyyygyyyyk|...kyygggyyyk|...kyyygyyyyk|...kyyygyyyyk|...kyyyyyyyyk|...kyyyyyyyyk|....kkkkkkkk",
 lama:"||.......kk|......kttk.....k|.....kttk.....kk|.kkkkttkkkkkkktk|kooooooooooooook|kkkkkkkkkkkkkkkk|.kllllllllllllk|.klwllllllllwlk|..kllllllllllk|..kllllllllllk|...kkkkkkkkkk",
+alecrim:"......kkkk|......kttk|......kkkk|......kggk|......kggk|.....kggggk|....kggggggk|....kwwwwwwk|....kwwgwwwk|....kwgggwwk|....kwwgwwwk|....kwgggwwk|....kwwgwwwk|....kwwwwwwk|....kggggggk|....kkkkkkkk",
+lavanda:"|.....kkkkkk|.....kyyyyk|.....kkkkkk|......kuuk|....kkuuuukk|...kuuuuuuuuk|..kuuuuuuuuuuk|..kwwwwwwwwwwk|..kwwuwwwuwwwk|..kwuuuwuuuwwk|..kwwuwwwuwwwk|..kwwwwwwwwwwk|..kuuuuuuuuuuk|...kuuuuuuuuk|....kkkkkkkk",
+lencol:"||.kkkkkkkkkkkk|kwwwwwwwwwwwwk|kwrrrrrrrrrrwkk|kwwwwwwwwwwwwkwk|.kkkkkkkkkkkkwwk|.kwwwwwwwwwwkwwk|.kwwmwwwwmwwkwk|.kwwmwwwwmwwkk|.kwwmwwwwmwwk|.kwwwwwwwwwwk|.kwmwwmwwmwwk|.kkwwkkwwkkwk|...kk..kk..k",
+maos:"......kkkkkk....|...kkkttkttkkkk.|...kttkttkttkttk|...kttkttkttkttk|...kttkttkttkttk|...kttkttkttkttk|...kttkttkttkttk|kkkktttttttttttk|kttktttttttttttk|kttttttttttttttk|.kttttttttttttk.|..kttttttttttk..|...kttttttttk...|...kwwwwwwwwk...|...krrrrrrrrk...|...kkkkkkkkkk...",
 dinheiro:"|....kkkkkkkk|...kyyyyyyyyk|..kyywwwwwwyyk|.kyywyykkyywyyk|.kyywykyyyywyyk|.kyywyykkyywyyk|.kyywyyyykywyyk|.kyywyykkyywyyk|..kyywwwwwwyyk|...kyyyyyyyyk|....kkkkkkkk",
 porta:"..kkkkkkkkkkkk|..kooooooooook|..kottttttttok|..kottttttttok|..kottttttttok|..kottttttttok|..kottttttttok|..kotttttykook|..kotttttykook|..kottttttttok|..kottttttttok|..kottttttttok|..kottttttttok|.kkkkkkkkkkkkkk",
 prancheta:".....kkkkkk|..kkkkmmmmkkkk|..kttkkkkkkttk|..ktwwwwwwwwtk|..ktwbbbbbbwtk|..ktwwwwwwwwtk|..ktwbbbbwwwtk|..ktwwwwwwwwtk|..ktwbbbbbbwtk|..ktwwwwwwwwtk|..ktwbbbwwwwtk|..ktwwwwwwwwtk|..kttttttttttk|..kkkkkkkkkkkk",

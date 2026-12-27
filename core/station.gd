@@ -3,10 +3,15 @@ extends RefCounted
 
 ## Lugar fixo da planta que guarda objetos. Não tem estado: o dono fica no objeto.
 
-enum Kind { WASHER, LINE, SHELF, COUNTER, WOODPILE, WELL }
+enum Kind { WASHER, LINE, SHELF, COUNTER, WOODPILE, WELL, CLAY }
 
 const LETTERS: Dictionary[String, Kind] = {
-	"W": Kind.WASHER, "V": Kind.LINE, "H": Kind.SHELF, "L": Kind.WOODPILE, "B": Kind.WELL
+	"W": Kind.WASHER,
+	"V": Kind.LINE,
+	"H": Kind.SHELF,
+	"L": Kind.WOODPILE,
+	"B": Kind.WELL,
+	"M": Kind.CLAY
 }
 
 var kind: Kind
@@ -34,7 +39,7 @@ func room_for(balance: Balance) -> int:
 			return balance.washer_size
 		Kind.LINE:
 			return balance.line_size
-		Kind.SHELF, Kind.WOODPILE:
+		Kind.SHELF, Kind.WOODPILE, Kind.CLAY:
 			return 99
 	return 1
 
@@ -51,6 +56,8 @@ func takes(thing: Thing) -> bool:
 			return thing.kind == Thing.Kind.WOOD
 		Kind.WELL:
 			return thing.kind == Thing.Kind.BUCKET
+		Kind.CLAY:
+			return thing.kind == Thing.Kind.MUD
 	return true
 
 

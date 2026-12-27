@@ -20,7 +20,16 @@ enum Need {
 	STEAM,
 	SWEEP,
 	HEAT,
-	WAKE
+	WAKE,
+	ROSEMARY,
+	LAVENDER,
+	RUB,
+	SHEET,
+	MUD,
+	MIX,
+	SPREAD,
+	RINSE,
+	BASIN
 }
 
 var kind: int = Kind.BATH
@@ -29,17 +38,35 @@ var plot: int = 0
 var is_used: bool = false
 ## Quem está na sala ou a caminho dela, ou 0.
 var client: int = 0
+## A pessoa já entrou; antes disso ainda está a caminho.
+var is_inside: bool = false
+## O serviço acabou e falta o último passo: a toalha ou, na lama, o enxágue.
 var wants_towel: bool = false
 ## O que a mania de quem está dentro pede: `HEAT`, `WAKE` ou, sem pedido, `BUSY`.
 var wish: int = Need.BUSY
+## Segundos que faltam para arrumar a sala depois do uso, segurando Usar.
+var mess: float = 0.0
+## Acima de zero enquanto alguém trabalha aqui com as mãos.
+var hands: float = 0.0
 
 
 func fields() -> PackedStringArray:
-	return ["kind", "plot", "is_used", "client", "wants_towel", "wish"]
+	return [
+		"kind", "plot", "is_used", "client", "is_inside", "wants_towel", "wish", "mess", "hands"
+	]
 
 
 static func make(in_kind: int, in_plot: int = 0) -> Room:
-	var room: Room = Sauna.new() if in_kind == Kind.SAUNA else Bath.new()
+	var room: Room
+	match in_kind:
+		Kind.SAUNA:
+			room = Sauna.new()
+		Kind.MASSAGE:
+			room = Massage.new()
+		Kind.MUD:
+			room = Mud.new()
+		_:
+			room = Bath.new()
 	room.kind = in_kind
 	room.plot = in_plot
 	return room
@@ -70,6 +97,16 @@ func is_working() -> bool:
 	return wish != Need.HEAT
 
 
+## Falso quando quem está dentro perde a paciência.
+func is_tended() -> bool:
+	return is_working()
+
+
+## O serviço terminou sem toalha: já pode pagar.
+func is_finished() -> bool:
+	return false
+
+
 func seconds(balance: Balance) -> float:
 	return balance.service_seconds[kind]
 
@@ -84,18 +121,26 @@ func use(thing: Thing, _balance: Balance) -> bool:
 
 
 ## Segurar Usar perto da sala, por `delta` segundos. Com zero, só pergunta.
-func labor(_thing: Thing, _delta: float) -> bool:
-	return false
+func labor(_thing: Thing, delta: float) -> bool:
+	if not is_used or client != 0:
+		return false
+	mess = maxf(0.0, mess - delta)
+	is_used = mess > 0.0
+	hands = maxf(hands, 2.0 * delta)
+	return true
 
 
 ## O serviço acabou, ou quem estava nela foi embora.
-func leave(_balance: Balance) -> void:
+func leave(balance: Balance) -> void:
 	client = 0
+	is_inside = false
+	mess = balance.tidy_seconds
 	wants_towel = false
 	wish = Need.BUSY
 	is_used = true
 
 
 ## Devolve quantas casas novas a água molhou neste passo.
-func step(_delta: float, _balance: Balance) -> int:
+func step(delta: float, _balance: Balance) -> int:
+	hands = maxf(0.0, hands - delta)
 	return 0

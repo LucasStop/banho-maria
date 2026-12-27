@@ -3,8 +3,7 @@ extends RefCounted
 
 ## A obra com o spa aberto: escolher, esperar o lugar do material, terminar e demolir.
 
-## Salas que já existem como regra; as outras entram com as histórias delas.
-const BUILDABLE: Array[int] = [Room.Kind.BATH, Room.Kind.SAUNA]
+const BUILDABLE: Array[int] = [Room.Kind.BATH, Room.Kind.SAUNA, Room.Kind.MASSAGE, Room.Kind.MUD]
 
 
 static func is_free(spa: Spa, plot: int) -> bool:
@@ -60,6 +59,46 @@ static func step(spa: Spa, delta: float) -> void:
 	spa.work_plot = -1
 	spa.work_is_up = false
 	spa.refresh_grid()
+	supply(spa)
+
+
+## Os óleos chegam com a primeira massagem e a lama, com a primeira sala dela.
+static func supply(spa: Spa) -> void:
+	var wanted: Dictionary[Thing.Kind, int] = {}
+	if Room.Kind.MASSAGE in spa.kinds():
+		wanted = {Thing.Kind.ROSEMARY: 1, Thing.Kind.LAVENDER: 1}
+	if Room.Kind.MUD in spa.kinds():
+		wanted[Thing.Kind.MUD] = spa.balance.clays
+	for kind: Thing.Kind in wanted:
+		if spa.things.any(func(one: Thing) -> bool: return one.kind == kind):
+			continue
+		for _count: int in wanted[kind]:
+			store(spa, spa.add_thing(kind))
+
+
+## Põe no lugar de costume ou, com ele ocupado, em outro balcão ou na porta.
+static func store(spa: Spa, thing: Thing) -> void:
+	const HOMES: Dictionary[int, Station.Kind] = {
+		Thing.Kind.TOWEL: Station.Kind.SHELF,
+		Thing.Kind.BUCKET: Station.Kind.WELL,
+		Thing.Kind.WOOD: Station.Kind.WOODPILE,
+		Thing.Kind.MUD: Station.Kind.CLAY,
+	}
+	# Um balcão para cada, nesta ordem.
+	const JARS: Array[Thing.Kind] = [
+		Thing.Kind.SALTS, Thing.Kind.ROSEMARY, Thing.Kind.LAVENDER, Thing.Kind.MOP
+	]
+	if thing.kind in HOMES:
+		thing.give(Thing.Place.STATION, spa.station_of(HOMES[thing.kind]))
+		return
+	var first: int = spa.station_of(Station.Kind.COUNTER)
+	var turn: int = JARS.find(thing.kind)
+	for step_on: int in JARS.size():
+		var index: int = first + (turn + step_on) % JARS.size()
+		if spa.has_place(index, thing):
+			thing.give(Thing.Place.STATION, index)
+			return
+	thing.drop(FloorGrid.middle(spa.desk()))
 
 
 static func is_occupied(spa: Spa, cell: Vector2i) -> bool:

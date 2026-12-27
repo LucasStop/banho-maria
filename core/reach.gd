@@ -96,7 +96,7 @@ static func _room_answers(spa: Spa, index: int, held: Thing, verb: Spa.Verb) -> 
 		return room.copy().use(held, spa.balance)
 	if held == null:
 		return spa.first_in(Thing.Place.ROOM, index) != null
-	return room.wants_towel and held.is_towel(Thing.State.CLEAN)
+	return room.need(spa.balance) == Room.Need.TOWEL and held.is_towel(Thing.State.CLEAN)
 
 
 ## A casa molhada que a pessoa secaria agora, ou (-1, -1).
