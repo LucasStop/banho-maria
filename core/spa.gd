@@ -106,22 +106,12 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 ## Tudo limpo e no lugar, como cada dia começa. Assim o spa guardado não precisa
 ## lembrar de toalha usada nem de chão molhado. A toalha que foi levada volta aqui.
 func tidy() -> void:
-	const HOMES: Dictionary[int, Station.Kind] = {
-		Thing.Kind.TOWEL: Station.Kind.SHELF,
-		Thing.Kind.SALTS: Station.Kind.COUNTER,
-		Thing.Kind.BUCKET: Station.Kind.WELL,
-		Thing.Kind.WOOD: Station.Kind.WOODPILE,
-	}
 	for thing: Thing in things:
-		if thing.kind == Thing.Kind.MOP:
-			# O outro balcão: o dos sais é o primeiro.
-			var last: int = stations.rfind_custom(
-				func(one: Station) -> bool: return one.kind == Station.Kind.COUNTER
-			)
-			thing.give(Thing.Place.STATION, last)
-		else:
-			thing.give(Thing.Place.STATION, station_of(HOMES[thing.kind]))
+		thing.drop(Vector2.ZERO)
 		thing.state = Thing.State.CLEAN
+	Works.supply(self)
+	for thing: Thing in things:
+		Works.store(self, thing)
 	for index: int in rooms.size():
 		rooms[index] = Room.make(rooms[index].kind, rooms[index].plot)
 	clients.clear()
@@ -279,9 +269,11 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 	if verb == Verb.USE:
 		if not rooms[target.y].use(held, balance):
 			return false
-		if held != null and held.kind == Thing.Kind.WOOD:
-			# A lenha queimada volta à pilha, que não acaba.
-			held.give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
+		if held != null and held.kind in [Thing.Kind.WOOD, Thing.Kind.MUD]:
+			# A lenha queimada volta à pilha e a lama à tina, que não acabam.
+			Works.store(self, held)
+		if rooms[target.y].is_finished():
+			_serve(target.y, null)
 		return true
 	match target.x:
 		Target.THING:
@@ -309,10 +301,15 @@ func _trade_with_station(id: int, held: Thing, index: int) -> void:
 
 
 func _deliver_towel(towel: Thing, index: int) -> void:
-	var room: Room = rooms[index]
-	var client: Client = client_with(room.client)
 	towel.give(Thing.Place.ROOM, index)
 	towel.state = Thing.State.USED
+	_serve(index, towel)
+
+
+## Recebe pelo serviço. `towel` é nula na sala que não usa toalha.
+func _serve(index: int, towel: Thing) -> void:
+	var room: Room = rooms[index]
+	var client: Client = client_with(room.client)
 	var price: int = balance.prices[room.kind]
 	var pay: int = price + roundi(price * Habits.tip(self, client))
 	money += pay
@@ -498,6 +495,7 @@ func _step_client(client: Client, delta: float) -> void:
 			var room: Room = rooms[client.room]
 			if _walk_client(client, entry_of(room), delta):
 				client.phase = Client.Phase.BATHING
+				room.is_inside = true
 				client.pos = FloorGrid.middle(gear_of(room)[1])
 				client.wait = room.seconds(balance)
 				var most: float = client.patience_most
@@ -517,7 +515,7 @@ func _step_client(client: Client, delta: float) -> void:
 ## Quem espera, e quem está numa sala que parou.
 func _is_losing_patience(client: Client) -> bool:
 	if client.phase == Client.Phase.BATHING:
-		return not rooms[client.room].is_working()
+		return not rooms[client.room].is_tended()
 	return client.is_waiting() and not Habits.is_in_doubt(client)
 
 

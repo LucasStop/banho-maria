@@ -153,6 +153,15 @@ STEP_STEAM,Jogar água
 STEP_SWEEP,Varrer a cinza
 STEP_HEAT,Mais um balde
 STEP_WAKE,Acordar
+STEP_ROSEMARY,Óleo de alecrim
+STEP_LAVENDER,Óleo de lavanda
+STEP_RUB,Massagear
+STEP_SHEET,Trocar o lençol
+STEP_MUD,Pôr a lama
+STEP_MIX,Misturar a lama
+STEP_SPREAD,Aplicar a máscara
+STEP_RINSE,Enxaguar
+STEP_BASIN,Lavar a bacia
 SIGN_STOPPED,Parada
 SIGN_TAKING,Levando a toalha
 SIGN_SINGING,Cantando
@@ -166,12 +175,18 @@ ACT_SHELF,Guardar toalha
 ACT_COUNTER,Deixar no balcão
 ACT_WOODPILE,Devolver a lenha
 ACT_WELL,Devolver o balde
+ACT_CLAY,Devolver a lama
 ACT_OPEN_TAP,Abrir torneira
 ACT_CLOSE_TAP,Fechar torneira
 ACT_EMPTY,Esvaziar banheira
 ACT_WAKE,Acordar
 ACT_MOP,Passar o pano
 ACT_SWEEP,Varrer a cinza
+ACT_RUB,Massagear
+ACT_SHEET,Trocar o lençol
+ACT_MIX,Misturar a lama
+ACT_SPREAD,Aplicar a máscara
+ACT_BASIN,Lavar a bacia
 ITEM_TOWEL,toalha
 ITEM_TOWEL_USED,toalha usada
 ITEM_TOWEL_WET,toalha molhada
@@ -179,6 +194,9 @@ ITEM_SALTS,sais
 ITEM_MOP,pano
 ITEM_WOOD,lenha
 ITEM_BUCKET,balde
+ITEM_ROSEMARY,óleo de alecrim
+ITEM_LAVENDER,óleo de lavanda
+ITEM_MUD,lama
 HAND_FREE,Mãos livres
 HAND_TOWEL,Toalha limpa
 HAND_TOWEL_USED,Toalha usada
@@ -187,6 +205,9 @@ HAND_SALTS,Sais
 HAND_MOP,Pano
 HAND_WOOD,Lenha
 HAND_BUCKET,Balde
+HAND_ROSEMARY,Óleo de alecrim
+HAND_LAVENDER,Óleo de lavanda
+HAND_MUD,Lama
 INPUT_SPACE,Espaço
 INPUT_MIDDLE,Botão do meio
 INPUT_ARROW_UP,Seta para cima

@@ -80,8 +80,14 @@ func _hurry(index: int) -> Array:
 	match room.need(spa.balance):
 		Room.Need.WAKE:
 			return Chores.at_room(spa, index, Spa.Verb.USE)
-		Room.Need.HEAT:
+		Room.Need.HEAT, Room.Need.RINSE:
 			return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.BUCKET))
+		Room.Need.ROSEMARY:
+			return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.ROSEMARY))
+		Room.Need.LAVENDER:
+			return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.LAVENDER))
+		Room.Need.RUB, Room.Need.SPREAD:
+			return Chores.at_room(spa, index, -1)
 		Room.Need.TOWEL:
 			return Chores.fetch(spa, _me(), _loose_towel(Thing.State.CLEAN))
 		Room.Need.ADD_WOOD when room.client != 0:
@@ -94,46 +100,55 @@ func _prepare(index: int) -> Array:
 		Room.Need.SALTS: Thing.Kind.SALTS,
 		Room.Need.ADD_WOOD: Thing.Kind.WOOD,
 		Room.Need.STEAM: Thing.Kind.BUCKET,
+		Room.Need.MUD: Thing.Kind.MUD,
 	}
 	if _is_taken(spa.rooms[index]):
 		return []
 	var need: Room.Need = spa.rooms[index].need(spa.balance)
 	if need in [Room.Need.EMPTY, Room.Need.OPEN_TAP]:
 		return Chores.at_room(spa, index, Spa.Verb.USE)
-	if need == Room.Need.SWEEP:
+	if need in [Room.Need.SWEEP, Room.Need.SHEET, Room.Need.MIX, Room.Need.BASIN]:
 		return Chores.at_room(spa, index, -1)
 	return Chores.fetch(spa, _me(), Chores.loose(spa, TOOLS[need])) if need in TOOLS else []
 
 
 func _carrying(held: Thing) -> Array:
-	match held.kind:
-		Thing.Kind.SALTS:
-			return _use_or_store(held, [Room.Need.SALTS], Station.Kind.COUNTER)
-		Thing.Kind.BUCKET:
-			return _use_or_store(held, [Room.Need.HEAT, Room.Need.STEAM], Station.Kind.WELL)
-		Thing.Kind.WOOD:
-			return _use_or_store(held, [Room.Need.ADD_WOOD], Station.Kind.WOODPILE)
-		Thing.Kind.MOP:
-			if spa.wet.is_empty():
-				return Chores.store(spa, _me(), Station.Kind.COUNTER, held)
-			return [spa.wet.keys()[0], -1, Spa.NOTHING]
+	if held.kind == Thing.Kind.MOP:
+		if spa.wet.is_empty():
+			return Chores.store(spa, _me(), Station.Kind.COUNTER, held)
+		return [spa.wet.keys()[0], -1, Spa.NOTHING]
+	if held.kind != Thing.Kind.TOWEL:
+		return _use_or_store(held)
 	match held.state:
 		Thing.State.USED:
 			return Chores.store(spa, _me(), Station.Kind.WASHER, held)
 		Thing.State.WASHED:
 			return Chores.store(spa, _me(), Station.Kind.LINE, held)
 	for index: int in spa.rooms.size():
-		if spa.rooms[index].wants_towel:
+		if spa.rooms[index].need(spa.balance) == Room.Need.TOWEL:
 			return Chores.at_room(spa, index, Spa.Verb.GRAB)
 	return Chores.store(spa, _me(), Station.Kind.SHELF, held)
 
 
-func _use_or_store(held: Thing, needs: Array[Room.Need], home: Station.Kind) -> Array:
-	for need: Room.Need in needs:
+func _use_or_store(held: Thing) -> Array:
+	const NEEDS: Dictionary[int, Array] = {
+		Thing.Kind.SALTS: [Room.Need.SALTS],
+		Thing.Kind.WOOD: [Room.Need.ADD_WOOD],
+		Thing.Kind.BUCKET: [Room.Need.HEAT, Room.Need.RINSE, Room.Need.STEAM],
+		Thing.Kind.ROSEMARY: [Room.Need.ROSEMARY],
+		Thing.Kind.LAVENDER: [Room.Need.LAVENDER],
+		Thing.Kind.MUD: [Room.Need.MUD],
+	}
+	const HOMES: Dictionary[int, Station.Kind] = {
+		Thing.Kind.WOOD: Station.Kind.WOODPILE,
+		Thing.Kind.BUCKET: Station.Kind.WELL,
+		Thing.Kind.MUD: Station.Kind.CLAY,
+	}
+	for need: Room.Need in NEEDS[held.kind]:
 		for index: int in spa.rooms.size():
 			if spa.rooms[index].need(spa.balance) == need:
 				return Chores.at_room(spa, index, Spa.Verb.USE)
-	return Chores.store(spa, _me(), home, held)
+	return Chores.store(spa, _me(), HOMES.get(held.kind, Station.Kind.COUNTER), held)
 
 
 ## Outro robô já está na frente da sala. Sem isto, dois em passo igual abrem e fecham

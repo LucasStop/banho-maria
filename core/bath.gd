@@ -62,6 +62,11 @@ func use(thing: Thing, balance: Balance) -> bool:
 	return false
 
 
+## Depois do banho é só abrir o ralo: não há o que segurar.
+func labor(_thing: Thing, _delta: float) -> bool:
+	return false
+
+
 func _can_salt(balance: Balance) -> bool:
 	return is_full(balance) and not is_salted and not is_used
 

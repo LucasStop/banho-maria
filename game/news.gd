@@ -94,7 +94,7 @@ static func is_fire_low(spa: Spa, room: Room) -> bool:
 ## Se a pessoa perde a paciência agora, sentada ou numa sala que parou.
 static func is_hurt(spa: Spa, client: Client) -> bool:
 	if client.phase == Client.Phase.BATHING:
-		return not spa.rooms[client.room].is_working()
+		return not spa.rooms[client.room].is_tended()
 	return client.phase == Client.Phase.WAITING or client.phase == Client.Phase.WANTS_TOWEL
 
 

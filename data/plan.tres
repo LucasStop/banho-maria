@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1")
-rows = PackedStringArray("111#222#333#", "111#222#333#", "...........#", ".WVHCLCRRR.D", ".WVHCLCRRR.#", "...........B", "444#555#666#", "444#555#666#")
+rows = PackedStringArray("111#222#333#", "111#222#333#", "...........M", ".WVHCLCRRR.D", ".WVHCLCRRR.#", "...........B", "444#555#666#", "444#555#666#")
 homes = Array[Vector2i]([Vector2i(0, 3), Vector2i(0, 4), Vector2i(10, 2), Vector2i(10, 4)])

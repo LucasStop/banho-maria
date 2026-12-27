@@ -8,7 +8,13 @@ const TEXTURES: String = "res://assets/textures/"
 const CELL: float = FloorGrid.CELL
 const WALL: float = 0.3
 const STATIONS: Dictionary[String, String] = {
-	"W": "tanque", "V": "varal", "H": "prateleira", "C": "balcao", "L": "pilha", "B": "bica"
+	"W": "tanque",
+	"V": "varal",
+	"H": "prateleira",
+	"C": "balcao",
+	"L": "pilha",
+	"B": "bica",
+	"M": "tina"
 }
 
 var plan: Plan
@@ -52,7 +58,9 @@ func _add_floor() -> void:
 	_block(Blocks.at(size / 2.0), Vector3(size.x, 0.4, size.y), "azulejo", "borda")
 	var path: Vector3 = middle_of([plan.cells_of("D")[0]], -0.02) + Vector3(2, 0, 0)
 	_block(path, Vector3(5.5, 0.3, CELL), "azulejo", "borda")
-	_block(middle_of([plan.cells_of("B")[0]], -0.01), Vector3(CELL, 0.3, CELL), "azulejo", "borda")
+	for letter: String in ["B", "M"]:
+		var niche: Vector3 = middle_of([plan.cells_of(letter)[0]], -0.01)
+		_block(niche, Vector3(CELL, 0.3, CELL), "azulejo", "borda")
 
 
 ## Casinha sem telhado: parede alta atrás, mureta nos lados e na frente.
@@ -63,7 +71,7 @@ func _add_walls() -> void:
 	_wall(Vector3(size.x / 2.0, 1.7, -WALL / 2.0), Vector3(wide, 1.9, WALL))
 	_wall(Vector3(size.x / 2.0, 0.35, size.y + WALL / 2.0), Vector3(wide, 0.55, WALL))
 	_wall(Vector3(-WALL / 2.0, 0.6, size.y / 2.0), Vector3(WALL, 0.8, size.y))
-	# À direita a parede abre na porta e no nicho da bica.
+	# À direita a parede abre na porta e nos nichos da bica e da tina de lama.
 	var start: int = 0
 	for y: int in plan.size().y + 1:
 		if y < plan.size().y and plan.rows[y][-1] == "#":
@@ -74,7 +82,7 @@ func _add_walls() -> void:
 		start = y + 1
 	var door: Vector3 = middle_of([plan.cells_of("D")[0]])
 	Models.put(self, "placa", Vector3(size.x + 1.4, 0, door.z + CELL / 2.0 + 0.6))
-	Models.put(self, "planta", Vector3(size.x + 1.0, 0, door.z - CELL))
+	Models.put(self, "planta", Vector3(size.x + 1.0, 0, door.z - 2.0 * CELL))
 
 
 func _add_stations() -> void:

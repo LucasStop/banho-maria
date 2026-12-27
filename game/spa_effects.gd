@@ -6,7 +6,9 @@ extends Node3D
 
 const DIR: String = "res://assets/audio/sfx/%s.wav"
 ## Na ordem de `Thing.Kind`.
-const THINGS: PackedStringArray = ["towel", "salts", "mop", "wood", "bucket"]
+const THINGS: PackedStringArray = [
+	"towel", "salts", "mop", "wood", "bucket", "rosemary", "lavender", "mud"
+]
 ## Na ordem de `Client.Habit`: toca na porta, antes de a mania pesar.
 const HELLOS: PackedStringArray = [
 	"",
@@ -34,6 +36,9 @@ const LOOPS: Array[StringName] = [
 	&"fire_loop",
 	&"sweep_loop",
 	&"mop_loop",
+	&"rub_loop",
+	&"sheet_loop",
+	&"mix_loop",
 	&"sing_loop",
 	&"whistle_loop",
 	&"snore_loop"
@@ -51,11 +56,16 @@ const REST: Array[StringName] = [
 	&"wood_in",
 	&"steam",
 	&"fire_out",
+	&"oil",
+	&"mud_in",
+	&"rinse",
 	&"arrive",
 	&"chilly",
 	&"fickle",
 	&"wake"
 ]
+## Arrumar depois do uso, na ordem de `Room.Kind`. A banheira só abre o ralo.
+const TIDYING: Array[StringName] = [&"", &"sweep_loop", &"sheet_loop", &"mop_loop"]
 const DUST: Color = Color("#E8D6B0")
 const FOAM: Color = Color("#FFFCF6")
 ## O volume cai isto por metro até quem joga. O que é aviso toca sempre inteiro.
@@ -249,11 +259,18 @@ func _watch_rooms(spa: Spa, is_new: bool) -> void:
 	var now: Array[Dictionary] = []
 	for index: int in spa.rooms.size():
 		var room: Room = spa.rooms[index]
-		var state: Dictionary = {&"plot": room.plot, &"kind": room.kind, &"wish": room.wish}
+		var state: Dictionary = {
+			&"plot": room.plot, &"kind": room.kind, &"wish": room.wish, &"mess": room.mess
+		}
 		if room is Bath:
 			state.merge({&"salted": room.is_salted, &"draining": room.is_draining})
 		elif room is Sauna:
-			state.merge({&"fire": room.fire, &"steamy": room.is_steamy, &"ash": room.ash})
+			state.merge({&"fire": room.fire, &"steamy": room.is_steamy})
+		elif room is Massage:
+			state.merge({&"oiled": room.is_oiled, &"rubbed": room.is_working()})
+		elif room is Mud:
+			state.merge({&"mud": room.has_mud, &"left": room.mix + room.spread})
+			state[&"waits"] = room.client if room.wants_towel else 0
 		now.append(state)
 		if is_new or index >= _rooms.size():
 			continue
@@ -284,8 +301,26 @@ func _compare(at: Vector2, now: Dictionary, was: Dictionary) -> void:
 			ring(&"wood_in", at)
 		elif now[&"fire"] <= 0.0 and was[&"fire"] > 0.0:
 			ring(&"fire_out", at)
-		if now[&"ash"] < was[&"ash"]:
-			_work_at(&"sweep_loop", at)
+	elif now[&"kind"] == Room.Kind.MASSAGE:
+		if now[&"oiled"] and not was[&"oiled"]:
+			ring(&"oil", at)
+		if now[&"rubbed"]:
+			_work_at(&"rub_loop", at)
+	else:
+		_compare_mud(at, now, was)
+	if now[&"mess"] < was[&"mess"]:
+		_work_at(TIDYING[now[&"kind"]], at)
+
+
+func _compare_mud(at: Vector2, now: Dictionary, was: Dictionary) -> void:
+	if now[&"mud"] and not was[&"mud"]:
+		ring(&"mud_in", at)
+	elif now[&"left"] < was[&"left"] and now[&"mud"]:
+		_work_at(&"mix_loop", at)
+	if was[&"waits"] != 0 and now[&"waits"] == 0:
+		var client: Client = _arena.spa.client_with(was[&"waits"])
+		if client == null or not client.is_angry:
+			ring(&"rinse", at)
 
 
 func _watch_clients(spa: Spa, is_new: bool) -> void:

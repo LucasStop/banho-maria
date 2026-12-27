@@ -193,6 +193,8 @@ func _day_states() -> Dictionary[String, Callable]:
 			for cell: Vector2i in _spa().plan.porch_of(bath.plot):
 				_spa().wet[cell] = 1.0,
 		"t04-manias": _habits,
+		"t04-massagem-lama": _new_rooms,
+		"t04-massagem-lama-depois": _new_rooms_after,
 		"t04-obra-sem-lugar":
 		func() -> void:
 			_day()
@@ -428,6 +430,51 @@ func _habits() -> void:
 		var at: Vector2 = door - Vector2(1.5 * ((habit - 1) % 3), 1.5 * floori((habit - 1) / 3.0))
 		_add_client(Client.Phase.ARRIVING, at, 50.0)
 		spa.clients[-1].habit = habit
+
+
+## Um cliente na maca, outro de máscara, e a lama da outra sala sendo misturada.
+func _new_rooms() -> void:
+	_day()
+	var spa: Spa = _spa()
+	spa.work_plot = -1
+	spa.work_is_up = false
+	spa.thing_with(spa.held_by(1).id).give(Thing.Place.STATION, 2)
+	var table: Massage = Bench.add_room(spa, Room.Kind.MASSAGE, 1)
+	_put_in(table)
+	var masked: Mud = Bench.add_room(spa, Room.Kind.MUD, 2)
+	masked.has_mud = true
+	masked.wants_towel = true
+	_put_in(masked)
+	spa.clients[-1].phase = Client.Phase.WANTS_TOWEL
+	var bowl: Mud = Bench.add_room(spa, Room.Kind.MUD, 3)
+	bowl.has_mud = true
+	bowl.mix = 3.0
+	bowl.hands = 1.0
+	Bench.thing(spa, table.oil()).give(Thing.Place.HAND, 1)
+	Bench.put(spa, 1, spa.entry_of(table))
+
+
+func _new_rooms_after() -> void:
+	_new_rooms()
+	var spa: Spa = _spa()
+	var oiled: Massage = spa.rooms[1]
+	oiled.is_oiled = true
+	oiled.hands = 1.0
+	for room: Room in [
+		Bench.add_room(spa, Room.Kind.MASSAGE, 4), Bench.add_room(spa, Room.Kind.MUD, 5)
+	]:
+		room.leave(spa.balance)
+		room.is_used = true
+
+
+func _put_in(room: Room) -> void:
+	var spa: Spa = _spa()
+	_add_client(Client.Phase.BATHING, FloorGrid.middle(spa.gear_of(room)[1]), 30.0)
+	spa.clients[-1].room = spa.rooms.find(room)
+	spa.clients[-1].wants = [room.kind]
+	spa.clients[-1].wait = 3.0
+	room.client = spa.clients[-1].id
+	room.is_inside = true
 
 
 ## Escolher obra, com uma sauna pronta no terreno 5 e a banheira em uso.

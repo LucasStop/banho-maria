@@ -29,8 +29,8 @@ Status: aprovado em 2026-12-25 (Lucas).
 | A06 | Sauna | sala | fatia | no jogo |
 | A07 | Tapume e material de obra | objeto | fatia | no jogo |
 | A08 | Toalhas, baldes, sais e lenha | objeto | fatia | no jogo |
-| A09 | Massagem e óleos | sala | lançamento | a fazer |
-| A10 | Máscara de lama | sala | lançamento | a fazer |
+| A09 | Massagem e óleos | sala | lançamento | no jogo |
+| A10 | Máscara de lama | sala | lançamento | no jogo |
 | A11 | Cenas da história | ilustração | lançamento | a fazer |
 
 ## Origem e licença

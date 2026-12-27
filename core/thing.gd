@@ -2,9 +2,9 @@ class_name Thing
 extends Packed
 
 ## Um objeto numerado, com um dono por vez: o chão, uma mão, um posto ou uma sala.
-## Nada é criado nem some durante o dia: os sais, o balde e a lenha voltam a ser usados.
+## Nada é criado nem some durante o dia: os sais, o balde, a lenha e a lama voltam a ser usados.
 
-enum Kind { TOWEL, SALTS, MOP, WOOD, BUCKET }
+enum Kind { TOWEL, SALTS, MOP, WOOD, BUCKET, ROSEMARY, LAVENDER, MUD }
 ## Só para toalha. Seca é o mesmo que limpa.
 enum State { CLEAN, USED, WASHED }
 ## `CLIENT` é a toalha que o economista leva; `AWAY`, a que já saiu e volta amanhã.

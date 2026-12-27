@@ -22,10 +22,10 @@ func test_wood_water_and_towel_serve_the_client() -> void:
 	assert_int(_need()).is_equal(Room.Need.STEAM)
 	assert_bool(_use(Thing.Kind.BUCKET)).is_true()
 	assert_int(_need()).is_equal(Room.Need.READY)
-	var client: Client = _enter()
+	var client: Client = Bench.enter(spa, 1)
 	Bench.run(spa, spa.balance.service_seconds[Room.Kind.SAUNA] + 0.1)
 	assert_int(_need()).is_equal(Room.Need.TOWEL)
-	_hold(Thing.Kind.TOWEL)
+	Bench.hold(spa, Thing.Kind.TOWEL)
 	assert_bool(spa.act(1, Spa.Verb.GRAB, SAUNA)).is_true()
 	assert_int(spa.served).is_equal(1)
 	assert_int(spa.money).is_greater_equal(spa.balance.prices[Room.Kind.SAUNA])
@@ -36,7 +36,7 @@ func test_wood_water_and_towel_serve_the_client() -> void:
 func test_without_wood_it_cools_and_the_service_stops_where_it_was() -> void:
 	room.fire = 5.0
 	room.is_steamy = true
-	var client: Client = _enter()
+	var client: Client = Bench.enter(spa, 1)
 	Bench.run(spa, 5.1)
 	var left: float = client.wait
 	var patience: float = client.patience
@@ -53,7 +53,7 @@ func test_without_wood_it_cools_and_the_service_stops_where_it_was() -> void:
 func test_patience_does_not_run_out_during_a_warm_service() -> void:
 	room.fire = 60.0
 	room.is_steamy = true
-	var client: Client = _enter()
+	var client: Client = Bench.enter(spa, 1)
 	var patience: float = client.patience
 	Bench.run(spa, 10.0)
 	assert_float(client.patience).is_equal(patience)
@@ -75,7 +75,7 @@ func test_sweeping_is_holding_use_and_keeps_what_was_done() -> void:
 	Bench.run(spa, 2.0)
 	spa.people[0].use = false
 	Bench.run(spa, 5.0)
-	assert_float(room.ash).is_equal_approx(1.0, 0.05)
+	assert_float(room.mess).is_equal_approx(1.0, 0.05)
 	spa.people[0].use = true
 	Bench.run(spa, 1.1)
 	assert_int(_need()).is_equal(Room.Need.ADD_WOOD)
@@ -89,7 +89,7 @@ func test_wood_and_bucket_slow_whoever_carries_them(
 		[Thing.Kind.WOOD, 3.5], [Thing.Kind.BUCKET, 3.5], [Thing.Kind.SALTS, 4.5]
 	]
 ) -> void:
-	_hold(kind)
+	Bench.hold(spa, kind)
 	Bench.put(spa, 1, Vector2i(9, 2))
 	spa.people[0].move = Vector2.LEFT
 	Bench.run(spa, 0.5)
@@ -99,7 +99,7 @@ func test_wood_and_bucket_slow_whoever_carries_them(
 func test_wood_helper_keeps_the_fire_and_only_the_fire() -> void:
 	spa.add_helper(Helper.Task.WOOD)
 	room.is_used = true
-	room.ash = 1.0
+	room.mess = 1.0
 	Bench.run(spa, 60.0)
 	assert_float(room.fire).is_greater(0.0)
 	assert_bool(room.is_used).is_true()
@@ -151,34 +151,11 @@ func test_days_with_a_sauna_can_be_played(
 
 
 func _use(kind: Thing.Kind) -> bool:
-	_hold(kind)
-	return spa.act(1, Spa.Verb.USE, SAUNA)
-
-
-func _hold(kind: Thing.Kind) -> void:
-	var held: Thing = spa.held_by(1)
-	if held != null and held.kind == kind:
-		return
-	if held != null:
-		held.drop(spa.people[0].pos)
-	Bench.thing(spa, kind).give(Thing.Place.HAND, 1)
+	return Bench.use(spa, kind, SAUNA)
 
 
 func _piled() -> int:
 	return spa.things_in(Thing.Place.STATION, spa.station_of(Station.Kind.WOODPILE)).size()
-
-
-func _enter() -> Client:
-	var client: Client = Client.new(1)
-	client.phase = Client.Phase.BATHING
-	client.patience = 40.0
-	client.wants = [Room.Kind.SAUNA]
-	client.room = 1
-	client.wait = room.seconds(spa.balance)
-	client.pos = FloorGrid.middle(spa.gear_of(room)[1])
-	room.client = client.id
-	spa.clients.append(client)
-	return client
 
 
 func _need() -> Room.Need:

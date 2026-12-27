@@ -19,6 +19,15 @@ const STEPS: Dictionary[int, Array] = {
 	Room.Need.SWEEP: ["sauna", "STEP_SWEEP"],
 	Room.Need.HEAT: ["balde", "STEP_HEAT"],
 	Room.Need.WAKE: ["relogio", "STEP_WAKE"],
+	Room.Need.ROSEMARY: ["alecrim", "STEP_ROSEMARY"],
+	Room.Need.LAVENDER: ["lavanda", "STEP_LAVENDER"],
+	Room.Need.RUB: ["maos", "STEP_RUB"],
+	Room.Need.SHEET: ["lencol", "STEP_SHEET"],
+	Room.Need.MUD: ["lama", "STEP_MUD"],
+	Room.Need.MIX: ["lama", "STEP_MIX"],
+	Room.Need.SPREAD: ["maos", "STEP_SPREAD"],
+	Room.Need.RINSE: ["balde", "STEP_RINSE"],
+	Room.Need.BASIN: ["lama", "STEP_BASIN"],
 }
 ## Nome da mania, na ordem de `Client.Habit`. Aparece da porta até a pessoa se sentar.
 const HABITS: PackedStringArray = [
@@ -41,14 +50,29 @@ const USES: Dictionary[int, String] = {
 	Room.Need.STEAM: "STEP_STEAM",
 	Room.Need.HEAT: "STEP_STEAM",
 	Room.Need.WAKE: "ACT_WAKE",
+	Room.Need.ROSEMARY: "STEP_ROSEMARY",
+	Room.Need.LAVENDER: "STEP_LAVENDER",
+	Room.Need.MUD: "STEP_MUD",
+	Room.Need.RINSE: "STEP_RINSE",
+}
+## O que segurar Usar faz em cada passo.
+const LABORS: Dictionary[int, String] = {
+	Room.Need.SWEEP: "ACT_SWEEP",
+	Room.Need.RUB: "ACT_RUB",
+	Room.Need.SHEET: "ACT_SHEET",
+	Room.Need.MIX: "ACT_MIX",
+	Room.Need.SPREAD: "ACT_SPREAD",
+	Room.Need.BASIN: "ACT_BASIN",
 }
 ## Largar em cada posto, na ordem de `Station.Kind`.
 const STORES: PackedStringArray = [
-	"ACT_WASH", "ACT_DRY", "ACT_SHELF", "ACT_COUNTER", "ACT_WOODPILE", "ACT_WELL"
+	"ACT_WASH", "ACT_DRY", "ACT_SHELF", "ACT_COUNTER", "ACT_WOODPILE", "ACT_WELL", "ACT_CLAY"
 ]
 ## Toalha na ordem de `Thing.State`; o resto, na de `Thing.Kind`.
 const TOWELS: PackedStringArray = ["_TOWEL", "_TOWEL_USED", "_TOWEL_WET"]
-const TOOLS: PackedStringArray = ["", "_SALTS", "_MOP", "_WOOD", "_BUCKET"]
+const TOOLS: PackedStringArray = [
+	"", "_SALTS", "_MOP", "_WOOD", "_BUCKET", "_ROSEMARY", "_LAVENDER", "_MUD"
+]
 ## Alturas, em metros.
 const OVER_HEAD: float = 1.7
 const OVER_SEAT: float = 1.45
@@ -219,7 +243,8 @@ static func _use_key(spa: Spa, person: Person, target: Vector2i) -> String:
 		return USES.get(need, "")
 	if Reach.puddle_of(spa, person).x >= 0:
 		return "ACT_MOP"
-	return "ACT_SWEEP" if Reach.labor_of(spa, person) >= 0 else ""
+	var labor: int = Reach.labor_of(spa, person)
+	return "" if labor < 0 else LABORS[spa.rooms[labor].need(spa.balance)]
 
 
 ## Fim da chave de texto de um objeto.

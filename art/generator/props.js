@@ -76,3 +76,37 @@ await prop('pilha', (g,cs) => { for(let r=0;r<3;r++) for(let i=0;i<9;i++) cs.pus
 // Bica do balde: uma casa, com a pia no alcance da mão.
 await prop('bica', (g,cs) => { cs.push(cube(g,'base',[-9,0,-9],[18,10,18],tile(P.agua,P.agua2)), cube(g,'borda',[-10,10,-10],[20,2.6,20],(f,x,y,w,h)=>f==='up'&&x>2&&x<w-3&&y>5&&y<h-3?P.banho:P.creme), cube(g,'cano',[-1.4,12.6,-8.6],[2.8,9,2.8],()=>P.latao), cube(g,'bico',[-1.4,19,-6],[2.8,2.6,7],()=>P.latao), cube(g,'registro',[-3.4,21.6,-8.4],[6.8,1.4,2.4],()=>P.rosa2)); });
 await prop('poca', (g,cs) => { for(const [i,x,z,w,d] of [[0,-9,-6,18,12],[1,-6,-9,11,18],[2,3,3,8,6]]) cs.push(cube(g,'agua'+i,[x,0,z],[w,.5+i*.06,d],(f,a,b)=>(a+b*3)%17<2?P.espuma:P.banho)); });
+
+// Cabide da toalha com o banquinho, igual em toda sala que usa toalha.
+const peg = (g,cs) => cs.push(cube(g,'mastro',[29,2,-5],[1.6,19,1.6],()=>P.madeira2), cube(g,'gancho',[25.5,19,-5],[8.6,1.6,1.6],()=>P.madeira2), cube(g,'banquinho',[25.5,6,2],[9,1.6,7],planks(P.madeira)), cube(g,'banquinho_l',[26,2,3],[1.6,4,5],()=>P.madeira2), cube(g,'banquinho_r',[32.4,2,3],[1.6,4,5],()=>P.madeira2));
+
+// Massagem: maca com apoio de rosto à esquerda e um armário de lençóis. Ocupa 3 por 1 casas.
+await prop('maca', (g,cs) => { cs.push(cube(g,'estrado',[-35.5,0,-11.5],[71,2,23],tile(P.creme,P.rosa)));
+  for(const [i,x,z] of [[0,-12,-8],[1,16,-8],[2,-12,6],[3,16,6]]) cs.push(cube(g,'pe'+i,[x,2,z],[2.4,7,2.4],()=>P.madeira2));
+  cs.push(cube(g,'quadro',[-15,8,-9.5],[36,2,19],planks(P.madeira)), cube(g,'colchao',[-2,10,-9],[22,3,18],shade(P.agua)), cube(g,'apoio',[-15,9.4,-6.5],[13,1.4,13],shade(P.agua2)));
+  cs.push(cube(g,'armario',[-33.5,2,-9],[13,14,14],(f,x,y,w,h)=>f==='south'&&x>0&&x<w-1&&y>1&&y<h-1?(y%4===1?mul(P.creme,.86):P.creme):shade(P.madeira)(f,x,y,w,h)), cube(g,'armario_tampo',[-34.3,16,-9.8],[14.6,1.4,15.6],planks(P.madeira2)));
+  octagon(cs,g,'vaso',2.2,17.4,4,shade(P.rosa2)); for(const c of cs.slice(-2)){ c.from[0]-=27; c.to[0]-=27; c.origin[0]-=27; c.from[2]-=4; c.to[2]-=4; c.origin[2]-=4; }
+  cs.push(cube(g,'ramo',[-28,21,-5],[2,6,2],()=>P.verde), cube(g,'flor',[-29,26,-6],[4,3,4],()=>P.rosa)); peg(g,cs); });
+await prop('lencol', (g,cs) => cs.push(cube(g,'lencol',[-2.4,0,-9.6],[22.8,.8,19.2],(f,x,y,w,h)=>f==='up'&&x<3?P.rosa2:'#FFFFFF'), cube(g,'aba',[-2.4,-3,9],[22.8,3.4,.8],(f,x,y,w,h)=>x<3?P.rosa2:y>=h-1?P.creme2:P.creme)));
+await prop('lencol_usado', (g,cs) => cs.push(cube(g,'monte1',[1,0,-7],[14,2.4,12],weave('#E4D3BC'),[0,14,0]), cube(g,'monte2',[4,2,-4],[9,2.6,8],weave('#D3BE9F'),[0,-24,5]), cube(g,'ponta',[-2,.2,2],[9,1.4,8],weave('#C9B08E'),[0,32,-4]), cube(g,'queda',[8,-5,8],[8,6,1.4],weave('#D3BE9F'),[0,0,8])));
+await prop('coberta', (g,cs) => cs.push(cube(g,'pernas',[3,0,-7],[15,6.6,14],(f,x,y,w,h)=>f==='up'&&x<2?P.rosa2:weave('#FFFFFF')(f,x,y,w,h))));
+
+// Os óleos mudam de forma, não só de cor: alecrim é garrafa alta, lavanda é frasco redondo.
+await prop('alecrim', (g,cs) => { cs.push(cube(g,'corpo',[-2.6,0,-2.6],[5.2,8,5.2],(f,x,y,w,h)=>f!=='up'&&y>2&&y<6?P.creme:shade(P.verde)(f,x,y,w,h)), cube(g,'gargalo',[-1.2,8,-1.2],[2.4,3,2.4],()=>P.verde), cube(g,'rolha',[-1.5,11,-1.5],[3,1.6,3],()=>P.madeira));
+  for(let i=0;i<3;i++) cs.push(cube(g,'folha'+i,[-3,3.4+i*1.2,2.5],[6,.8,.8],()=>P.verde,[0,0,i%2?28:-28])); });
+await prop('lavanda', (g,cs) => { const roxo='#8E6BB5'; octagon(cs,g,'corpo',4.6,0,5.4,(f,x,y,w,h)=>f!=='up'&&y>1&&y<4?P.creme:shade(roxo)(f,x,y,w,h)); cs.push(cube(g,'gargalo',[-1.4,5.4,-1.4],[2.8,1.6,2.8],()=>roxo), cube(g,'tampa',[-2.4,7,-2.4],[4.8,2.4,4.8],()=>P.latao)); });
+
+// Lama: espreguiçadeira no meio, bacia no pedestal à esquerda e um biombo. Ocupa 3 por 1 casas.
+await prop('lama_sala', (g,cs) => { cs.push(cube(g,'estrado',[-35.5,0,-11.5],[71,2,23],tile(P.agua,P.agua2)));
+  for(let i=0;i<4;i++) cs.push(cube(g,'assento'+i,[-9,5.6,-7+i*4.2],[18,1.4,3.8],planks(P.crua))); for(let i=0;i<3;i++) cs.push(cube(g,'encosto'+i,[-9,7.4+i*4.4,-10],[18,3.8,1.8],planks(P.crua)));
+  cs.push(cube(g,'braco_l',[-11,10,-9],[2,1.6,17],()=>P.madeira2), cube(g,'braco_r',[9,10,-9],[2,1.6,17],()=>P.madeira2)); for(const [i,x,z] of [[0,-11,-8],[1,9,-8],[2,-11,5.6],[3,9,5.6]]) cs.push(cube(g,'pe'+i,[x,2,z],[2,8,2],()=>P.madeira2));
+  const from=cs.length; octagon(cs,g,'pe_bacia',3.4,2,6,shade(P.creme2)); octagon(cs,g,'bacia',9,8,5,(f,x,y,w,h)=>f==='up'?(x>1&&y>1&&x<w-2&&y<h-2?mul(P.creme2,.8):P.creme):shade(P.creme)(f,x,y,w,h)); for(const c of cs.slice(from)){ c.from[0]-=24.5; c.to[0]-=24.5; c.origin[0]-=24.5; }
+  for(let i=0;i<3;i++) cs.push(cube(g,'biombo'+i,[18+i*5.4,2,-8+(i%2)*2],[5.2,17,1.4],(f,x,y,w,h)=>x===0||y===0||x===w-1||y===h-1?P.madeira2:(x+y)%4===0?P.rosa2:P.creme)); });
+await prop('lama_bacia', (g,cs) => { octagon(cs,g,'lama',7.2,0,1.6,(f,x,y,w,h)=>f==='up'&&(x+y*2)%7===0?mul(P.barro,1.3):P.barro); cs.push(cube(g,'pa',[1.6,.6,-1],[1.8,10,1.8],planks(P.madeira),[0,0,-24])); });
+await prop('lama_suja', (g,cs) => { for(const [i,x,z,w,d] of [[0,-7,-6,6,4],[1,2,-3,5,7],[2,-5,3,8,4]]) cs.push(cube(g,'mancha'+i,[x,0,z],[w,.7+i*.05,d],()=>P.barro)); cs.push(cube(g,'escorrido',[-3,-4,8.8],[3,4.6,.8],()=>P.barro), cube(g,'escorrido2',[3,-2.6,8.8],[2,3,.8],()=>P.barro)); });
+await prop('lama', (g,cs) => { octagon(cs,g,'cuia',4.4,0,4.4,(f,x,y,w,h)=>f==='up'?P.creme2:y===1?P.agua2:shade(P.agua)(f,x,y,w,h)); octagon(cs,g,'monte',3.4,4.4,1.6,()=>P.barro); cs.push(cube(g,'topo',[-1.6,6,-1.6],[3.2,1.2,3.2],()=>mul(P.barro,1.2))); });
+// Tina de barro do quintal: uma casa, com a borda no alcance da mão.
+await prop('tina', (g,cs) => { cs.push(cube(g,'corpo',[-9.5,0,-9.5],[19,10,19],(f,x,y,w,h)=>f!=='up'&&(y===2||y===h-3)?P.metal:planks(P.madeira)(f,y,x,h,w)), cube(g,'lama',[-8,10,-8],[16,1.2,16],(f,x,y)=>(x+y*2)%7===0?mul(P.barro,1.3):P.barro));
+  for(const [i,x,z,w,d] of [[0,-9.5,-9.5,19,1.6],[1,-9.5,7.9,19,1.6],[2,-9.5,-7.9,1.6,15.8],[3,7.9,-7.9,1.6,15.8]]) cs.push(cube(g,'borda'+i,[x,10,z],[w,2,d],()=>P.madeira2)); });
+// A máscara com pepino. A origem é o pescoço, o pivô da cabeça das pessoas.
+await prop('mascara', (g,cs) => { cs.push(cube(g,'lama',[-4.8,1.4,-5.7],[9.6,8,.8],(f,x,y,w,h)=>y>=h-3&&x>3&&x<w-4&&y<h-1?P.rosa2:P.barro)); for(const [i,x] of [[0,-4.2],[1,1]]) cs.push(cube(g,'pepino'+i,[x,4.6,-6.4],[3.2,3.2,.8],(f,a,b,w,h)=>a===0||b===0||a===w-1||b===h-1?P.verde:'#CFE8A8')); });

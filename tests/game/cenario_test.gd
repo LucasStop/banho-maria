@@ -76,6 +76,39 @@ func test_the_robe_stays_out_of_the_water() -> void:
 	assert_bool(body._robes[0].visible).is_false()
 
 
+func test_who_gets_a_massage_lies_covered_and_gets_up_after() -> void:
+	var room: Room = Bench.add_room(spa, Room.Kind.MASSAGE, 1)
+	var client: Client = Bench.enter(spa, 1)
+	client.pos = FloorGrid.middle(spa.gear_of(room)[1])
+	arena._draw()
+	var body: Body = arena._clients[1]
+	assert_float((body.basis * Vector3.UP).y).is_equal_approx(0.0, 0.01)
+	assert_bool(body._robes[0].visible).is_true()
+	assert_bool(arena._rooms[1]._cover.visible).is_true()
+	room.leave(spa.balance)
+	client.phase = Client.Phase.LEAVING
+	arena._draw()
+	assert_float((body.basis * Vector3.UP).y).is_equal_approx(1.0, 0.01)
+
+
+func test_the_mask_shows_from_the_hands_to_the_bucket() -> void:
+	var room: Mud = Bench.add_room(spa, Room.Kind.MUD, 1)
+	room.has_mud = true
+	room.spread = 1.0
+	var client: Client = Bench.enter(spa, 1)
+	client.pos = FloorGrid.middle(spa.gear_of(room)[1])
+	arena._draw()
+	var body: Body = arena._clients[1]
+	assert_object(body._mask).is_null()
+	room.spread = 0.0
+	arena._draw()
+	assert_bool(body._mask.visible).is_true()
+	room.leave(spa.balance)
+	client.phase = Client.Phase.LEAVING
+	arena._draw()
+	assert_bool(body._mask.visible).is_false()
+
+
 func test_the_model_faces_where_the_person_walks() -> void:
 	var body: Body = auto_free(Body.new("cliente"))
 	for way: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:

@@ -59,6 +59,14 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
   - Cada lenha dá 45 s de fogo, e a sauna guarda até 90 s. A água só vale com o fogo aceso, uma vez por cliente.
   - Se o fogo apaga com alguém dentro, o serviço para onde estava e a paciência volta a correr. Com lenha nova, ele continua.
   - Depois do uso, varre-se a cinza segurando Usar por 3 s, sem buscar nada. Dá para largar e voltar.
+- **Massagem (proposta):**
+  - Quem deita pede um de dois óleos, alecrim ou lavanda. Cada um mora num balcão, não acaba, e muda na forma e no ícone, não só na cor. O óleo errado não entra: só gastou a viagem.
+  - Com o óleo certo, massageia-se segurando Usar por 5 s. Enquanto ninguém massageia, a paciência corre.
+  - Depois do uso, troca-se o lençol segurando Usar por 3 s, sem buscar nada.
+- **Máscara de lama (proposta):**
+  - A lama fica numa tina no quintal, à direita, e não acaba. Põe-se na bacia e mistura-se segurando Usar por 5 s, antes de o cliente chegar.
+  - Com o cliente sentado, aplica-se segurando Usar por 3 s. A máscara descansa 12 s sozinha e sai com o balde da bica. O enxágue já é o fim: não leva toalha, e por isso o economista só vem para a lama se pedir outro serviço depois.
+  - Passo fora de ordem não é aceito, e nada se perde. Depois do uso, lava-se a bacia segurando Usar por 3 s.
 - Misturar e massagear pedem ficar no lugar por alguns segundos. Dá para largar e voltar, sem perder o que foi feito (proposta).
 - **Toalha:** limpa, usada, lavada, seca. A quantidade é limitada, então faltar toalha é o engarrafamento de todos os dias (proposta).
 - **Lavanderia (proposta):** toalha usada vai ao tanque (2 lugares), depois ao varal (4 lugares); seca, já conta como limpa e pode ir direto para o cliente ou para a prateleira.
@@ -138,13 +146,15 @@ Todos são proposta e moram em um arquivo de dados.
 | Esvaziar banheira | 3 s |
 | Banho | 10 s |
 | Sauna | 12 s; uma lenha dá 45 s de fogo, até 90 s |
-| Varrer a cinza | 3 s |
+| Máscara de lama no rosto | 12 s |
+| Varrer a cinza, trocar o lençol, lavar a bacia | 3 s |
 | Secar uma casa molhada | 1,5 s |
 | Lavar e secar toalha | 5 s e 8 s |
 | Correr | 8 m/s por 0,25 s, uma vez por segundo |
 | Andar do cliente | 2,5 m/s |
 | Chegada dos clientes | espalhada do segundo 5 até 60 s antes de fechar |
 | Massagear, misturar lama | 5 s |
+| Aplicar a máscara | 3 s |
 | Toalhas no começo | 4; mais 2 por sala nova |
 | Gorjeta | até 50% do preço, conforme a paciência que sobrou |
 | Preço | banheira 20, sauna 25, massagem 30, lama 40 |
