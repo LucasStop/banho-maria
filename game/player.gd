@@ -10,6 +10,7 @@ const COUSINS: PackedStringArray = ["prancheta", "bermuda", "galocha", "gravata"
 const STILL: float = 0.3
 
 var person: Person
+var cousin: int
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
 
@@ -25,9 +26,10 @@ var _before: Vector2
 var _now: Vector2
 
 
-func _init(in_arena: Arena, in_person: Person, cousin: int) -> void:
+func _init(in_arena: Arena, in_person: Person, in_cousin: int) -> void:
 	arena = in_arena
 	person = in_person
+	cousin = in_cousin
 	name = str(person.id)
 	input.name = "Input"
 	input.set_multiplayer_authority(person.id)

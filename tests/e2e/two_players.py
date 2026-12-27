@@ -6,6 +6,7 @@
   two_players.py jump    desloca o convidado 3 m ou mais: o medidor tem de pegar
   two_players.py drops   cai o convidado e o dia segue; cai quem hospeda e o aviso aparece
   two_players.py four    quatro pessoas num dia curto; um salto reprova
+  two_players.py late    o segundo entra com o dia aberto, o terceiro depois, e jogam dois dias
   two_players.py report  como o primeiro, mas salto só é relatado (CI: depende da máquina)
 
 Cada instância é `driver.tscn`. Só encerra processos que ele mesmo criou.
@@ -97,6 +98,38 @@ def open_room(*extra, guests=1):
     return host, *joined
 
 
+def late():
+    """Quem chega com o dia aberto recebe o spa de agora e joga até o fim do dia 2."""
+    seconds, days = 25, 2
+    host_port, proxy_port = free_port(), free_port()
+    proxy = spawn(
+        sys.executable, "-u", PROXY, "--port", str(proxy_port),
+        "--target", f"127.0.0.1:{host_port}", "--delay-ms", str(DELAY_MS),
+    )  # fmt: skip
+    expect(proxy, "proxy em")
+    host = game("--host", "--players=1", f"--port={host_port}", f"--e2e-seconds={seconds}", f"--e2e-days={days}")
+    expect(host, "E2E day players=1")
+    joined, failures = [], []
+    for crowd in (2, 3):
+        time.sleep(4.0)
+        guest = game("--join=127.0.0.1", f"--port={proxy_port}", f"--e2e-days={days}")
+        for process in (host, *joined):
+            expect(process, f"E2E crowd {crowd}")
+        expect(guest, f"E2E day players={crowd}")
+        # O relógio de quem chega já é o do dia em andamento, não o de um dia novo.
+        clock = int(values(guest, r"E2E day .*clock=(\d+)")[0])
+        print(f"pessoa {crowd} entrou com {clock} s de dia")
+        if not 0 < clock < seconds - 3:
+            failures.append(f"pessoa {crowd} entrou num dia com {clock} s, esperado o que já corria")
+        joined.append(guest)
+    found, jumps = judge(host, joined, 140.0, 2 * DELAY_MS, 1)
+    failures += found
+    for process in (host, *joined):
+        if len(values(process, r"E2E result (.*)")) != days:
+            failures.append(f"faltou resultado de um dos {days} dias")
+    return failures, jumps
+
+
 def play(limit, *extra, guests=1, least_taken=3):
     host, *joined = open_room(*extra, guests=guests)
     return judge(host, joined, limit, 2 * DELAY_MS, least_taken)
@@ -175,13 +208,15 @@ def drops():
 
 def main():
     mode = " ".join(sys.argv[1:])
-    if mode not in ("", "day", "jump", "drops", "four", "report"):
+    if mode not in ("", "day", "jump", "drops", "four", "late", "report"):
         raise SystemExit(__doc__)
     started = time.monotonic()
     jumps = []
     try:
         if mode == "drops":
             failures = drops()
+        elif mode == "late":
+            failures, jumps = late()
         elif mode == "day":
             failures, jumps = play(430.0)
         elif mode == "four":
@@ -196,7 +231,7 @@ def main():
             process.wait()
     for line in jumps:
         print("SALTO:", line)
-    if mode in ("", "day", "four"):
+    if mode in ("", "day", "four", "late"):
         failures += jumps
     elif mode == "jump":
         for role in ("host", "convidado"):

@@ -5,7 +5,8 @@ extends Node
 ## não tem tela, Enter abre o dia seguinte e os números contratam.
 ##
 ## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
-## `-- --join=ENDEREÇO` nos outros. `--port=N` é opcional.
+## `-- --join=ENDEREÇO` nos outros. `--port=N` é opcional. O dia abre com `--players`
+## pessoas, e até a quarta ainda pode entrar depois.
 ##
 ## Pela internet, com as chaves da Epic: `-- --online --players=2` cria a sala e
 ## mostra o código, e `-- --code=CÓDIGO` entra nela. `--relay` esconde o IP.
@@ -14,7 +15,7 @@ const NOTICES: Dictionary[Session.Reason, String] = {
 	Session.Reason.HOST_LEFT: "Quem hospeda saiu.",
 	Session.Reason.DROPPED: "A conexão caiu.",
 	Session.Reason.CONNECT_FAILED: "Não deu para entrar na sala.",
-	Session.Reason.REFUSED: "A sala está cheia ou o dia já começou.",
+	Session.Reason.REFUSED: "A sala está cheia.",
 }
 
 const FAILURES: Dictionary[EosRoom.Failure, String] = {
@@ -43,7 +44,9 @@ var view: PixelView = PixelView.new()
 ## Por que a sala acabou, para mostrar.
 var notice: String = ""
 
+## Com quantas pessoas a sala dos testes abre o dia.
 var _players: int = 2
+var _number: int = 0
 var _quitting: bool = false
 ## O que já está no arquivo, para gravar só quando algo muda.
 var _saved: Dictionary = {}
@@ -120,10 +123,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 ## Abre o spa guardado ou, sem nenhum, um novo na dificuldade pedida.
 func play_alone(level: int = Office.MEDIUM) -> void:
 	notice = ""
-	_begin({1: Options.current.cousin}, 0, level)
-	if not _restore():
+	_number += 1
+	var crew: Dictionary[int, int] = {1: Options.current.cousin}
+	var spa: Spa = _open_spa(crew, level)
+	if _saved.is_empty():
 		# Sozinho já começa com um ajudante, na lavanderia (GDD, seção 3).
-		arena.spa.add_helper(Helper.Task.LAUNDRY)
+		spa.add_helper(Helper.Task.LAUNDRY)
+	_start(spa, crew)
 
 
 ## Outro spa, no lugar do que estiver guardado.
@@ -155,15 +161,20 @@ func _show_backdrop() -> void:
 	_set_arena(Arena.new(spa), "Backdrop")
 
 
-## O spa guardado é sempre o de quem hospeda; o convidado recebe o estado pela rede.
-func _restore() -> bool:
+## O spa guardado neste computador ou, sem nenhum, um novo no dia 1.
+func _open_spa(crew: Dictionary[int, int], level: int) -> Spa:
+	var spa: Spa = _new_spa()
+	spa.level = level
+	for id: int in crew:
+		spa.add_person(id)
 	_saved = SpaFile.read()
 	if SpaFile.is_locked():
 		notice = "Há um spa de uma versão mais nova do jogo. Este não será guardado."
 	if _saved.is_empty():
-		return false
-	SpaFile.restore(arena.spa, _saved)
-	return true
+		spa.start_day(1)
+	else:
+		SpaFile.restore(spa, _saved)
+	return spa
 
 
 ## Entre os dias tudo o que muda é gravado. Quem sai no meio volta ao começo do dia.
@@ -178,18 +189,39 @@ func _keep() -> void:
 		notice = "Não deu para guardar o spa neste computador."
 
 
-## `crew` diz o primo de cada pessoa. O número muda a cada vez, para a rede não
-## confundir a partida nova com a velha.
-@rpc("authority", "call_local", "reliable")
-func _begin(crew: Dictionary[int, int], number: int, level: int) -> void:
-	var spa: Spa = _new_spa()
-	spa.level = level
-	for id: int in crew:
-		spa.add_person(id)
-	spa.start_day(1)
-	_set_arena(Arena.new(spa, crew), "Arena%d" % number)
+## `crew` diz o primo de cada pessoa.
+func _start(spa: Spa, crew: Dictionary[int, int]) -> void:
+	_set_arena(Arena.new(spa, crew), "Arena%d" % _number)
 	arena.notes = _notes
 	ui.go(&"hud")
+
+
+## O spa vai primeiro, por `Link.send_first`: quem chega no meio do dia já entra nele.
+func _invite(id: int) -> void:
+	var crew: Dictionary[int, int] = {}
+	for player: Player in arena.players:
+		crew[player.person.id] = player.cousin
+	link.send_first(id, arena.spa)
+	_begin.rpc_id(id, crew, _number)
+
+
+## O número muda a cada partida, para a rede não confundir a nova com a velha.
+@rpc("authority", "call_remote", "reliable")
+func _begin(crew: Dictionary[int, int], number: int) -> void:
+	var spa: Spa = _new_spa()
+	if not link.take_first(spa):
+		push_error("o estado do spa não chegou inteiro")
+		session.leave()
+		return
+	_number = number
+	_start(spa, crew)
+
+
+## Outra pessoa entrou. Quem ainda não recebeu o começo vai saber dela por ele.
+@rpc("authority", "call_remote", "reliable")
+func _welcome(id: int, cousin: int) -> void:
+	if arena != null:
+		arena.add_player(id, cousin)
 
 
 func _new_spa() -> Spa:
@@ -226,15 +258,15 @@ func _open_room(options: Dictionary[String, String]) -> void:
 	if options.has("--join"):
 		session.join(options["--join"], port)
 		return
-	_players = clampi(options.get("--players", "2").to_int(), 2, Session.MAX_PLAYERS)
-	session.capacity = _players
-	NetworkTime.after_client_sync.connect(func(_id: int) -> void: _gather())
+	_players = clampi(options.get("--players", "2").to_int(), 1, Session.MAX_PLAYERS)
+	NetworkTime.after_client_sync.connect(_on_synced)
 	if room != null:
 		_answer(await room.host(options.has("--relay")))
-		return
-	if session.host(port) != OK:
+	elif session.host(port) != OK:
 		push_error("porta %d ocupada" % port)
 		get_tree().quit(1)
+	if session != null and session.is_open():
+		_gather()
 
 
 ## O que a Epic respondeu ao criar ou entrar. Sem sala, a pessoa segue sozinha.
@@ -249,12 +281,25 @@ func _gather() -> void:
 	crew.append_array(Array(multiplayer.get_peers()).filter(NetworkTime.is_client_synced))
 	if arena != null or crew.size() < _players:
 		return
-	session.locked = true
 	var cousins: Dictionary[int, int] = {}
 	for id: int in crew:
 		cousins[id] = cousins.size()
-	_begin.rpc(cousins, 1, Office.MEDIUM)
-	_restore()
+	_number += 1
+	_start(_open_spa(cousins, Office.MEDIUM), cousins)
+	for id: int in crew.slice(1):
+		_invite(id)
+
+
+func _on_synced(id: int) -> void:
+	if arena == null:
+		_gather()
+		return
+	arena.add_player(id, arena.free_cousin())
+	for player: Player in arena.players:
+		if player.person.id == id:
+			_invite(id)
+		elif player.person.id != 1:
+			_welcome.rpc_id(player.person.id, id, arena.players[-1].cousin)
 
 
 func _on_left(id: int) -> void:
