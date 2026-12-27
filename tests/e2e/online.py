@@ -14,6 +14,7 @@ o identificador do aparelho. Por isso o jogo roda numa tarefa agendada temporár
 apagada no fim. O salto é relatado; quem reprova por salto é two_players.py.
 """
 
+import hashlib
 import os
 import queue
 import re
@@ -82,6 +83,13 @@ class Remote:
 
     def kill(self):
         ssh("taskkill /F /IM banho-maria.exe")
+
+
+def is_there(name):
+    """Mandar de novo o mesmo pacote leva minutos: só vai o que mudou."""
+    with open(os.path.join(WINDOWS, name), "rb") as file:
+        ours = hashlib.sha256(file.read()).hexdigest()
+    return ours in ssh(f'certutil -hashfile "{FOLDER}\\{name}" SHA256').replace(" ", "").lower()
 
 
 def local(*arguments):
@@ -159,11 +167,11 @@ def main():
         raise SystemExit(__doc__)
     target, mode = arguments[:2]
     ssh(f"if not exist {FOLDER} mkdir {FOLDER}", True)
-    files = [os.path.join(WINDOWS, name) for name in os.listdir(WINDOWS)]
+    files = [os.path.join(WINDOWS, name) for name in os.listdir(WINDOWS) if not is_there(name)]
     upload = ["scp", "-qC", "-o", f"ControlPath={SOCKET}", *files, f"{target}:{FOLDER.replace(chr(92), '/')}/"]
     # Logo depois de uma rodada o Windows ainda segura o .exe por alguns segundos.
     for _ in range(5):
-        if subprocess.run(upload, check=False).returncode == 0:
+        if not files or subprocess.run(upload, check=False).returncode == 0:
             break
         time.sleep(3.0)
     else:
