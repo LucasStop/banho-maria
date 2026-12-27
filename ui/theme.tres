@@ -592,6 +592,70 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
+[sub_resource type="StyleBoxFlat" id="picked"]
+content_margin_left = 24.0
+content_margin_top = 11.0
+content_margin_right = 24.0
+content_margin_bottom = 15.0
+bg_color = Color(0.37255, 0.71765, 0.65882, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.35686, 0.13725, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="debt"]
+content_margin_left = 7.0
+content_margin_top = 11.0
+content_margin_right = 7.0
+content_margin_bottom = 11.0
+bg_color = Color(1, 0.96471, 0.91373, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35686, 0.13725, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="debt_now"]
+content_margin_left = 7.0
+content_margin_top = 11.0
+content_margin_right = 7.0
+content_margin_bottom = 11.0
+bg_color = Color(0.37255, 0.71765, 0.65882, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35686, 0.13725, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="aisle"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(1, 0.96471, 0.91373, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.47843, 0.2902, 0.34118, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="tag"]
 content_margin_left = 15.0
 content_margin_top = 5.0
@@ -1044,3 +1108,18 @@ StoryPanel/base_type = &"PanelContainer"
 StoryPanel/styles/panel = SubResource("story")
 StoryLabel/base_type = &"Label"
 StoryLabel/font_sizes/font_size = 32
+PickedButton/base_type = &"Button"
+PickedButton/styles/normal = SubResource("picked")
+PickedButton/styles/hover = SubResource("picked")
+PickedButton/styles/pressed = SubResource("picked")
+PickedButton/styles/hover_pressed = SubResource("picked")
+PickedButton/styles/disabled = SubResource("picked")
+PickedButton/styles/focus = SubResource("focus")
+DebtCard/base_type = &"PanelContainer"
+DebtCard/styles/panel = SubResource("debt")
+DebtCardNow/base_type = &"PanelContainer"
+DebtCardNow/styles/panel = SubResource("debt_now")
+Aisle/base_type = &"PanelContainer"
+Aisle/styles/panel = SubResource("aisle")
+SmallDangerLabel/base_type = &"DangerLabel"
+SmallDangerLabel/font_sizes/font_size = 20

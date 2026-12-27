@@ -18,7 +18,10 @@ func _init(text_key: String = "", values: Array = [], variation: StringName = &"
 	refresh()
 
 
+## As telas chamam a cada quadro: só refaz a frase que mudou.
 func show_text(text_key: String, values: Array = []) -> void:
+	if key == text_key and args == values:
+		return
 	key = text_key
 	args = values
 	refresh()

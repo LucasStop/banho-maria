@@ -63,6 +63,7 @@ func _host() -> void:
 	await _wait(1.0)
 	_check("o dia segue com o menu aberto", _main.arena.spa.clock < clock)
 	await _back()
+	await _finish_day()
 	await _leave_day("LEAVE_HOST")
 	# Outra sala, com a rede já usada uma vez.
 	await _open_friends()
@@ -96,6 +97,7 @@ func _guest() -> void:
 	await _at(&"hud")
 	_check("dois no spa", _main.arena.players.size() == 2)
 	_check("a dificuldade de quem criou", _main.arena.spa.level == 2)
+	await _build_and_wait_for_the_next_day()
 	await _until("o fim da sala", func() -> bool: return _ui.dialog != null)
 	_check("o aviso certo", _ui.dialog.title.key == "ENDED_HOST_TITLE")
 	await _accept()
@@ -105,6 +107,49 @@ func _guest() -> void:
 	await _open_friends()
 	await _join()
 	await _until("o fim da outra sala", func() -> bool: return _ui.dialog != null)
+
+
+## O convidado pede a obra; quem hospeda fecha o dia e leva os dois ao dia seguinte.
+func _finish_day() -> void:
+	var spa: Spa = _main.arena.spa
+	spa.money = 1000
+	await _until("a obra do convidado", func() -> bool: return spa.work_plot >= 0)
+	spa.phase = Spa.Phase.DONE
+	await _at(&"result")
+	await _wait(ResultScreen.SHIELD_SECONDS + 0.5)
+	await _accept()
+	await _at(&"office")
+	var office: OfficeScreen = _ui.screen as OfficeScreen
+	await _go_to(office.helpers[1])
+	await _accept()
+	_check("contratado", Office.has_helper(spa, Helper.Task.BATHS))
+	await _wait(1.0)
+	await _go_to(office.open_button)
+	await _accept()
+	await _at(&"hud")
+	_check("o dia 2", spa.day == 2)
+	print("SALA dia 2")
+	await _wait(1.0)
+
+
+func _build_and_wait_for_the_next_day() -> void:
+	var spa: Spa = _main.arena.spa
+	await _until("o dinheiro da obra", func() -> bool: return spa.money >= 900)
+	await _press(KEY_TAB, JOY_BUTTON_Y)
+	await _at(&"build")
+	var screen: BuildScreen = _ui.screen as BuildScreen
+	_check("foco em construir", _focus() == screen.build_button)
+	await _accept()
+	await _until("a obra vista", func() -> bool: return spa.work_plot >= 0)
+	await _at(&"result")
+	_check("só quem hospeda continua", _focus().text == "ROOM_LEAVE")
+	await _at(&"office")
+	var office: OfficeScreen = _ui.screen as OfficeScreen
+	_check("só quem hospeda abre", not office.open_button.visible)
+	await _until("a contratação", func() -> bool: return Office.has_helper(spa, Helper.Task.BATHS))
+	await _until("o ajudante na tela", func() -> bool: return office.helpers[1].mark.visible)
+	await _at(&"hud")
+	_check("o dia 2 no convidado", spa.day == 2)
 
 
 ## Chega com o dia aberto e entra sem ninguém fazer nada.

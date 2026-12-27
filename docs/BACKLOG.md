@@ -171,7 +171,7 @@ depende: us-03, us-04
 
 Como jogador, quero escolher uma obra e atender em volta dela, para o spa crescer sem parar.
 
-No protótipo, a obra é escolhida por tecla de depuração, sem tela.
+No protótipo, a obra era escolhida por tecla de depuração. Desde a T05, é escolhida na tela.
 
 Aceite: Dado uma obra em qualquer terreno, com qualquer conjunto de salas, então toda sala, a recepção e a lavanderia continuam alcançáveis; a obra avança só com o spa aberto, continua no dia seguinte e não muda a paciência de ninguém.
 

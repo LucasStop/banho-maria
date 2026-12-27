@@ -29,7 +29,7 @@ O terceiro é o parente mais perigoso: a ideia de partida é quase a mesma. Por 
 ## 2. Ciclo de jogo
 - **A cada segundo:** ver o pedido, buscar, preparar, entregar, desviar da obra.
 - **A cada dia:** receber clientes, decidir quem atender primeiro, encaixar obra e limpeza, ver o resultado.
-- **Entre dias:** cena curta, pagar a parcela se quiser, contratar, escolher a próxima obra.
+- **Entre dias:** cena curta, pagar a parcela se quiser, contratar, mudar a dificuldade. A obra é escolhida com o spa aberto.
 
 ## 3. Regras
 
@@ -73,7 +73,7 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 5. Uma obra por vez, com 4 minutos de spa aberto. O que faltar continua no dia seguinte (proposta).
    - Paga-se ao escolher. O material só desce quando não há ninguém na casa em frente; objeto caído ali vai para a casa ao lado (proposta).
    - Sala pronta traz 2 toalhas limpas na prateleira e recebe cliente na hora (proposta).
-   - No protótipo, Tab começa outra banheira no terreno vazio mais perto, sem tela.
+   - Tab ou Y abre a tela de obra. Sozinho, o jogo espera; em grupo, o dia segue, e qualquer pessoa pode construir ou demolir.
 6. Sala repetida é permitida; cada uma vale por si (proposta).
 7. **Nenhum caminho sem saída (proposta):** com qualquer obra em qualquer terreno, toda sala, a recepção e a lavanderia continuam alcançáveis, com passagem de pelo menos 1,5 m. Um teste confere todas as combinações.
 8. Não dá para demolir sala com cliente dentro. Demolir devolve metade do preço (proposta).
@@ -93,7 +93,7 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
    - **Limpeza:** pega o pano, seca o chão e devolve o pano. Se o pano está com alguém, espera.
    - **Lenha:** leva lenha para a sauna de fogo mais baixo, sempre que cabe. Só pode ser contratado com uma sauna pronta. Água e cinza ficam com quem joga.
 7. Ajudante anda a 3 m/s, não escorrega e ninguém esbarra nele. Parado 5 s com algo na mão, larga no chão (proposta).
-8. No protótipo, 1, 2, 3 e 4 contratam lavanderia, banheiras, lenha e limpeza, sem tela.
+8. Contrata-se no escritório, entre os dias, e só quem abriu a sala contrata.
 
 ### Dívida
 1. São 5 parcelas (proposta). Paga-se quando quiser, entre os dias, sem prazo nem castigo.

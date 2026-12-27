@@ -17,6 +17,9 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"room": "res://ui/screens/room_screen.gd",
 	&"pick": "res://ui/screens/pick_screen.gd",
 	&"hud": "res://ui/screens/hud_screen.gd",
+	&"build": "res://ui/screens/build_screen.gd",
+	&"result": "res://ui/screens/result_screen.gd",
+	&"office": "res://ui/screens/office_screen.gd",
 }
 ## Teto do texto dos cartões, que não têm para onde crescer.
 const CARD_TEXT_MAX: float = 1.1

@@ -1,8 +1,7 @@
 class_name Main
 extends Node
 
-## Cena principal: junta o spa, a sala e a interface. Abre no menu. Enquanto o
-## escritório não tem tela, Enter abre o dia seguinte e os números contratam.
+## Cena principal: junta o spa, a sala e a interface. Abre no menu.
 ##
 ## Com argumentos, só para testes, a sala abre direto e o dia começa quando ela tem
 ## `--players` pessoas; até a quarta ainda pode entrar depois. Na rede local:
@@ -31,6 +30,8 @@ var view: PixelView = PixelView.new()
 var pings: Pings = Pings.new(self)
 ## Chave do aviso sobre a gravação, ou vazio.
 var notice: String = ""
+## Quem hospeda já passou do resultado do dia para o escritório.
+var office_open: bool = false
 
 ## Com quantas pessoas a sala dos testes abre o dia sozinha. Zero espera o botão.
 var _players: int = 0
@@ -106,19 +107,6 @@ func quit(code: int = 0) -> void:
 	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(finish)
 	if last == room:
 		room.leave()
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if arena.players.is_empty() or PlayerInput.blocked or not key.pressed or key.echo:
-		return
-	var is_over: bool = arena.spa.phase == Spa.Phase.DONE
-	if key.keycode == KEY_ENTER and is_over and multiplayer.is_server():
-		_keep()
-		Office.open_day(arena.spa)
-	var order: int = key.keycode - KEY_1
-	if order >= 0 and order < Spa.HIRABLE.size():
-		arena.hire(Spa.HIRABLE[order])
 
 
 ## Abre o spa guardado ou, sem nenhum, um novo na dificuldade pedida.
@@ -302,11 +290,28 @@ func _keep() -> void:
 		notice = "SAVE_FAILED"
 
 
+## Do resultado para o escritório, com todo mundo.
+func open_office() -> void:
+	_show_office.rpc()
+
+
+## A tela do resultado olha para isto: o aviso pode chegar antes do fim do dia.
+@rpc("authority", "call_local", "reliable")
+func _show_office() -> void:
+	office_open = true
+
+
+func open_day() -> void:
+	_keep()
+	Office.open_day(arena.spa)
+
+
 ## `crew` diz o primo de cada pessoa.
 func _start(spa: Spa, crew: Dictionary[int, int]) -> void:
 	_set_arena(Arena.new(spa, crew), "Arena%d" % _number)
 	link.open(arena)
-	ui.go(&"hud")
+	office_open = false
+	ui.go(&"office" if spa.phase == Spa.Phase.DONE else &"hud")
 
 
 ## O spa vai primeiro, por `Link.send_first`: quem chega no meio do dia já entra nele.

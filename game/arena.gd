@@ -130,14 +130,16 @@ func _add_body(person: Person, cousin: int) -> void:
 ## O toque vira pedido, com o alvo que estava marcado na tela.
 func ask(player: Player, verb: int) -> void:
 	var target: Vector2i = Reach.target_of(spa, player.person, verb)
-	if verb == Spa.Verb.BUILD:
-		# Tecla de depuração: outra banheira no terreno vazio mais perto. A tela vem depois.
-		target = Vector2i(Room.Kind.BATH, Reach.plot_near(spa, player.person))
 	asked.emit(verb, target)
 
 
-func hire(task: int) -> void:
-	asked.emit(Spa.Verb.HIRE, Vector2i(0, task))
+## Pedido feito numa tela. Quem hospeda não espera o passo: sozinho, o jogo está parado
+## enquanto a tela está aberta.
+func order(verb: int, target: Vector2i) -> void:
+	if multiplayer.is_server():
+		spa.act(multiplayer.get_unique_id(), verb, target)
+	else:
+		asked.emit(verb, target)
 
 
 func _process(delta: float) -> void:

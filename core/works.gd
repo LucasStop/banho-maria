@@ -75,6 +75,10 @@ static func can_demolish(spa: Spa, plot: int) -> bool:
 	return index >= 0 and spa.rooms.size() > 1 and spa.rooms[index].client == 0
 
 
+static func refund(spa: Spa, kind: int) -> int:
+	return spa.balance.build_prices[kind] / 2
+
+
 ## Devolve metade do preço. O que estava na sala vai para o corredor em frente.
 static func demolish(spa: Spa, plot: int) -> bool:
 	if not can_demolish(spa, plot):
@@ -99,7 +103,7 @@ static func demolish(spa: Spa, plot: int) -> bool:
 					func(want: int) -> int: return spa.rooms[0].kind if want == kind else want
 				)
 			)
-	spa.money += spa.balance.build_prices[kind] / 2
+	spa.money += refund(spa, kind)
 	return true
 
 

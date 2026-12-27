@@ -92,12 +92,12 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Botão desenhado (`Prompt`) | tecla, mouse, Xbox, PlayStation, Switch, genérico | T04 |
 | Relógio do dia | aberto, último minuto, fechado | T04 |
 | Dinheiro | normal, ganhou, gastou | T04, T05, T06 |
-| Cartão de sala | disponível, sem dinheiro, bloqueada, em obra | T05 |
-| Terreno do mapa | livre, com sala, em obra, escolhido | T05 |
+| Cartão de sala (`ItemCard`) | disponível, escolhida, sem dinheiro, bloqueada | T05 |
+| Terreno do mapa (`ItemCard` em pé) | livre, com sala, em obra, escolhido | T05 |
 | Nas mãos | vazio, com objeto | T04 |
 | Linha de resultado | atendidos, irritados, dinheiro | T06 |
 | Parcela da dívida | bloqueada, disponível, paga | T06 |
-| Cartão de funcionário | disponível, sem dinheiro, contratado | T06 |
+| Cartão de funcionário (`ItemCard`) | disponível, sem dinheiro, bloqueado, contratado | T06 |
 | Quadro de cena | texto, avançar, pular | T07 |
 | Linha de tecla | normal, ouvindo, conflito | T08 |
 | Diálogo e aviso | confirmação, informação, erro | todas |

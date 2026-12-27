@@ -7,7 +7,7 @@ extends RefCounted
 
 enum Phase { OPEN, CLOSING, DONE }
 ## `BUILD` leva no alvo o tipo da sala e o terreno; `HIRE`, a tarefa; `DEMOLISH`, o terreno.
-enum Verb { GRAB, USE, BUILD, HIRE, DEMOLISH }
+enum Verb { GRAB, USE, BUILD, DEMOLISH }
 ## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala, da pessoa ou
 ## do cliente que leva a toalha.
 enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR, CLIENT }
@@ -265,8 +265,6 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 		return false
 	if verb == Verb.BUILD:
 		return Works.start(self, target.x, target.y)
-	if verb == Verb.HIRE:
-		return hire(target.y)
 	if verb == Verb.DEMOLISH:
 		return Works.demolish(self, target.y)
 	var held: Thing = held_by(id)

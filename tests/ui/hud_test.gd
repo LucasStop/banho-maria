@@ -163,13 +163,11 @@ func test_who_comes_and_who_drops_is_named() -> void:
 	assert_str(_hud.notices[&"left"].label.text).is_equal("Dalva caiu da sala. O dia segue.")
 
 
-func test_a_save_problem_and_the_end_of_the_day_stay_on_screen() -> void:
+func test_a_save_problem_stays_on_screen() -> void:
 	_main.notice = "SAVE_FAILED"
-	_spa.phase = Spa.Phase.DONE
 	_hud._process(0.0)
 	_hud._expire(60.0)
 	assert_str(_hud.notices[&"save"].label.key).is_equal("SAVE_FAILED")
-	assert_str(_hud.notices[&"done"].label.key).is_equal("DONE_HOST")
 
 
 func test_nothing_in_the_hud_takes_the_mouse() -> void:

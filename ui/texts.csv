@@ -123,8 +123,6 @@ HUD_READY_MUD,A sala de lama ficou pronta! Já pode receber.
 HUD_PING,{0} apontou um lugar.
 HUD_JOINED,{0} entrou pela porta.
 HUD_LEFT,{0} caiu da sala. O dia segue.
-DONE_HOST,"Fim do dia {0}: {1} atendidos, {2} irritados, {3}. Enter abre o dia seguinte."
-DONE_GUEST,"Fim do dia {0}: {1} atendidos, {2} irritados, {3}. Quem criou a sala abre o dia seguinte."
 SAVE_LOCKED,Há um spa de uma versão mais nova do jogo. Este não será guardado.
 SAVE_FAILED,Não deu para guardar o spa neste computador.
 TIP_GRAB,"pega, larga e entrega."
@@ -193,3 +191,82 @@ INPUT_MOUSE_LEFT,Botão esquerdo
 INPUT_MOUSE_RIGHT,Botão direito
 INPUT_MOUSE_BACK,Botão lateral 1
 INPUT_MOUSE_FORWARD,Botão lateral 2
+BUILD_TITLE,Escolher obra
+BUILD_WHERE,Onde
+BUILD_WHAT,O quê
+BUILD_AISLE,Balcões e recepção
+BUILD_PLACE,"A obra ocupa o corredor em frente, e sempre dá para dar a volta."
+BUILD_TAKEN,Aqui já tem uma sala. Demolir devolve {0}.
+BUILD_SHARED,O dinheiro é do spa inteiro. Combine com a turma.
+BUILD_START,Construir por {0}
+BUILD_DEMOLISH,Demolir a sala
+BUILD_BACK,Voltar ao spa
+BUILD_INSIDE,Tem cliente na sala. Espere sair para demolir.
+BUILD_ONLY,É a única sala do spa. Construa outra antes.
+BUILD_LOCKED,Abre com a {0}ª parcela
+BUILD_PRICE,{0} · {1} min de obra
+COST_SHORT,{0}. Faltam {1}
+BUSY_BATH,Uma obra por vez. A banheira fica pronta em {0} de spa aberto.
+BUSY_SAUNA,Uma obra por vez. A sauna fica pronta em {0} de spa aberto.
+BUSY_MASSAGE,Uma obra por vez. A massagem fica pronta em {0} de spa aberto.
+BUSY_MUD,Uma obra por vez. A sala de lama fica pronta em {0} de spa aberto.
+KIND_BATH,Banheira quente
+KIND_SAUNA,Sauna
+KIND_MASSAGE,Massagem
+KIND_MUD,Máscara de lama
+PLOT_FREE,Livre
+PLOT_WORK,Em obra
+PLOT_BATH,Banheira
+PLOT_SAUNA,Sauna
+PLOT_MASSAGE,Massagem
+PLOT_MUD,Lama
+DEMOLISH_BATH,Demolir a banheira?
+DEMOLISH_SAUNA,Demolir a sauna?
+DEMOLISH_MASSAGE,Demolir a massagem?
+DEMOLISH_MUD,Demolir a sala de lama?
+DEMOLISH_TEXT,O terreno fica livre e {0} voltam para o caixa. A sala some na hora.
+DEMOLISH_KEEP,Manter a sala
+RESULT_TITLE,Fim do dia {0}
+RESULT_SERVED,Atendidos
+RESULT_ANGRY,Irritados
+RESULT_EARNED,Entrou no caixa
+RESULT_NEXT,Continuar
+RESULT_WAIT,Esperando {0} continuar
+RESULT_JOKE,{0} clientes felizes. Um dormiu na banheira.
+RESULT_JOKE_ONE,Um cliente feliz. Dormiu na banheira.
+RESULT_JOKE_PERFECT,Ninguém reclamou. Achamos suspeito.
+RESULT_JOKE_BAD,Foi embora sem pagar. A toalha também foi.
+MESS_FLOOD,Confusão do dia: o corredor alagou de ponta a ponta.
+MESS_TOWELS,Confusão do dia: {0} toalhas sujas e nenhum varal.
+MESS_SPILL,Confusão do dia: a banheira quis conhecer o corredor.
+MESS_ANGRY,Confusão do dia: teve cliente saindo de roupão.
+MESS_NONE,Confusão do dia: nenhuma. O pedreiro até bocejou.
+OFFICE_TITLE,Antes de abrir
+OFFICE_EXTRA_TITLE,Dia extra
+OFFICE_FREE_TITLE,Dias livres
+OFFICE_EXTRA,A história espera a última parcela. Os clientes continuam vindo como no dia 10.
+OFFICE_DEBT,Dívida
+OFFICE_FREE,Dívida quitada. O spa é da família!
+OFFICE_EARLY,A {0}ª parcela pode ser paga a partir do dia {1}.
+OFFICE_CAN,Pagar abre um pedaço da história. Sem prazo e sem castigo.
+OFFICE_SHORT,Faltam {0} para a {1}ª parcela. Sem prazo e sem castigo.
+OFFICE_PAY,Pagar {0}
+OFFICE_LEVEL,Dificuldade
+OFFICE_HELPERS,Ajudantes
+OFFICE_OPEN,Abrir o dia {0}
+OFFICE_LEAVE,Guardar e sair
+OFFICE_WAIT,Esperando {0} abrir o dia
+DEBT_PAID,Paga
+DEBT_NOW,Agora
+DEBT_DAY,Dia {0}
+HELPER_LAUNDRY,Lavanderia
+HELPER_LAUNDRY_TEXT,"Lava, seca e guarda toalhas."
+HELPER_BATHS,Banheiras
+HELPER_BATHS_TEXT,Enche e esvazia as banheiras.
+HELPER_CLEANING,Limpeza
+HELPER_CLEANING_TEXT,Seca o chão molhado.
+HELPER_WOOD,Lenha
+HELPER_WOOD_TEXT,Mantém a sauna quente.
+HELPER_HIRED,Contratado
+HELPER_LOCKED,Precisa de uma sauna
+HELPER_PRICE,{0} {1}
