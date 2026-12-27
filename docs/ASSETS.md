@@ -53,6 +53,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 | `design/store/*.png` | capturas do jogo 1.0.0 (estados `loja-*`, `t05`, `t06` e `t07` de `tests/visual/capturas.gd`); capa e banner montados pelo Claude (IA) com o logo sobre `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | capa e banner: recorte com o logo |
+| `design/store/gifs/*.gif` | gravações do jogo 1.0.0 com o robô de teste | reservada, ver `LICENSE-ASSETS.md` | sim | corte, 640x360 e 12 quadros por segundo pelo ffmpeg |
 
 `python3 art/audio/generate.py [nome ...]` refaz os sons; o que termina em `_loop` precisa de `edit/loop_mode=2` no `.import`.
 

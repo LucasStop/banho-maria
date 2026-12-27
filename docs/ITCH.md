@@ -90,7 +90,8 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 
 ## Falta para a página
 - **Música:** a 1.0.0 ainda não tem. Quando entrar, dizer em "Uso de IA" como foi feita.
-- **GIFs e trailer:** seguir o roteiro de publicação do estúdio. O trailer espera a música.
+- **GIFs:** prontos em `design/store/gifs/`, na ordem do nome: a obra que vira massagem, um cliente entrando na banheira e as salas funcionando.
+- **Trailer:** seguir o roteiro de publicação do estúdio. Espera a música.
 
 ## Antes de publicar
 1. Lucas aprovar a página em rascunho.
