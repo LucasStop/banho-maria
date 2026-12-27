@@ -69,7 +69,7 @@ func _wash(spa: Spa, held: Thing) -> Array:
 		return Chores.store(spa, self, NEXT[held.state], held)
 	for state: int in [Thing.State.WASHED, Thing.State.USED, Thing.State.CLEAN]:
 		for thing: Thing in spa.things:
-			if not thing.is_towel(state) or thing.wait > 0.0 or thing.place == Thing.Place.HAND:
+			if not thing.is_towel(state) or thing.wait > 0.0 or not thing.is_loose():
 				continue
 			var is_drying: bool = thing.is_in(
 				Thing.Place.STATION, spa.station_of(Station.Kind.LINE)

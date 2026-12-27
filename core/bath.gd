@@ -27,7 +27,7 @@ func need(balance: Balance) -> Need:
 	if tap and is_full(balance):
 		return Need.CLOSE_TAP
 	if client != 0:
-		return Need.BUSY
+		return wish as Need
 	if is_draining:
 		return Need.DRAINING
 	if is_used:
@@ -48,6 +48,8 @@ func use(thing: Thing, balance: Balance) -> bool:
 		return true
 	if tap:
 		tap = false
+		return true
+	if super(thing, balance):
 		return true
 	if is_draining:
 		return false

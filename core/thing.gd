@@ -7,13 +7,14 @@ extends Packed
 enum Kind { TOWEL, SALTS, MOP, WOOD, BUCKET }
 ## Só para toalha. Seca é o mesmo que limpa.
 enum State { CLEAN, USED, WASHED }
-enum Place { FLOOR, HAND, STATION, ROOM }
+## `CLIENT` é a toalha que o economista leva; `AWAY`, a que já saiu e volta amanhã.
+enum Place { FLOOR, HAND, STATION, ROOM, CLIENT, AWAY }
 
 var id: int = 0
 var kind: int = Kind.TOWEL
 var state: int = State.CLEAN
 var place: int = Place.FLOOR
-## Número da pessoa, do posto ou da sala; 0 no chão.
+## Número da pessoa, do posto, da sala ou do cliente; 0 no chão.
 var holder: int = 0
 ## Só vale no chão.
 var pos: Vector2 = Vector2.ZERO
@@ -48,6 +49,11 @@ func drop(at: Vector2) -> void:
 
 func is_towel(in_state: State) -> bool:
 	return kind == Kind.TOWEL and state == in_state
+
+
+## Está onde alguém pode ir buscar.
+func is_loose() -> bool:
+	return place == Place.FLOOR or place == Place.STATION or place == Place.ROOM
 
 
 func is_heavy() -> bool:

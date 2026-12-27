@@ -28,13 +28,16 @@ static func fetch(spa: Spa, me: Person, thing: Thing) -> Array:
 			return _at_station(spa, me, thing.holder)
 		Thing.Place.ROOM:
 			return at_room(spa, thing.holder, Spa.Verb.GRAB)
+		Thing.Place.CLIENT:
+			var cell: Vector2i = FloorGrid.cell_at(spa.client_with(thing.holder).pos)
+			return [cell, Spa.Verb.GRAB, Vector2i(Spa.Target.CLIENT, thing.holder)]
 	return []
 
 
 ## O primeiro objeto deste tipo que ninguém está segurando, ou nulo.
 static func loose(spa: Spa, kind: Thing.Kind) -> Thing:
 	for thing: Thing in spa.things:
-		if thing.kind == kind and thing.place != Thing.Place.HAND:
+		if thing.kind == kind and thing.is_loose():
 			return thing
 	return null
 

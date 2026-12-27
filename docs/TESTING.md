@@ -64,7 +64,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
-| US-10 | Clientes com manias | `tests/core/cliente_test.gd` | unitário |
+| US-10 | Clientes com manias | `tests/core/manias_test.gd` | unitário |
 | US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD | unitário |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd` e revisão manual | componente e manual |

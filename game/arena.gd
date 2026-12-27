@@ -19,10 +19,15 @@ const NEEDS: Dictionary[Room.Need, String] = {
 	Room.Need.ADD_WOOD: "pôr lenha",
 	Room.Need.STEAM: "jogar água",
 	Room.Need.SWEEP: "varrer a cinza",
+	Room.Need.HEAT: "MAIS UM BALDE",
+	Room.Need.WAKE: "ACORDAR",
 }
 const TASKS: PackedStringArray = ["lavanderia", "banheiras", "lenha", "limpeza"]
 const HELPER_COLOR: Color = Color(0.4, 0.55, 0.8)
 const SERVICES: PackedStringArray = ["banheira", "sauna", "massagem", "lama"]
+const HABITS: PackedStringArray = [
+	"", "seresteiro", "apressada", "friorento", "indecisa", "economista", "dorminhoco"
+]
 const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", "", "lenha", "balde"]
 const TOWELS: Array[Color] = [Color.WHITE, Color(0.55, 0.42, 0.3), Color(0.45, 0.65, 0.85)]
 const TOOLS: Dictionary[int, Color] = {
@@ -201,6 +206,7 @@ func _draw_things() -> void:
 		var node: MeshInstance3D = _things[thing.id]
 		var is_towel: bool = thing.kind == Thing.Kind.TOWEL
 		Blocks.tint(node, TOWELS[thing.state] if is_towel else TOOLS[thing.kind])
+		node.visible = thing.place != Thing.Place.AWAY
 		node.position = _place_of(thing, piled)
 
 
@@ -223,6 +229,8 @@ func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
 		Thing.Place.ROOM:
 			var room: Room = spa.rooms[thing.holder]
 			return Blocks.at(FloorGrid.middle(spa.gear_of(room)[2]), 1.0)
+		Thing.Place.CLIENT:
+			return Blocks.at(spa.client_with(thing.holder).pos, 1.5)
 	return Blocks.at(thing.pos, 0.1)
 
 
@@ -251,16 +259,24 @@ func _draw_clients() -> void:
 			_clients[client.id] = _new_body(Color.from_hsv(client.id * 0.17, 0.25, 0.7), 0.2, 1.3)
 		var node: Node3D = _clients[client.id]
 		var at: Vector2 = _follow_to(node, client.pos, 0.3 if client.is_waiting() else 0.0)
-		_say(at, 1.9, _wish_of(client))
+		# Dentro da sala quem fala é ela, menos quando a pessoa canta.
+		if client.phase != Client.Phase.BATHING or Habits.is_singing(spa, client):
+			_say(at, 1.9, " ".join([HABITS[client.habit], _wish_of(client)]).strip_edges())
 
 
 ## O pedido em palavra e a paciência em número: a figura vem com a arte.
 func _wish_of(client: Client) -> String:
 	if client.phase == Client.Phase.LEAVING:
+		if spa.first_in(Thing.Place.CLIENT, client.id) != null:
+			return "LEVA A TOALHA"
 		return "irritado!" if client.is_angry else "feliz"
+	if Habits.is_singing(spa, client):
+		return "canta"
 	if client.phase == Client.Phase.WANTS_TOWEL:
 		return "toalha %d" % ceili(client.patience)
 	if client.phase == Client.Phase.WAITING:
+		if Habits.is_in_doubt(client):
+			return SERVICES[client.wants[0]] + "?"
 		return "%s %d" % [SERVICES[client.wants[0]], ceili(client.patience)]
 	return ""
 

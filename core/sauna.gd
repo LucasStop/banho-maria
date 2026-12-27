@@ -19,7 +19,7 @@ func need(_balance: Balance) -> Need:
 	if wants_towel:
 		return Need.TOWEL
 	if client != 0:
-		return Need.BUSY if fire > 0.0 else Need.ADD_WOOD
+		return wish as Need if fire > 0.0 else Need.ADD_WOOD
 	if is_used:
 		return Need.SWEEP
 	if fire <= 0.0:
@@ -28,7 +28,7 @@ func need(_balance: Balance) -> Need:
 
 
 func is_working() -> bool:
-	return fire > 0.0
+	return fire > 0.0 and super()
 
 
 ## Cabe outra lenha sem desperdiçar.
@@ -37,10 +37,13 @@ func has_space(balance: Balance) -> bool:
 
 
 func use(thing: Thing, balance: Balance) -> bool:
+	if super(thing, balance):
+		return true
 	if thing == null:
 		return false
 	if thing.kind == Thing.Kind.WOOD and has_space(balance):
 		fire += balance.wood_seconds
+		wish = Need.BUSY
 		return true
 	if thing.kind == Thing.Kind.BUCKET and fire > 0.0 and not is_steamy and not is_used:
 		is_steamy = true
