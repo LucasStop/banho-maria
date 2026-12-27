@@ -262,7 +262,7 @@ Uma atualização para cada data comemorativa (Halloween, Natal, Ano-Novo, Dia d
 - Obra aparece em poeira e movimento, sem barulho: a piada é o pedreiro na ponta dos pés.
 - A banheira cheia com a torneira aberta toca um alerta antes de transbordar. O fogo que vai acabar antes do banho estala fraco nos últimos 12 s, com um balão pedindo lenha.
 - Aviso toca igual em qualquer lugar do spa. Passo e trabalho ficam mais baixos com a distância.
-- Música de rádio antigo, que acelera no último minuto do dia.
+- Música de rádio antigo: um choro com o spa aberto, que acelera aos poucos no último minuto do dia, e um bolero no menu, nas cenas e no escritório.
 - Toda ação importante responde em som e imagem, sem mudar o estado do jogo.
 
 ## 10. Progressão

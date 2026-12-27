@@ -29,6 +29,7 @@ var ui: Interface
 var link: Link = Link.new()
 var view: PixelView = PixelView.new()
 var pings: Pings = Pings.new(self)
+var music: Music = Music.new(self)
 ## Chave do aviso sobre a gravação, ou vazio.
 var notice: String = ""
 ## Quem hospeda já passou do resultado do dia para o escritório.
@@ -71,6 +72,7 @@ func _ready() -> void:
 	if options.has("--enet"):
 		_enet = options["--enet"] if options["--enet"] != "" else "127.0.0.1"
 	_show_backdrop()
+	add_child(music)
 	ui = Interface.new(self, not is_room)
 	add_child(ui)
 	if is_room:
