@@ -1,8 +1,8 @@
 class_name Main
 extends Node
 
-## Cena principal. No protótipo o spa abre direto, sem menu: o dia começa sozinho,
-## Enter abre o seguinte e 1, 2 e 3 contratam.
+## Cena principal. Abre no menu; as telas moram na `Interface`. Enquanto o escritório
+## não tem tela, Enter abre o dia seguinte e os números contratam.
 ##
 ## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
 ## `-- --join=ENDEREÇO` nos outros. `--port=N` é opcional.
@@ -37,6 +37,7 @@ var arena: Arena
 ## Só na sala pela internet.
 var room: EosRoom
 var session: Session
+var ui: Interface
 var link: Link = Link.new()
 var view: PixelView = PixelView.new()
 ## Por que a sala acabou, para mostrar.
@@ -53,6 +54,7 @@ var _status: Label = Label.new()
 func _ready() -> void:
 	print("%s %s" % [_setting("name"), _setting("version")])
 	ClockGuard.install()
+	Options.current.load_file()
 	add_child(link)
 	add_child(view)
 	add_child(_notes)
@@ -64,11 +66,15 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
 		options[key] = argument.substr(key.length() + 1)
-	if ROOM_OPTIONS.any(func(option: String) -> bool: return options.has(option)):
+	var is_room: bool = ROOM_OPTIONS.any(func(option: String) -> bool: return options.has(option))
+	if not is_room:
+		_show_backdrop()
+	ui = Interface.new(self, not is_room)
+	add_child(ui)
+	if is_room:
 		_open_room(options)
 	else:
 		NetworkTime.start()
-		play_alone()
 
 
 func _exit_tree() -> void:
@@ -100,7 +106,7 @@ func quit(code: int = 0) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
-	if arena == null or not key.pressed or key.echo:
+	if arena == null or PlayerInput.blocked or not key.pressed or key.echo:
 		return
 	var is_over: bool = arena.spa.phase == Spa.Phase.DONE
 	if key.keycode == KEY_ENTER and is_over and multiplayer.is_server():
@@ -111,11 +117,42 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		arena.hire(Spa.HIRABLE[order])
 
 
-func play_alone() -> void:
-	_begin([1], 0)
+## Abre o spa guardado ou, sem nenhum, um novo na dificuldade pedida.
+func play_alone(level: int = Office.MEDIUM) -> void:
+	notice = ""
+	_begin({1: Options.current.cousin}, 0, level)
 	if not _restore():
 		# Sozinho já começa com um ajudante, na lavanderia (GDD, seção 3).
 		arena.spa.add_helper(Helper.Task.LAUNDRY)
+
+
+## Outro spa, no lugar do que estiver guardado.
+func start_over(cousin: int, level: int) -> void:
+	Options.current.cousin = cousin
+	Options.current.save()
+	SpaFile.erase()
+	play_alone(level)
+
+
+## Volta ao menu. O dia aberto não vale: o que está guardado é o começo dele.
+func leave_day() -> void:
+	_show_backdrop()
+	ui.go(&"menu")
+
+
+## Com menu por cima, sozinho, o jogo para.
+func hold(on: bool) -> void:
+	if arena != null:
+		arena.halted = on and session == null
+
+
+## O spa guardado, parado e sem ninguém, atrás do menu.
+func _show_backdrop() -> void:
+	var spa: Spa = _new_spa()
+	var saved: Dictionary = SpaFile.read()
+	if not saved.is_empty():
+		SpaFile.restore(spa, saved)
+	_set_arena(Arena.new(spa), "Backdrop")
 
 
 ## O spa guardado é sempre o de quem hospeda; o convidado recebe o estado pela rede.
@@ -131,7 +168,7 @@ func _restore() -> bool:
 
 ## Entre os dias tudo o que muda é gravado. Quem sai no meio volta ao começo do dia.
 func _keep() -> void:
-	if arena.spa.phase != Spa.Phase.DONE or not multiplayer.is_server():
+	if arena.players.is_empty() or arena.spa.phase != Spa.Phase.DONE or not multiplayer.is_server():
 		return
 	var now: Dictionary = SpaFile.describe(arena.spa)
 	if now == _saved:
@@ -141,23 +178,34 @@ func _keep() -> void:
 		notice = "Não deu para guardar o spa neste computador."
 
 
-## O nome da partida muda a cada vez, para a rede não confundir a nova com a velha.
+## `crew` diz o primo de cada pessoa. O número muda a cada vez, para a rede não
+## confundir a partida nova com a velha.
 @rpc("authority", "call_local", "reliable")
-func _begin(crew: Array[int], number: int) -> void:
+func _begin(crew: Dictionary[int, int], number: int, level: int) -> void:
+	var spa: Spa = _new_spa()
+	spa.level = level
+	for id: int in crew:
+		spa.add_person(id)
+	spa.start_day(1)
+	_set_arena(Arena.new(spa, crew), "Arena%d" % number)
+	arena.notes = _notes
+	ui.go(&"hud")
+
+
+func _new_spa() -> Spa:
+	return Spa.new(load("res://data/balance.tres"), load("res://data/plan.tres"))
+
+
+func _set_arena(next: Arena, called: String) -> void:
 	if arena != null:
 		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
 		# fora da árvore.
 		arena.free()
-	var spa: Spa = Spa.new(load("res://data/balance.tres"), load("res://data/plan.tres"))
-	for id: int in crew:
-		spa.add_person(id)
-	spa.start_day(1)
-	arena = Arena.new(spa)
-	arena.name = "Arena%d" % number
-	arena.notes = _notes
+	arena = next
+	arena.name = called
 	view.world.add_child(arena)
 	link.open(arena)
-	var middle: Vector2 = Vector2(spa.plan.size()) * FloorGrid.CELL / 2.0
+	var middle: Vector2 = Vector2(arena.spa.plan.size()) * FloorGrid.CELL / 2.0
 	view.look_at_point(Blocks.at(middle, 0.5))
 
 
@@ -202,7 +250,10 @@ func _gather() -> void:
 	if arena != null or crew.size() < _players:
 		return
 	session.locked = true
-	_begin.rpc(crew, 1)
+	var cousins: Dictionary[int, int] = {}
+	for id: int in crew:
+		cousins[id] = cousins.size()
+	_begin.rpc(cousins, 1, Office.MEDIUM)
 	_restore()
 
 
@@ -220,7 +271,6 @@ func _on_ended(reason: Session.Reason) -> void:
 
 
 func _go_alone(why: String) -> void:
-	notice = why
 	session.queue_free()
 	session = null
 	# O netfox só notaria o fim da sala no quadro seguinte, e pararia o relógio
@@ -228,6 +278,7 @@ func _go_alone(why: String) -> void:
 	NetworkEvents._process(0.0)
 	NetworkTime.start()
 	play_alone()
+	notice = why
 
 
 func _process(_delta: float) -> void:
@@ -239,6 +290,7 @@ func _process(_delta: float) -> void:
 			)
 		return
 	_keep()
+	_status.visible = ui.screen_id == &"hud"
 	var spa: Spa = arena.spa
 	var text: String = "Dia %d   %s   R$ %d" % [spa.day, _clock(spa), spa.money]
 	if spa.phase == Spa.Phase.DONE:

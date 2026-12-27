@@ -80,6 +80,9 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
 ### Desenho
 `Arena` lê o estado de `Spa` a cada quadro e o repassa: `House` é a maquete parada, montada da planta; `RoomView` é uma sala, com água ou fogo; `WorkView` é a obra; `Body` é uma pessoa, com pose e direção. Nenhum deles guarda regra. Os modelos ficam na memória desde o começo do dia, porque ler do disco no meio dele atrasa o quadro.
 
+### Telas
+`Interface` (`ui/interface.gd`) é a única dona de qual tela e qual diálogo estão abertos. Cada tela é um arquivo em `ui/screens/`, desenhado para 1080 linhas e escalado inteiro. Com menu ou diálogo por cima, `PlayerInput.blocked` para o personagem; sozinho, `Main.hold` para o jogo também. O botão que fecha um diálogo só volta a agir no spa depois de solto. Atrás do menu fica o spa guardado, parado e sem ninguém. `--host`, `--join`, `--online` e `--code` abrem a sala direto, sem menu, para os testes.
+
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 

@@ -9,7 +9,8 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Tipo | Ferramenta | Original | No jogo |
 |---|---|---|---|
 | Personagens, objetos e salas | Blockbench | `art/models/*.bbmodel` | `assets/models/*.glb` |
-| Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
+| Ícones da interface | Desenhados em texto; `node art/generator/icons.mjs` exporta | `design/prototypes/icones.js` | `assets/ui/icons/*.png` |
+| Tema da interface | Godot | `ui/theme.tres` | o mesmo arquivo |
 | Montagem da maquete | Código, a partir da planta `data/plan.tres` | `game/house.gd`, `game/room_view.gd`, `game/work_view.gd` | o mesmo arquivo |
 | Efeitos sonoros | A decidir na issue de áudio; o Templo Torto usa Earshot | `art/audio/` | `assets/audio/sfx/` |
 | Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
@@ -43,6 +44,11 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `art/models/`, `assets/models/` | Claude (IA), por `art/generator/` no Blockbench | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/fonts/Nunito.ttf` | Nunito, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Nunito.txt` | não | nenhuma |
+| `assets/fonts/Shrikhand-Regular.ttf` | Shrikhand, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Shrikhand.txt` | não | cópia da fonte da marca |
+| `assets/ui/logo-pt.png` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | cópia do logo da marca |
+| `assets/ui/icons/*.png` | Claude (IA), desenhados em `design/prototypes/icones.js` | reservada, ver `LICENSE-ASSETS.md` | sim | exportados em PNG por `art/generator/icons.mjs` |
+| `assets/ui/check.svg` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `assets/audio/sfx/ui_*.wav` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT), copiado do Palco Abaixo, do mesmo autor | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | nenhuma |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 

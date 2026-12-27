@@ -9,6 +9,7 @@ var spa: Spa
 func before_test() -> void:
 	main = auto_free(load("res://game/main.tscn").instantiate())
 	add_child(main)
+	main.play_alone()
 	spa = main.arena.spa
 
 

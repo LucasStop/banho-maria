@@ -5,11 +5,15 @@ extends Node3D
 
 const BLEND: float = 0.12
 
+## O modelo, em `assets/models/`.
+var who: String
+
 var _player: AnimationPlayer
 var _robes: Array[Node] = []
 
 
 func _init(id: String) -> void:
+	who = id
 	var model: Node3D = Models.put(self, id, Vector3.ZERO, 0.0, Models.PEOPLE_LIGHT)
 	_player = model.find_children("*", "AnimationPlayer", true, false)[0]
 	_robes = model.find_children("robe*", "Node3D", true, false)

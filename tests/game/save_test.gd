@@ -154,6 +154,33 @@ func test_the_game_saves_between_days_and_opens_where_it_stopped() -> void:
 	assert_int(again.arena.spa.helpers.size()).is_equal(1)
 
 
+## Começar outro spa apaga também a cópia, senão o antigo voltaria.
+func test_starting_over_erases_the_spa_and_its_copy() -> void:
+	SpaFile.save(SpaFile.describe(spa))
+	SpaFile.save(SpaFile.describe(spa))
+	assert_bool(FileAccess.file_exists(FILE + ".bak")).is_true()
+	SpaFile.erase()
+	assert_dict(SpaFile.read()).is_empty()
+	assert_bool(FileAccess.file_exists(FILE + ".bak")).is_false()
+
+
+func test_a_spa_from_a_newer_game_is_never_erased() -> void:
+	_write(FILE, JSON.stringify({"version": SpaFile.VERSION + 1}))
+	SpaFile.erase()
+	assert_bool(FileAccess.file_exists(FILE)).is_true()
+
+
+## O spa guardado aparece atrás do menu, mas parado e sem ninguém: nada é regravado.
+func test_the_menu_never_changes_the_saved_spa() -> void:
+	SpaFile.save(SpaFile.describe(spa))
+	var before: String = FileAccess.get_file_as_string(FILE)
+	var main: Main = _open_menu()
+	main.arena.spa.money = 9999
+	main._process(0.0)
+	assert_int(main.arena.spa.rooms.size()).is_equal(spa.rooms.size())
+	assert_str(FileAccess.get_file_as_string(FILE)).is_equal(before)
+
+
 func test_a_guest_never_touches_their_own_spa() -> void:
 	SpaFile.save(SpaFile.describe(spa))
 	var before: String = FileAccess.get_file_as_string(FILE)
@@ -172,9 +199,15 @@ func test_a_guest_never_touches_their_own_spa() -> void:
 	assert_str(FileAccess.get_file_as_string(FILE)).is_equal(before)
 
 
-func _open_game() -> Main:
+func _open_menu() -> Main:
 	var main: Main = auto_free(load("res://game/main.tscn").instantiate())
 	add_child(main)
+	return main
+
+
+func _open_game() -> Main:
+	var main: Main = _open_menu()
+	main.play_alone()
 	return main
 
 

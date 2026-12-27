@@ -60,6 +60,8 @@ var spa: Spa
 var players: Array[Player] = []
 ## Onde escrever por cima do spa. Nulo nos testes.
 var notes: Notes
+## Parado: atrás do menu, ou na pausa de quem joga sozinho.
+var halted: bool = false
 
 ## Segura os modelos na memória: ler do disco no meio do dia atrasa o quadro.
 var _kept: Array[Resource] = []
@@ -75,7 +77,8 @@ var _follow: float = 1.0
 var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color(1, 0.85, 0.2))
 
 
-func _init(in_spa: Spa) -> void:
+## `cousins` diz o primo de cada pessoa; quem não está nele recebe um pela ordem.
+func _init(in_spa: Spa, cousins: Dictionary[int, int] = {}) -> void:
 	name = "Arena"
 	spa = in_spa
 	for id: String in CLIENTS + TOWELS + TOOLS + LATER + WORKERS:
@@ -86,7 +89,8 @@ func _init(in_spa: Spa) -> void:
 	_work = WorkView.new(spa.plan)
 	add_child(_work)
 	for person: Person in spa.people:
-		var player: Player = Player.new(self, person, players.size())
+		var cousin: int = cousins.get(person.id, players.size() % Player.COUSINS.size())
+		var player: Player = Player.new(self, person, cousin)
 		players.append(player)
 		add_child(player)
 	add_child(_mark)
@@ -99,7 +103,7 @@ func _ready() -> void:
 
 
 func _on_tick(delta: float, _tick: int) -> void:
-	if is_multiplayer_authority():
+	if is_multiplayer_authority() and not halted:
 		spa.step_world(delta)
 
 

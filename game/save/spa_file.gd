@@ -89,6 +89,16 @@ static func save(data: Dictionary) -> bool:
 	return DirAccess.rename_absolute(temporary, path) == OK
 
 
+## Apaga o spa e a cópia, para começar outro. O de versão mais nova fica.
+static func erase() -> void:
+	if path == "" or is_locked():
+		return
+	# O principal por último: parar no meio não pode trazer de volta uma cópia velha.
+	for suffix: String in [".tmp", ".bak", ""]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
+
+
 static func _is_newer(data: Dictionary) -> bool:
 	return data.get("version", 0) > VERSION
 

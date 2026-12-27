@@ -52,6 +52,7 @@ var _code: String = ""
 
 func _ready() -> void:
 	SpaFile.path = ""
+	Options.path = ""
 	_main = load("res://game/main.tscn").instantiate()
 	add_child(_main)
 	# Depois de tudo: a medida é feita no que já foi desenhado.
