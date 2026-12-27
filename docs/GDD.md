@@ -255,6 +255,7 @@ Uma atualização para cada data comemorativa (Halloween, Natal, Ano-Novo, Dia d
 - O spa é salvo ao fim de cada dia e a cada escolha feita no escritório. Quem fecha o jogo no meio de um dia volta ao começo dele.
 - Todo dia abre arrumado: toalhas limpas na prateleira, objetos no lugar, chão seco e salas vazias (proposta). Assim, continuar jogando e abrir o spa guardado dão no mesmo.
 - Online, o spa é de quem abriu a sala. Quem visita joga tudo, mas o próprio spa não avança (proposta).
+- Começar outro spa pede confirmação, e o antigo só é apagado quando o novo começa. O primo escolhido fica nas opções do computador, e continuar o spa usa o último (proposta).
 - Guarda (proposta): dia, dinheiro, parcelas, salas e terrenos, obra em andamento, funcionários.
 
 ## 11. Acessibilidade (proposta)

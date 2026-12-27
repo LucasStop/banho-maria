@@ -6,9 +6,19 @@ extends Node
 ## Um toque em pegar ou usar. O alvo é escolhido na hora, com o que se vê na tela.
 signal tapped(verb: int)
 
+const ACTIONS: Array[StringName] = [&"grab", &"use", &"dash", &"build"]
 const TAPS: Dictionary[StringName, Spa.Verb] = {
 	&"grab": Spa.Verb.GRAB, &"use": Spa.Verb.USE, &"build": Spa.Verb.BUILD
 }
+
+## Com menu ou diálogo por cima, o personagem fica parado.
+static var blocked: bool = false:
+	set(value):
+		if blocked and not value:
+			_hold_over()
+		blocked = value
+## Botões que fecharam o menu e ainda estão apertados: só valem depois de soltos.
+static var _stale: Dictionary[StringName, bool] = {}
 
 var move: Vector2 = Vector2.ZERO
 var dash: bool = false
@@ -27,16 +37,34 @@ func _ready() -> void:
 
 ## Guarda o toque até o próximo passo da rede, que é mais lento que a tela.
 func _process(_delta: float) -> void:
-	for action: StringName in [&"grab", &"use", &"dash", &"build"]:
-		if Input.is_action_just_pressed(action):
+	for action: StringName in ACTIONS:
+		if not Input.is_action_pressed(action):
+			_stale.erase(action)
+		elif not blocked and not _stale.has(action) and Input.is_action_just_pressed(action):
 			_taps[action] = true
 
 
 func gather() -> void:
+	if blocked:
+		move = Vector2.ZERO
+		dash = false
+		use = false
+		_taps.clear()
+		return
 	move = Input.get_vector(&"left", &"right", &"up", &"down")
-	dash = _taps.has(&"dash") or Input.is_action_pressed(&"dash")
-	use = Input.is_action_pressed(&"use")
+	dash = _taps.has(&"dash") or _is_down(&"dash")
+	use = _is_down(&"use")
 	for action: StringName in TAPS:
 		if _taps.has(action):
 			tapped.emit(TAPS[action])
 	_taps.clear()
+
+
+func _is_down(action: StringName) -> bool:
+	return Input.is_action_pressed(action) and not _stale.has(action)
+
+
+static func _hold_over() -> void:
+	for action: StringName in ACTIONS:
+		if Input.is_action_pressed(action):
+			_stale[action] = true

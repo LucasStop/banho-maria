@@ -16,6 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	PlayerInput.blocked = false
 	for action: StringName in Controls.KEYS:
 		Input.action_release(action)
 
@@ -66,6 +67,31 @@ func test_short_tap_is_not_lost() -> void:
 	_key(KEY_E, false)
 	input.gather()
 	assert_array(taps).is_equal([Spa.Verb.GRAB])
+
+
+## O botão que fechou o menu só volta a valer depois de solto.
+func test_a_menu_on_top_stops_the_character() -> void:
+	_key(KEY_D, true)
+	_key(KEY_E, true)
+	_key(KEY_SPACE, true)
+	PlayerInput.blocked = true
+	_read()
+	assert_vector(input.move).is_equal(Vector2.ZERO)
+	assert_bool(input.use).is_false()
+	PlayerInput.blocked = false
+	_read()
+	assert_vector(input.move).is_equal_approx(Vector2.RIGHT, Vector2.ONE * 0.01)
+	assert_bool(input.use).is_false()
+	assert_array(taps).is_empty()
+	for code: Key in [KEY_D, KEY_E, KEY_SPACE]:
+		_key(code, false)
+	_read()
+	await _next_frame()
+	_key(KEY_SPACE, true)
+	_read()
+	assert_bool(input.use).is_true()
+	assert_array(taps).contains_exactly([Spa.Verb.USE])
+	_key(KEY_SPACE, false)
 
 
 func _check_buttons() -> void:

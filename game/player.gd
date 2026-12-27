@@ -4,7 +4,7 @@ extends Node3D
 ## Uma pessoa na cena: junta as regras de `Person`, os comandos e o netfox. O andar só
 ## muda em `simulate`, que a rede pode repetir; o resto é desenho.
 
-## Na ordem em que entraram, até existir a escolha (#26).
+## Os primos: o número de cada um vale na escolha, nas opções e na rede.
 const COUSINS: PackedStringArray = ["prancheta", "bermuda", "galocha", "gravata"]
 ## Mais devagar que isto, em metros por segundo, é estar parado.
 const STILL: float = 0.3
@@ -25,7 +25,7 @@ var _before: Vector2
 var _now: Vector2
 
 
-func _init(in_arena: Arena, in_person: Person, order: int) -> void:
+func _init(in_arena: Arena, in_person: Person, cousin: int) -> void:
 	arena = in_arena
 	person = in_person
 	name = str(person.id)
@@ -33,7 +33,7 @@ func _init(in_arena: Arena, in_person: Person, order: int) -> void:
 	input.set_multiplayer_authority(person.id)
 	input.tapped.connect(func(verb: int) -> void: arena.ask(self, verb))
 	add_child(input)
-	_body = Body.new(COUSINS[order % COUSINS.size()])
+	_body = Body.new(COUSINS[cousin])
 	add_child(_body)
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
@@ -50,7 +50,8 @@ func _ready() -> void:
 
 
 func _rollback_tick(delta: float, _tick: int, _is_fresh: bool) -> void:
-	simulate(delta)
+	if not arena.halted:
+		simulate(delta)
 
 
 func simulate(delta: float) -> void:

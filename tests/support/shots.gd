@@ -20,8 +20,13 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_left = args[1].to_float() if args.size() > 1 else _left
 	SpaFile.path = ""
+	Options.path = ""
 	_main = load("res://game/main.tscn").instantiate()
 	add_child(_main)
+	# Abrir o jogo aplica as opções, e a de fábrica é em janela.
+	Options.current.fullscreen = OS.get_cmdline_args().has("--fullscreen")
+	Options.current.apply()
+	_main.play_alone()
 	if args.size() > 2:
 		var day: int = args[2].to_int()
 		if day == 0:

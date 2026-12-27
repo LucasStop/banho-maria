@@ -5,9 +5,10 @@ extends GdUnitTestSuite
 const MAIN: PackedScene = preload("res://game/main.tscn")
 
 
-func test_the_game_opens_in_a_day_with_a_helper_in_the_laundry() -> void:
+func test_playing_alone_opens_a_day_with_a_helper_in_the_laundry() -> void:
 	var main: Main = auto_free(MAIN.instantiate())
 	add_child(main)
+	main.play_alone()
 	var spa: Spa = main.arena.spa
 	assert_int(spa.phase).is_equal(Spa.Phase.OPEN)
 	assert_int(spa.people.size()).is_equal(1)
@@ -20,6 +21,7 @@ func test_the_game_opens_in_a_day_with_a_helper_in_the_laundry() -> void:
 func test_a_room_that_cannot_open_leaves_you_playing_alone() -> void:
 	var main: Main = auto_free(MAIN.instantiate())
 	add_child(main)
+	main.play_alone()
 	main.session = Session.new()
 	main.add_child(main.session)
 	main._answer(EosRoom.Failure.NO_INTERNET)

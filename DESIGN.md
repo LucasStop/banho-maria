@@ -103,6 +103,7 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 ## 6. Padrões
 - Tudo funciona só com teclado ou só com controle. O foco começa na ação principal.
 - Um botão primário por tela.
+- Escolha entre poucos marca a escolhida com cor e com um sinal, desenhado em imagem: a fonte não tem o sinal.
 - O HUD do dia fica numa coluna à direita, fora do chão jogável; por isso o spa aparece um pouco à esquerda do centro.
 - Painel tem uma faixa de azulejo rosa e verde-água em cima.
 - Espera de rede mostra texto depois de 300 ms, sempre com opção de cancelar.
@@ -125,3 +126,4 @@ Nenhuma tela é prototipada antes da B00 aprovada, nem implementada sem protóti
 ## Histórico
 - 2026-12-25: marca escolhida pelo Lucas; primeira versão deste documento.
 - 2026-12-27: largura mínima de 640 colunas na imagem do jogo; HUD em coluna à direita; faixa de azulejo nos painéis.
+- 2026-12-27: tokens e componentes passam para o jogo em `ui/theme.tres` e `ui/components/`.

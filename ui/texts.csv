@@ -1,0 +1,38 @@
+keys,pt_BR
+COMMON_BACK,Voltar
+MENU_ALONE,Jogar sozinho
+MENU_CONTINUE,Continuar o spa
+MENU_SAVED,"Dia {0} · {1} · {2} de {3} parcelas"
+MENU_RESTART,Começar outro spa
+MENU_QUIT,Sair do jogo
+MENU_VERSION,Versão {0}
+RESTART_TITLE,Começar outro spa?
+RESTART_TEXT,"O spa do dia {0} será apagado: salas, ajudantes, dinheiro e parcelas pagas. Não dá para desfazer."
+RESTART_KEEP,Manter meu spa
+RESTART_ERASE,Apagar e começar
+PICK_TITLE,Quem é você na família?
+PICK_SAME,Só a aparência muda. Todo mundo faz tudo.
+PICK_CHOSEN,Escolhido
+PICK_LEVEL,Dificuldade
+PICK_START,Começar a história
+COUSIN_BERENICE,Berenice
+COUSIN_BERENICE_TEXT,A prima de prancheta. Tem uma lista para tudo.
+COUSIN_JUCA,Juca
+COUSIN_JUCA_TEXT,O primo de bermuda. Veio passar o feriado.
+COUSIN_DALVA,Dalva
+COUSIN_DALVA_TEXT,A prima de galocha. Já sabia que ia molhar.
+COUSIN_OTAVIO,Otávio
+COUSIN_OTAVIO_TEXT,O primo de terno emprestado. Precisa devolver.
+LEVEL_EASY,Fácil
+LEVEL_EASY_TEXT,"Menos clientes, e eles esperam mais."
+LEVEL_MEDIUM,Médio
+LEVEL_MEDIUM_TEXT,Clientes e espera no ponto.
+LEVEL_HARD,Difícil
+LEVEL_HARD_TEXT,"Mais clientes, e eles esperam menos."
+PAUSE_TITLE,Pausa
+PAUSE_BODY,O jogo está parado.
+PAUSE_RESUME,Voltar ao spa
+PAUSE_LEAVE,Sair do dia
+LEAVE_TITLE,Sair no meio do dia?
+LEAVE_ALONE,"Este dia não vale, e o spa volta ao começo dele."
+LEAVE_STAY,Continuar no spa

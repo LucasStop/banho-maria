@@ -60,7 +60,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-03 | Banheira quente e toalhas | `tests/core/salas_test.gd` | unitário |
 | US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô | unitário |
 | US-05 | Construir com o spa aberto e demolir | `tests/core/obra_test.gd` | unitário |
-| US-06 | Jogar sozinho sem internet | `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
+| US-06 | Jogar sozinho sem internet | `tests/ui/telas_test.gd` (do menu ao dia e de volta, só com teclado e só com controle), `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
 | US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
@@ -68,7 +68,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD | unitário |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd` e revisão manual | componente e manual |
-| US-14 | Spa guardado | `tests/game/save_test.gd` | integração e migração |
+| US-14 | Spa guardado | `tests/game/save_test.gd`; `tests/ui/telas_test.gd` continua e recomeça pelos botões | integração e migração |
 | US-15 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |
 | US-16 | Massagem | `tests/core/salas_test.gd` | unitário |
 | US-17 | Máscara de lama | `tests/core/salas_test.gd` | unitário |
@@ -94,7 +94,7 @@ tests/epic_keys.sh          # só o Lucas, porque lê o .env; guarda as chaves e
 tests/online_build.sh       # pacotes de teste para Mac e Windows com as chaves e o robô; não distribuir
 tests/e2e/online.py USUARIO@WINDOWS cross   # sala pela Epic entre dois computadores; `swap`, `day` e `drops`
 godot --path . --resolution 1920x1080 res://tests/visual/art_test.tscn -- <pasta>   # teste de arte: uma captura por pose
-tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
+tests/visual/capturas.sh PASTA [NOME]   # cada tela em 3 janelas e 2 tamanhos de texto; falha se algo sair da tela (10 s)
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```
 
