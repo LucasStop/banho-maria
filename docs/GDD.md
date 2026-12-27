@@ -206,12 +206,19 @@ Pessoas comuns exageradas, com manias engraçadas. A mania muda um pouco o atend
 
 | Cliente (proposta) | Mania | O que muda |
 |---|---|---|
-| Seresteiro | Canta na sauna | Quem espera perto perde paciência mais devagar |
-| Apressada | Cronometra tudo | Menos paciência, gorjeta em dobro |
-| Friorento | Nunca está quente o bastante | Pede mais um balde ou mais lenha |
-| Indecisa | Troca de pedido uma vez | O segundo pedido é o que vale |
-| Economista | Leva a toalha embora | Precisa ser parado na porta |
-| Dorminhoco | Dorme no serviço | Ocupa a sala até alguém acordá-lo |
+| Seresteiro | Canta na sauna | Quem espera a até 7 m perde metade da paciência por segundo |
+| Apressada | Cronometra tudo | 60% da paciência, gorjeta em dobro |
+| Friorento | Nunca está quente o bastante | No meio do serviço para e pede mais um balde. Na sauna, lenha também serve |
+| Indecisa | Troca de pedido uma vez | Pensa por 6 s na recepção, sem perder paciência. O segundo pedido é o que vale |
+| Economista | Leva a toalha embora | Disfarça 4 s na porta, e quem pegar a toalha a traz de volta. Se ele sair, ela volta limpa no dia seguinte |
+| Dorminhoco | Dorme no fim do serviço | Ocupa a sala, sem perder paciência, até alguém apertar Usar |
+
+Regras das manias (proposta):
+- Começam no dia 2, para o primeiro dia ensinar só o básico. Cerca de metade dos clientes tem uma, numa ordem fixa.
+- O nome da mania aparece desde a porta, antes de ela pesar.
+- Mania que não cabe no spa não vem: sem sauna não há seresteiro, e com um só tipo de sala não há indecisa.
+- Ajudante não cuida de mania. Acordar, levar o balde e parar o economista é com os primos.
+- Toalha levada nunca se perde de vez: cliente irritado continua sendo o único castigo.
 
 A graça está na mania, nunca em corpo, sotaque ou origem.
 

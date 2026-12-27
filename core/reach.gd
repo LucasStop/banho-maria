@@ -29,6 +29,8 @@ static func spot_of(spa: Spa, target: Vector2i, person: Person) -> Vector2:
 			return spa.thing_with(target.y).pos
 		Spa.Target.PERSON:
 			return spa.person_with(target.y).pos
+		Spa.Target.CLIENT:
+			return spa.client_with(target.y).pos
 		Spa.Target.STATION:
 			return _closest(person.pos, spa.stations[target.y].cells)
 		Spa.Target.ROOM:
@@ -70,6 +72,10 @@ static func _targets(spa: Spa, person: Person, verb: Spa.Verb, slack: float) -> 
 		for thing: Thing in spa.things_in(Thing.Place.FLOOR, 0):
 			if thing.pos.distance_to(person.pos) <= arm:
 				found.append(Vector2i(Spa.Target.THING, thing.id))
+		for client: Client in spa.clients:
+			var has_towel: bool = spa.first_in(Thing.Place.CLIENT, client.id) != null
+			if has_towel and client.pos.distance_to(person.pos) <= arm:
+				found.append(Vector2i(Spa.Target.CLIENT, client.id))
 		return found
 	for other: Person in spa.people:
 		var is_near: bool = other.pos.distance_to(person.pos) <= arm

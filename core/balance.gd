@@ -56,6 +56,20 @@ extends Resource
 ## Na ordem de `Room.Kind`.
 @export var prices: PackedInt32Array
 
+@export_group("Mania")
+## Primeiro dia com manias e, em `Client.Habit`, a de cada cliente, em roda.
+@export var habits_from: int
+@export var habits: PackedInt32Array
+## Do seresteiro: até onde a música chega e quanto a paciência gasta lá.
+@export var song_reach: float
+@export var song_calm: float
+## Da apressada: quanto da paciência ela tem e quantas vezes a gorjeta.
+@export var hasty_patience: float
+@export var hasty_tip: float
+## Quanto a indecisa pensa e quanto o economista disfarça na porta.
+@export var doubt_seconds: float
+@export var door_seconds: float
+
 @export_group("Ajudante")
 @export var hire_price: int
 @export var helper_speed: float

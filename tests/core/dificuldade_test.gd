@@ -51,5 +51,7 @@ func test_the_tip_never_passes_half_of_the_price(
 func _open(level: int, day: int) -> Spa:
 	var spa: Spa = Bench.spa()
 	Office.set_level(spa, level)
+	# O primeiro a chegar não tem mania, que também mexe na paciência.
+	spa.next_client = 2
 	spa.start_day(day)
 	return spa

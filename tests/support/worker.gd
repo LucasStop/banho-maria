@@ -36,6 +36,9 @@ func _job(held: Thing) -> Array:
 
 
 func _empty_handed() -> Array:
+	for thing: Thing in spa.things:
+		if thing.place == Thing.Place.CLIENT:
+			return Chores.fetch(spa, _me(), thing)
 	for index: int in spa.rooms.size():
 		var job: Array = _hurry(index)
 		if not job.is_empty():
@@ -61,6 +64,10 @@ func _hurry(index: int) -> Array:
 	match room.need(spa.balance):
 		Room.Need.CLOSE_TAP:
 			return Chores.at_room(spa, index, Spa.Verb.USE)
+		Room.Need.WAKE:
+			return Chores.at_room(spa, index, Spa.Verb.USE)
+		Room.Need.HEAT:
+			return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.BUCKET))
 		Room.Need.TOWEL:
 			return Chores.fetch(spa, _me(), _loose_towel(Thing.State.CLEAN))
 		Room.Need.ADD_WOOD when room.client != 0:
@@ -87,11 +94,11 @@ func _prepare(index: int) -> Array:
 func _carrying(held: Thing) -> Array:
 	match held.kind:
 		Thing.Kind.SALTS:
-			return _use_or_store(held, Room.Need.SALTS, Station.Kind.COUNTER)
+			return _use_or_store(held, [Room.Need.SALTS], Station.Kind.COUNTER)
 		Thing.Kind.BUCKET:
-			return _use_or_store(held, Room.Need.STEAM, Station.Kind.WELL)
+			return _use_or_store(held, [Room.Need.HEAT, Room.Need.STEAM], Station.Kind.WELL)
 		Thing.Kind.WOOD:
-			return _use_or_store(held, Room.Need.ADD_WOOD, Station.Kind.WOODPILE)
+			return _use_or_store(held, [Room.Need.ADD_WOOD], Station.Kind.WOODPILE)
 		Thing.Kind.MOP:
 			if spa.wet.is_empty():
 				return Chores.store(spa, _me(), Station.Kind.COUNTER, held)
@@ -107,10 +114,11 @@ func _carrying(held: Thing) -> Array:
 	return Chores.store(spa, _me(), Station.Kind.SHELF, held)
 
 
-func _use_or_store(held: Thing, need: Room.Need, home: Station.Kind) -> Array:
-	for index: int in spa.rooms.size():
-		if spa.rooms[index].need(spa.balance) == need:
-			return Chores.at_room(spa, index, Spa.Verb.USE)
+func _use_or_store(held: Thing, needs: Array[Room.Need], home: Station.Kind) -> Array:
+	for need: Room.Need in needs:
+		for index: int in spa.rooms.size():
+			if spa.rooms[index].need(spa.balance) == need:
+				return Chores.at_room(spa, index, Spa.Verb.USE)
 	return Chores.store(spa, _me(), home, held)
 
 
@@ -129,7 +137,6 @@ func _me() -> Person:
 
 func _loose_towel(state: int) -> Thing:
 	for thing: Thing in spa.things:
-		var is_loose: bool = thing.place != Thing.Place.HAND
-		if thing.is_towel(state) and thing.wait <= 0.0 and is_loose:
+		if thing.is_towel(state) and thing.wait <= 0.0 and thing.is_loose():
 			return thing
 	return null

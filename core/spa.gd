@@ -8,8 +8,9 @@ extends RefCounted
 enum Phase { OPEN, CLOSING, DONE }
 ## `BUILD` leva no alvo o tipo da sala e o terreno; `HIRE`, a tarefa; `DEMOLISH`, o terreno.
 enum Verb { GRAB, USE, BUILD, HIRE, DEMOLISH }
-## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala ou da pessoa.
-enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR }
+## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala, da pessoa ou
+## do cliente que leva a toalha.
+enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR, CLIENT }
 
 const NOTHING: Vector2i = Vector2i(Target.NONE, 0)
 ## Folga do alcance para pedido que veio pela rede, onde a posição já é outra.
@@ -266,6 +267,8 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 	match target.x:
 		Target.THING:
 			thing_with(target.y).give(Thing.Place.HAND, id)
+		Target.CLIENT:
+			first_in(Thing.Place.CLIENT, target.y).give(Thing.Place.HAND, id)
 		Target.PERSON:
 			held.give(Thing.Place.HAND, target.y)
 		Target.STATION:
@@ -292,7 +295,7 @@ func _deliver_towel(towel: Thing, index: int) -> void:
 	towel.give(Thing.Place.ROOM, index)
 	towel.state = Thing.State.USED
 	var price: int = balance.prices[room.kind]
-	var pay: int = price + roundi(price * balance.tip * client.patience / client.patience_most)
+	var pay: int = price + roundi(price * Habits.tip(self, client))
 	money += pay
 	earned += pay
 	client.wants.pop_front()
@@ -300,6 +303,7 @@ func _deliver_towel(towel: Thing, index: int) -> void:
 	if client.wants.is_empty():
 		served += 1
 		client.phase = Client.Phase.LEAVING
+		Habits.pocket(self, client, towel)
 	else:
 		client.phase = Client.Phase.ARRIVING
 
@@ -349,6 +353,7 @@ func start_day(in_day: int) -> void:
 	served = 0
 	angry = 0
 	worst_spill = 0
+	Habits.bring_back(self)
 	clients.clear()
 	arrivals.clear()
 	var count: int = balance.clients_on(day, people.size(), level)
@@ -435,26 +440,33 @@ func _step_door(delta: float) -> void:
 		client.patience_most = balance.level_patience[level]
 		client.patience = client.patience_most
 		client.wants = _order_for(client.id)
+		Habits.give(self, client)
 		clients.append(client)
+
+
+## Os tipos de sala que existem agora.
+func kinds() -> Array[int]:
+	var found: Array[int] = []
+	for room: Room in rooms:
+		if not room.kind in found:
+			found.append(room.kind)
+	return found
 
 
 ## Um ou dois serviços diferentes, entre as salas que existem.
 func _order_for(number: int) -> Array[int]:
-	var kinds: Array[int] = []
-	for room: Room in rooms:
-		if not room.kind in kinds:
-			kinds.append(room.kind)
+	var open: Array[int] = kinds()
 	var share: float = balance.services_on(day) - 1.0
 	var is_double: bool = floori(number * share) > floori((number - 1) * share)
-	var order: Array[int] = [kinds[number % kinds.size()]]
-	if is_double and kinds.size() > 1:
-		order.append(kinds[(number + 1) % kinds.size()])
+	var order: Array[int] = [open[number % open.size()]]
+	if is_double and open.size() > 1:
+		order.append(open[(number + 1) % open.size()])
 	return order
 
 
 func _step_client(client: Client, delta: float) -> void:
 	if _is_losing_patience(client) and phase == Phase.OPEN:
-		client.patience = maxf(0.0, client.patience - delta)
+		client.patience = maxf(0.0, client.patience - delta * Habits.hurry(self, client))
 		if client.patience <= 0.0:
 			_storm_out(client)
 			return
@@ -464,7 +476,10 @@ func _step_client(client: Client, delta: float) -> void:
 				client.phase = Client.Phase.WAITING
 				client.pos = _free_seat()
 		Client.Phase.WAITING:
-			_call_client(client)
+			if Habits.is_in_doubt(client):
+				Habits.doubt(self, client, delta)
+			else:
+				_call_client(client)
 		Client.Phase.GOING:
 			var room: Room = rooms[client.room]
 			if _walk_client(client, entry_of(room), delta):
@@ -476,19 +491,27 @@ func _step_client(client: Client, delta: float) -> void:
 		Client.Phase.BATHING:
 			if rooms[client.room].is_working():
 				client.wait = maxf(0.0, client.wait - delta)
-			if client.wait <= 0.0:
+			Habits.in_room(self, client, rooms[client.room])
+			if client.wait <= 0.0 and rooms[client.room].wish == Room.Need.BUSY:
 				client.phase = Client.Phase.WANTS_TOWEL
 				rooms[client.room].wants_towel = true
 		Client.Phase.LEAVING:
-			if _walk_client(client, door(), delta):
-				clients.erase(client)
+			if _walk_client(client, door(), delta) and not Habits.lingers(self, client, delta):
+				_see_off(client)
 
 
 ## Quem espera, e quem está numa sala que parou.
 func _is_losing_patience(client: Client) -> bool:
 	if client.phase == Client.Phase.BATHING:
 		return not rooms[client.room].is_working()
-	return client.is_waiting()
+	return client.is_waiting() and not Habits.is_in_doubt(client)
+
+
+func _see_off(client: Client) -> void:
+	var towel: Thing = first_in(Thing.Place.CLIENT, client.id)
+	if towel != null:
+		towel.give(Thing.Place.AWAY, 0)
+	clients.erase(client)
 
 
 func _walk_client(client: Client, to: Vector2i, delta: float) -> bool:
@@ -539,7 +562,7 @@ func _step_clock(delta: float) -> void:
 		for client: Client in clients.duplicate():
 			if client.phase != Client.Phase.LEAVING:
 				_storm_out(client)
-		clients.clear()
+			_see_off(client)
 		phase = Phase.DONE
 
 
@@ -639,4 +662,8 @@ func _has_owner(thing: Thing) -> bool:
 			return thing.holder < stations.size()
 		Thing.Place.ROOM:
 			return thing.holder < rooms.size()
+		Thing.Place.CLIENT:
+			return client_with(thing.holder) != null
+		Thing.Place.AWAY:
+			return thing.kind == Thing.Kind.TOWEL
 	return grid.has_way(desk(), FloorGrid.cell_at(thing.pos))

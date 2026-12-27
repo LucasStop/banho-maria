@@ -7,7 +7,20 @@ extends Packed
 enum Kind { BATH, SAUNA, MASSAGE, MUD }
 ## O que falta fazer, para o balão e para os ajudantes.
 enum Need {
-	OPEN_TAP, FILLING, CLOSE_TAP, SALTS, READY, BUSY, TOWEL, EMPTY, DRAINING, ADD_WOOD, STEAM, SWEEP
+	OPEN_TAP,
+	FILLING,
+	CLOSE_TAP,
+	SALTS,
+	READY,
+	BUSY,
+	TOWEL,
+	EMPTY,
+	DRAINING,
+	ADD_WOOD,
+	STEAM,
+	SWEEP,
+	HEAT,
+	WAKE
 }
 
 var kind: int = Kind.BATH
@@ -17,10 +30,12 @@ var is_used: bool = false
 ## Quem está na sala ou a caminho dela, ou 0.
 var client: int = 0
 var wants_towel: bool = false
+## O que a mania de quem está dentro pede: `HEAT`, `WAKE` ou, sem pedido, `BUSY`.
+var wish: int = Need.BUSY
 
 
 func fields() -> PackedStringArray:
-	return ["kind", "plot", "is_used", "client", "wants_towel"]
+	return ["kind", "plot", "is_used", "client", "wants_towel", "wish"]
 
 
 static func make(in_kind: int, in_plot: int = 0) -> Room:
@@ -52,7 +67,7 @@ func is_ready(balance: Balance) -> bool:
 
 ## Falso quando o serviço para no meio, sem perder o que já foi feito.
 func is_working() -> bool:
-	return true
+	return wish != Need.HEAT
 
 
 func seconds(balance: Balance) -> float:
@@ -60,8 +75,12 @@ func seconds(balance: Balance) -> float:
 
 
 ## Apertar Usar perto da sala. Devolve se algo mudou.
-func use(_thing: Thing, _balance: Balance) -> bool:
-	return false
+func use(thing: Thing, _balance: Balance) -> bool:
+	var has_bucket: bool = thing != null and thing.kind == Thing.Kind.BUCKET
+	if wish != Need.WAKE and (wish != Need.HEAT or not has_bucket):
+		return false
+	wish = Need.BUSY
+	return true
 
 
 ## Segurar Usar perto da sala, por `delta` segundos. Com zero, só pergunta.
@@ -73,6 +92,7 @@ func labor(_thing: Thing, _delta: float) -> bool:
 func leave(_balance: Balance) -> void:
 	client = 0
 	wants_towel = false
+	wish = Need.BUSY
 	is_used = true
 
 
