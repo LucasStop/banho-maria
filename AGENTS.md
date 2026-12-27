@@ -29,6 +29,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Dev: `godot --path .` (dois no mesmo Mac: `-- --host --players=2` e `-- --join=127.0.0.1`)
 - Avisos de terceiros: `tests/notices.sh` (depois de mudar addon, fonte ou Godot)
 - Build: `tests/export.sh macOS` (ou `Windows`, `Linux`), em `build/`
+- Lançamento: `tests/release_build.sh` monta os três pacotes com chaves, licença e avisos em `build/release/`; não publica
 - Testes: `tests/run.sh` (ou `tests/run.sh res://tests/core`) · E2E: `tests/e2e/two_players.sh` (dia curto a 100 ms; `day`, `jump` e `drops` no TESTING)
 - Lint/typecheck: `gdlint core net game ui tests && gdformat --check core net game ui tests`
 

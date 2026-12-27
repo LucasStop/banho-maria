@@ -94,6 +94,7 @@ tests/e2e/two_players.sh jump     # prova que o medidor pega um salto proposital
 tests/e2e/two_players.sh drops    # cai o convidado, depois cai quem hospeda
 tests/epic_keys.sh          # só o Lucas, porque lê o .env; guarda as chaves em .export/
 tests/online_build.sh       # pacotes de teste para Mac e Windows com as chaves e o robô; não distribuir
+tests/release_build.sh      # os três pacotes de lançamento em build/release/, com licença e avisos; não publica
 tests/e2e/online.py USUARIO@WINDOWS cross   # sala pela Epic entre dois computadores; `swap`, `day` e `drops`
 godot --path . --resolution 1920x1080 res://tests/visual/art_test.tscn -- <pasta>   # teste de arte: uma captura por pose
 tests/visual/capturas.sh PASTA [NOME]   # cada tela em 3 janelas e 2 tamanhos de texto; falha se algo sair da tela (10 s)
