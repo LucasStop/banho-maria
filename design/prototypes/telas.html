@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banho-Maria | protótipo das telas</title>
+<style>
+/* Tokens de DESIGN.md §4. Medidas em px de uma tela de 1080 linhas; o palco inteiro é escalado pela altura. */
+@font-face{font-family:Shrikhand;src:url(../brand/fonte/Shrikhand-Regular.ttf)}
+@font-face{font-family:Nunito;font-weight:200 1000;src:url(../../assets/fonts/Nunito.ttf)}
+:root{--background:#FFF6E9;--surface:#FFFCF6;--foreground:#5B2333;--muted:#7A4A57;--outline:#5B2333;
+  --primary:#2C6E8F;--highlight:#5FB7A8;--danger:#B3152B;--warning:#8A5200;--focus-ring:#1B5796;
+  --rosa:#F2A7B0;--disabled:#EADFD3;--t:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#5B2333}
+body{font-family:Nunito,system-ui,sans-serif;font-weight:600;color:var(--foreground)}
+#viewport{position:absolute;inset:0 0 44px 0;overflow:hidden}
+body.bare #viewport{inset:0} body.bare #proto{display:none}
+#stage{position:absolute;left:50%;top:50%;height:1080px;transform-origin:center;overflow:hidden;background:#A3D39C}
+.scene{position:absolute;left:50%;top:0;height:1080px;width:1920px;margin-left:-960px;image-rendering:pixelated;object-fit:cover}
+.screen{position:absolute;inset:0;padding:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.plain{background:var(--background)}
+h1,h2,.display{font-family:Shrikhand,Nunito,sans-serif;font-weight:400}
+.display{font-size:calc(72px*var(--t));line-height:calc(80px*var(--t))}
+h1{font-size:calc(48px*var(--t));line-height:calc(56px*var(--t))}
+h2{font-size:calc(32px*var(--t));line-height:calc(40px*var(--t))}
+p,label,li,button,input{font-size:calc(24px*var(--t));line-height:calc(32px*var(--t));font-family:inherit;font-weight:600}
+.caption{font-size:calc(20px*var(--t));line-height:calc(28px*var(--t))}
+.code{font-size:calc(40px*var(--t));line-height:calc(48px*var(--t));font-weight:700;letter-spacing:.18em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)} .center{text-align:center} ul{list-style:none}
+.badc{color:var(--danger)} .okc{color:var(--primary)} .warnc{color:var(--warning)}
+/* Painel é parede de azulejo: faixa rosa e verde-água em cima, borda e faixa sólida embaixo. */
+.panel,.dialog{position:relative;background:var(--surface);border:3px solid var(--outline);border-radius:16px;box-shadow:0 4px 0 var(--outline);padding:32px;display:flex;flex-direction:column;gap:24px;max-width:100%}
+.awning{padding-top:72px}
+.awning::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:44px;border:3px solid var(--outline);border-radius:16px 16px 0 0;
+  background:repeating-linear-gradient(90deg,transparent 0 44px,var(--background) 44px 48px),linear-gradient(var(--rosa) 0 38%,var(--highlight) 38% 62%,var(--rosa) 62%)}
+.dialog{width:900px;max-height:100%}
+.scrim{position:absolute;inset:0;padding:48px;display:flex;align-items:center;justify-content:center;background:rgba(91,35,51,.6);z-index:3}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center} .row.center{justify-content:center}
+.between{justify-content:space-between} .col{display:flex;flex-direction:column;gap:16px} .grow{flex:1;min-width:0}
+button{color:var(--foreground);background:var(--surface);border:3px solid var(--outline);border-radius:8px;padding:8px 24px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 var(--outline);transition:transform 100ms}
+button:hover{background:var(--background)}
+button:active{transform:translateY(4px);box-shadow:none}
+button.primary{background:var(--primary);color:#fff} button.primary:hover{background:#235872}
+button.danger{background:var(--danger);color:#fff} button.danger:hover{background:#8f1022}
+button:disabled{background:var(--disabled);color:var(--muted);border-color:var(--muted);box-shadow:none;cursor:default;transform:none}
+:focus-visible{outline:6px solid var(--focus-ring);outline-offset:3px}
+input[type=text]{background:#fff;border:3px solid var(--outline);border-radius:8px;padding:8px 16px;min-height:64px;color:var(--foreground);width:100%}
+input.code{text-transform:uppercase} .field.error input{border-color:var(--danger);border-width:5px}
+.field{display:flex;flex-direction:column;gap:8px}
+input[type=range]{width:420px;height:40px;accent-color:var(--primary)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button[aria-pressed=true]{background:var(--highlight)} .seg button[aria-pressed=true]::before{content:"✓ "}
+.notice{display:flex;gap:16px;align-items:center;background:var(--surface);border:3px solid var(--focus-ring);border-left-width:16px;border-radius:8px;padding:12px 24px;max-width:100%}
+.notice.error{border-color:var(--danger)} .notice.warn{border-color:var(--warning)} .notice svg{flex:none}
+.spinner{width:40px;height:40px;border:6px solid var(--disabled);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.enter{animation:enter 200ms ease-out} .result{animation:enter 400ms ease-out}
+@keyframes enter{from{transform:translateY(24px);opacity:0}}
+.same .enter,.same .result,.still *{animation:none!important}
+.tag{display:inline-flex;gap:8px;align-items:center;background:var(--background);border:3px solid var(--outline);border-radius:8px;padding:2px 12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:100%}
+.card{background:var(--surface);border:3px solid var(--outline);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;min-width:0;box-shadow:0 4px 0 var(--outline);height:100%;width:100%}
+button.card:disabled{box-shadow:none}
+.card.mine{background:var(--highlight)} .card.mine .muted{color:var(--foreground)}
+.card.empty{border-style:dashed;box-shadow:none;background:var(--background)}
+.card h2{font-size:calc(28px*min(var(--t),1.1));line-height:calc(36px*min(var(--t),1.1));overflow-wrap:anywhere}
+.hud{position:absolute;z-index:1;right:32px;width:calc(166px + 64px*var(--t))} .hud.panel{padding:12px 13px;gap:4px;align-items:center;text-align:center}
+.hud.alarm{border-color:var(--danger);border-width:5px;padding:10px 11px} #day{top:32px} #me{bottom:32px}
+#notices{position:absolute;left:0;right:300px;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:1}
+.cap{background:var(--surface);border:3px solid var(--outline);border-radius:8px;padding:8px 24px}
+.bar{height:28px;width:100%;border:3px solid var(--outline);border-radius:8px;background:#fff;overflow:hidden} .bar i{display:block;height:100%;background:var(--rosa)}
+.sign{position:absolute;transform:translate(-50%,-100%);background:var(--surface);border:3px solid var(--outline);border-radius:12px;padding:4px 10px;display:flex;gap:8px;align-items:center;z-index:0;white-space:nowrap}
+.sign.bad{border-color:var(--danger);border-width:5px} .sign h2{font-size:calc(28px*var(--t));line-height:calc(34px*var(--t))}
+.sign.ok{background:var(--highlight)}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:calc(44px*var(--t));height:calc(44px*var(--t));padding:0 12px;border:3px solid var(--outline);border-radius:8px;background:#fff;box-shadow:0 4px 0 var(--outline);font:700 calc(22px*var(--t)) Nunito}
+kbd.pad{border-radius:999px}
+.scroll{overflow:auto;min-height:0;padding:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}
+.key{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap} .key button{min-width:220px}
+.key.listening button{border-style:dashed;border-color:var(--focus-ring);color:var(--focus-ring)}
+.key.conflict button{border-color:var(--danger);color:var(--danger);border-width:5px}
+.tiles{position:absolute;left:0;right:0;top:0;height:64px;border-bottom:3px solid var(--outline);background:repeating-linear-gradient(90deg,transparent 0 44px,var(--background) 44px 48px),linear-gradient(var(--rosa) 0 38%,var(--highlight) 38% 62%,var(--rosa) 62%)}
+.logo{width:760px;max-width:46vw;display:block}
+.plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plot{height:calc(96px + 24px*var(--t));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;width:100%} .plot[aria-pressed=true]{background:var(--highlight);border-width:6px}
+.aisle{grid-column:1/-1;border:3px dashed var(--muted);border-radius:8px;padding:4px;text-align:center}
+.debt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px} .debt li{border:3px solid var(--outline);border-radius:8px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--background)} .debt li.now{background:var(--highlight)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px} .cols>*{min-width:0}
+.item{display:flex;align-items:center;gap:16px;width:100%;text-align:left} .item .grow{overflow-wrap:anywhere}
+.story{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:3px solid var(--outline);padding:40px 48px 48px;display:flex;gap:32px;align-items:center;justify-content:center;z-index:1}
+.story::before{content:"";position:absolute;left:0;right:0;top:-26px;height:26px;border-top:3px solid var(--outline);background:repeating-linear-gradient(90deg,transparent 0 44px,var(--background) 44px 48px),linear-gradient(var(--rosa) 0 38%,var(--highlight) 38% 62%,var(--rosa) 62%)}
+.story .text{width:900px;min-width:0} .story .text p{font-size:calc(32px*var(--t));line-height:calc(44px*var(--t))}
+#proto{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;gap:8px;align-items:center;padding:0 12px;background:#5B2333;color:#FFFCF6;font:13px system-ui;white-space:nowrap;overflow:hidden}
+#proto select,#proto button{font:13px system-ui;line-height:20px;min-height:0;padding:2px 8px;box-shadow:none;border-width:1px;border-radius:4px;background:#FFFCF6;color:#5B2333}
+#audit{display:none}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+<nav id="proto" aria-label="Seletor do protótipo"></nav>
+<pre id="audit"></pre>
+<script src="icones.js"></script>
+<script>
+"use strict";
+/* Nomes dos primos: proposta. A sala não pede nome; cada pessoa aparece como o primo dela. */
+const WHO = [
+  {n:"Berenice", i:"prancheta", d:"A prima de prancheta. Tem uma lista para tudo."},
+  {n:"Juca", i:"bermuda", d:"O primo de bermuda. Veio passar o feriado."},
+  {n:"Dalva", i:"galocha", d:"A prima de galocha. Já sabia que ia molhar."},
+  {n:"Otávio", i:"gravata", d:"O primo de terno emprestado. Precisa devolver."}
+];
+const LEVELS = ["Fácil","Médio","Difícil"], LEVEL_TEXT = ["Menos clientes, e eles esperam mais.","Clientes e espera no ponto.","Mais clientes, e eles esperam menos."];
+const ROOMS = [{n:"Banheira quente", s:"Banheira", i:"banheira", p:60}, {n:"Sauna", s:"Sauna", i:"sauna", p:80, need:1}, {n:"Massagem", s:"Massagem", i:"massagem", p:120, need:2}, {n:"Máscara de lama", s:"Lama", i:"lama", p:160, need:3}];
+const DEBT = [[100,2],[200,4],[350,6],[550,8],[700,10]];
+const HELP = [["Lavanderia","Lava, seca e guarda toalhas.","tanque"],["Banheiras","Enche e esvazia as banheiras.","torneira"],["Limpeza","Seca o chão molhado.","pano"],["Lenha","Mantém a sauna quente.","lenha"]];
+const TALES = [
+  ["Dia 1", ["A avó deixou três coisas para os primos: um spa, uma dívida e uma toalha.","O spa fica em Caldas do Cochilo. A dívida fica no banco. A toalha está molhada.","Dava para vender tudo. Ninguém quis comprar. Então o spa abre hoje."]],
+  ["1ª parcela", ["Primeira parcela paga! O padeiro voltou e perguntou se a água ainda é quente.","Atrás do mato apareceu um forno a lenha. Já dá para construir a sauna."]],
+  ["2ª parcela", ["No fundo do armário estava o caderno de receitas da avó. Nenhuma é de comida.","Página 1: óleo de alecrim para costas teimosas. Já dá para construir a massagem."]],
+  ["3ª parcela", ["O gerente do banco veio cobrar. Trouxe a pasta, a cara feia e uma touca de banho.","Foi embora duas horas depois, assobiando. Disse que a lama do quintal é das boas.","Já dá para construir a máscara de lama."]],
+  ["4ª parcela", ["No livro-caixa da avó, toda página termina igual: “Fica para a próxima, meu bem.”","Foi assim que o spa faliu. Ela nunca cobrou de ninguém.","Falta uma parcela. Dessa vez, com recibo."]],
+  ["5ª parcela", ["Spa quitado! O banco mandou o recibo, e a cidade inteira veio ver.","A festa foi na banheira. Com fila, toalha e touca.","O gerente pediu emprego. Começa amanhã, na lavanderia.","O spa é de vocês. Abram quando quiserem."]]
+];
+/* Um texto por falha de `EosRoom.Failure` e por fim de sala de `Session.Reason`. */
+const ERR = {
+  code:"Sala não encontrada. Confira o código com quem criou.",
+  full:"A sala está cheia. Peça uma vaga a quem criou.",
+  net:"Sem internet. Confira a conexão e tente de novo.",
+  version:"As versões do jogo são diferentes. Atualizem o jogo nos dois computadores.",
+  same:"Essa sala é deste computador. Entre por outro computador.",
+  busy:"Já existe uma sala aberta neste jogo. Saia dela e tente de novo.",
+  service:"A Epic não respondeu. Espere um pouco e tente de novo.",
+  addon:"Esta cópia veio sem a parte online. Baixe o jogo de novo pela página oficial. Jogar sozinho funciona.",
+  timeout:"Não deu para conectar. Confira a internet e o código e tente de novo."
+};
+const ACTIONS = ["Andar para cima","Andar para baixo","Andar à esquerda","Andar à direita","Pegar e largar","Usar","Correr","Apontar um lugar","Escolher obra","Pausar"];
+const KEYS = ["W","S","A","D","E","Espaço","Shift","Botão do meio","Tab","Esc"];
+const PAD = ["Analógico","Analógico","Analógico","Analógico","A","X","B","Cima","Y","Start"];
+const URL_HELP = "tally.so/r/OQ0x98";
+/* Onde cada balão aponta na cena: [x a partir do centro, y], em 16:9 e em 4:3. */
+const SPOT = {seat:[[284,378],[190,432]], door:[[559,362],[372,422]], tub:[[-701,332],[-469,398]], me:[[-386,252],[-300,640]], work:[[-136,206],[-60,306]], front:[[-136,470],[-91,482]], wet:[[-560,770],[-372,694]]};
+
+const S = {id:"t01-novo", text:100, still:false, full:true, captions:true, hold:"hold", vol:[80,80,60], keys:KEYS.slice(), who:0, level:1, plot:1, kind:1, page:0, listening:-1, conflict:null, copied:false, over:null, from:"t01-novo", online:false, host:true, bare:false, tall:false};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const btn = (id, label, cls = "", extra = "") => `<button type="button" data-id="${id}" class="${cls}" ${extra}>${label}</button>`;
+const seg = (id, items, value, off) => `<div class="seg">${items.map(([v, l]) => btn(`${id}:${v}`, l, "", `aria-pressed="${String(v) === String(value)}" ${off ? "disabled" : ""}`)).join("")}</div>`;
+const scene = () => `<img class="scene" alt="" src="${S.tall ? "cena-4x3.png" : "cena.png"}" ${S.tall ? 'style="width:1440px;margin-left:-720px"' : ""}>`;
+const TILES = `<div class="tiles" aria-hidden="true"></div>`;
+const cash = n => "R$ " + n.toLocaleString("pt-BR");
+const notice = (kind, text) => `<div class="notice ${kind}" role="${kind === "error" ? "alert" : "status"}">${icon({error:"erro",warn:"aviso"}[kind] || "info", 36)}<p>${text}</p></div>`;
+const dialog = (title, body, actions, kind = "aviso") => `<div class="scrim"><div class="dialog awning enter" role="alertdialog" aria-modal="true" aria-label="${title}">
+  <div class="row">${icon(kind, 48)}<h2>${title}</h2></div><p>${body}</p><div class="row">${actions}</div></div></div>`;
+
+/* T00: só na primeira abertura; o acordo da Epic pede. */
+const licence = () => `<div class="screen plain">${TILES}<div class="panel awning enter" style="width:1200px;max-height:100%">
+  <h1>Antes de abrir o spa</h1><div class="scroll col"><p>Banho-Maria é um jogo da Draft Take. Você pode instalar e jogar de graça, mas não pode vender o jogo nem publicar os arquivos em outro lugar.</p>
+  <p>O jogo online usa os serviços da Epic. Para achar a sala, a Epic recebe um identificador anônimo deste computador e dados técnicos da conexão. Não pedimos nome, e-mail nem conta.</p>
+  <p>O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre.</p></div>
+  <div class="row">${btn("go:t01-novo", "Aceitar e jogar", "primary", "data-main")}${btn("quit", "Sair do jogo")}</div></div></div>`;
+
+const menu = p => { const box = p.dialog || S.over === "restart" || p.restart, main = box ? "" : "data-main";
+  return scene() + `<div class="screen" style="flex-direction:row;justify-content:space-evenly;flex-wrap:nowrap" ${box ? "inert" : ""}>
+  <img class="logo" alt="Banho-Maria" src="../brand/logo-pt.png" style="background:var(--background);border:3px solid var(--outline);border-radius:16px;padding:0 24px 24px;box-shadow:0 4px 0 var(--outline)">
+  <div class="panel awning enter" style="width:480px;flex:none;gap:20px">${p.saved ? btn("go:t06-planejar", "Continuar o spa", "primary", main) + `<p class="caption muted center">Dia 5 · ${cash(340)} · 1 de 5 parcelas</p>` + btn("restart", "Começar outro spa") : btn("alone", "Jogar sozinho", "primary", main)}
+  ${btn("go:t03-escolher", "Jogar com amigos")}${btn("options", "Abrir opções")}${btn("go:t10-abriu", "Falar com a gente")}${btn("quit", "Sair do jogo")}</div></div>
+  <p class="caption tag" style="position:absolute;left:48px;bottom:48px">Versão 1.0.0</p>` + (p.dialog ? dialog(p.dialog[0], p.dialog[1], btn("go:t01-salvo", "Voltar ao menu", "primary", "data-main data-back"), "erro")
+    : box ? dialog("Começar outro spa?", "O spa do dia 5 será apagado: salas, ajudantes, dinheiro e parcelas pagas. Não dá para desfazer.", btn("go:t01-salvo", "Manter meu spa", "primary", "data-main data-back") + btn("alone", "Apagar e começar", "danger")) : ""); };
+
+function pick(p) {
+  const owner = p.taken || [], mine = p.mine ?? S.who;
+  const cards = WHO.map((k, i) => { const by = i === mine ? (p.online ? "Você" : "Escolhido") : owner[i];
+    return `<li>${btn("who:" + i, `${icon(k.i, S.text > 125 ? 64 : 112)}<h2>${k.n}</h2>${S.tall && S.text > 125 && p.note ? "" : `<span class="caption muted grow">${k.d}</span>`}<span class="caption tag" ${by ? "" : 'style="visibility:hidden"'}>${by ? icon(i === mine ? "ok" : "cadeado", 24) : ""}${esc(by || "Livre")}</span>`, "card " + (i === mine ? "mine" : ""), `aria-pressed="${i === mine}" ${owner[i] ? "disabled" : ""} ${i === mine && p.guest ? "data-main" : ""}`)}</li>`; }).join("");
+  return `<div class="screen plain">${TILES}<div class="panel enter awning" style="width:1640px;max-height:100%;gap:20px">
+    <div class="row between"><h1>Quem é você na família?</h1>${p.online ? `<div class="row"><p>Código da sala</p><span class="code">K7M2Q</span></div>` : ""}</div>
+    ${p.note ? notice("warn", p.note) : ""}<ul class="cards">${cards}</ul><p class="muted">Só a aparência muda. Todo mundo faz tudo.</p>
+    <div class="row between"><div class="col" style="gap:8px"><p>${p.guest ? "Dificuldade escolhida por quem criou a sala" : "Dificuldade"}</p>
+    <div class="row">${seg("level", LEVELS.map((l, i) => [i, l]), S.level, p.guest)}<p class="caption muted">${LEVEL_TEXT[S.level]}</p></div></div>
+    <div class="row">${btn("go:" + (p.online ? (p.guest ? "t03-sala-convidado" : "t03-sala-grupo") : "t01-novo"), "Voltar", "", "data-back")}${p.guest ? `<p class="muted">Esperando o spa abrir</p>` : btn("play", p.online ? "Abrir o spa" : "Começar a história", "primary", p.wait ? "disabled" : "data-main")}</div></div></div></div>`;
+}
+
+const choose = p => scene() + `<div class="screen"><div class="panel awning enter" style="width:1040px"><h1>Jogar com amigos</h1>
+  <div class="row" style="align-items:stretch;gap:32px"><div class="col grow" style="flex-basis:380px"><h2>Criar</h2><p>Você recebe um código de 5 letras e números para mandar aos amigos. Cabem 4 pessoas, e o spa é o seu.</p>${btn("go:t03-criar-espera", "Criar sala", "primary", p.error ? "" : "data-main")}</div>
+  <div class="col grow field ${p.error === "code" ? "error" : ""}" style="flex-basis:380px"><h2>Entrar</h2><label for="code">Código da sala</label><input id="code" data-id="code" class="code" type="text" maxlength="5" autocomplete="off" spellcheck="false" value="${p.error || p.typed ? "K7M2Q" : ""}" ${p.error ? "data-main" : ""}>${btn("join", "Entrar na sala")}<p class="caption muted">Você ajuda no spa de quem criou. O seu fica como está.</p></div></div>
+  ${p.error ? notice("error", ERR[p.error]) : ""}<div class="row">${btn("go:t01-novo", "Voltar", "", "data-back")}</div></div></div>`;
+const wait = p => scene() + `<div class="screen"><div class="panel awning center enter" style="width:900px"><div class="row center"><div class="spinner" role="progressbar" aria-label="${p.join ? "Procurando a sala" : "Criando a sala"}"></div><h1>${p.join ? "Procurando a sala" : "Criando a sala"}</h1></div><p>Isso costuma levar poucos segundos. No Mac, o sistema pode pedir acesso às Chaves.</p><div class="row center">${btn("go:t03-escolher", "Cancelar", "", "data-main data-back")}</div></div></div>`;
+function room(p) {
+  const cards = [0,1,2,3].map(i => { const st = p.slots[i]; if (!st) return `<li class="card empty">${icon("vazio", 72)}<h2>Vaga livre</h2><span class="caption muted">Mande o código</span></li>`;
+    return `<li class="card">${icon(st === "in" ? WHO[i].i : st === "gone" ? "erro" : "relogio", 72)}<h2>${WHO[i].n}</h2><span class="caption">${st === "in" ? (i === (p.guest ? 1 : 0) ? "Você" : i === 0 ? "Criou a sala" : "Na sala") : st === "gone" ? "Caiu da sala" : "Entrando"}</span></li>`; }).join("");
+  const many = p.slots.filter(s => s === "in").length;
+  return scene() + `<div class="screen"><div class="panel awning center enter" style="width:1400px"><h1>${p.guest ? `Spa de ${WHO[0].n}` : "Seu spa, sua sala"}</h1>
+    ${p.mid ? notice("", "O spa está aberto. Você entra pela porta daqui a pouco.") : `<div class="row center"><p>Código</p><span class="code">K7M2Q</span>${p.guest ? "" : btn("copy", S.copied || p.copied ? "Código copiado" : "Copiar código", "", many > 1 ? "" : "data-main")}</div>`}
+    <ul class="cards">${cards}</ul>
+    <p class="muted">${p.guest ? `Esperando ${WHO[0].n} abrir o spa.` : many > 1 ? "Já dá para abrir. Quem chegar depois entra no meio do dia." : "Espere alguém entrar, ou abra e jogue sozinho."}</p>
+    <div class="row center">${p.guest ? btn("go:t02-ocupado", "Trocar de primo") : btn("go:t02-grupo", "Escolher primo e abrir", "primary", many > 1 ? "data-main" : "")}${btn("askleave", p.guest ? "Sair da sala" : "Fechar a sala", "", p.guest ? "data-main data-back" : "data-back")}</div></div></div>`;
+}
+
+const pauseDialog = online => `<div class="scrim"><div class="dialog awning center enter" role="dialog" aria-modal="true" aria-label="Pausa" style="width:760px"><h1>${online ? "Menu" : "Pausa"}</h1>
+  <p>${online ? "O spa continua aberto enquanto você está aqui." : "O jogo está parado."}</p>${btn("resume", "Voltar ao spa", "primary", "data-main data-back")}${btn("options", "Abrir opções")}${btn("go:t10-abriu", "Falar com a gente")}${btn("askleave", "Sair do dia", "danger")}</div></div>`;
+const leaveDialog = (online, host) => dialog("Sair no meio do dia?", online && !host ? "A turma continua sem você. O que você carrega cai no chão." : `${online ? "Você criou a sala: o dia acaba para todo mundo. " : ""}Este dia não vale, e o spa volta ao começo dele.`, btn("resume", "Continuar no spa", "primary", "data-main data-back") + btn("go:t01-salvo", "Sair do dia", "danger"));
+/* Paciência em forma e número: rosto redondo, quadrado ou com pontas. */
+const mood = n => n > 30 ? "feliz" : n > 10 ? "neutro" : "bravo";
+const sign = (at, body, cls = "") => { const [x, y] = SPOT[at][S.tall ? 1 : 0]; return `<div class="sign ${cls}" style="left:calc(50% + ${x}px);top:${y}px">${body}</div>`; };
+const wish = (at, what, n) => sign(at, `${icon(what, 40)}<h2>${n}</h2>${icon(mood(n), 32)}`, n <= 10 ? "bad" : "");
+function hud(p) {
+  const over = S.over || p.over, key = t => `<kbd class="${p.pad ? "pad" : ""}">${t}</kbd>`, n = [], clock = p.clock || "3:12", online = S.online || p.online;
+  if (p.last) n.push(notice("warn", "Último minuto! Quem entrar agora ainda pode ser atendido."));
+  if (p.closed) n.push(notice("", "Porta fechada. Termine quem já está aqui: ninguém perde mais a paciência."));
+  if (p.flood) n.push(notice("error", "A banheira transbordou! Feche a torneira e passe o pano."));
+  if (p.gone) n.push(notice("warn", "Foi embora sem pagar. Era a cliente apressada."));
+  if (p.paid) n.push(notice("", "Pagou R$ 20 e deixou R$ 8 de gorjeta."));
+  if (p.block) n.push(notice("warn", "O material da obra não tem onde ficar. Libere o corredor em frente."));
+  if (p.ready) n.push(notice("", "A sauna ficou pronta! Já pode receber."));
+  if (p.ping) n.push(notice("", `${WHO[1].n} apontou um lugar.`));
+  if (p.left) n.push(notice("warn", `${WHO[2].n} caiu da sala. O dia segue.`));
+  if (p.joined) n.push(notice("", `${WHO[2].n} entrou pela porta.`));
+  if (p.tip) n.push(`<div class="notice"><p class="row">${p.tip === 1 ? `${key(p.pad ? "A" : "E")} pega, larga e entrega.` : `Segure ${key(p.pad ? "X" : "Espaço")} para usar o que está na sua frente.`}</p></div>`);
+  if (p.cap && S.captions) n.push(`<p class="cap">[${p.cap}]</p>`);
+  const held = p.held || ["toalha", "Toalha limpa"];
+  return scene() + `<div ${over ? "inert" : ""}>${p.empty ? "" : wish("seat", p.sauna ? "sauna" : "banheira", p.patience ?? 47)}${p.arriving ? wish("door", "massagem", 58) : ""}
+    ${p.towel === false ? "" : p.flood ? sign("tub", `${icon("torneira", 40)}<p>Feche a torneira</p>`, "bad") : p.step ? sign("tub", `${icon(p.step[0], 40)}<p>${p.step[1]}</p>`) : wish("tub", "toalha", 38)}
+    ${p.ping ? sign("front", `${icon(WHO[1].i, 36)}<p>Aqui!</p>`) : ""}${sign("work", `${icon("martelo", 36)}<h2>${p.block ? "Parada" : "1:50"}</h2>`)}
+    ${p.act ? sign("me", `${key(p.act[0])}<p>${p.act[1]}</p>`) : ""}
+    <div id="day" class="hud panel ${p.last ? "alarm" : ""}"><p>Dia ${p.day ?? 5}</p><div class="row center" style="gap:8px;flex-wrap:nowrap">${icon(p.closed ? "porta" : "relogio", 36)}<h2 class="${p.last ? "badc" : ""}">${clock}</h2></div>${p.closed ? `<p class="caption">Porta fechada</p>` : ""}<h2>${cash(p.money ?? 178)}</h2>${p.gain ? `<p class="caption okc">mais ${cash(p.gain)}</p>` : ""}</div>
+    <div id="me" class="hud panel"><p class="caption muted">Nas mãos</p>${held[0] ? icon(held[0], 56) : ""}<p>${held[1]}</p></div>
+    <div id="notices">${n.join("")}</div></div>` + (over === "pause" ? pauseDialog(online) : over === "leave" ? leaveDialog(online, p.host ?? S.host) : "");
+}
+
+/* T05: primeiro o terreno, depois a sala. Mapa na ordem em que o spa aparece. */
+function build(p) {
+  const money = p.money ?? 178, open = p.open ?? 2, busy = p.busy, at = p.plot ?? S.plot, own = p.own ?? {0:0}, mine = own[at], k = ROOMS[S.kind];
+  const spots = [0,1,2,3,4,5].map(i => `<li>${btn("plot:" + i, `${icon(busy === i ? "martelo" : own[i] !== undefined ? ROOMS[own[i]].i : "vazio", 48)}<span class="caption">${busy === i ? "Em obra" : own[i] !== undefined ? ROOMS[own[i]].s : "Livre"}</span>`, "plot", `aria-pressed="${i === at}" aria-label="Terreno ${i + 1}"`)}</li>`);
+  const cards = ROOMS.map((r, i) => { const locked = (r.need || 0) > open, poor = r.p > money;
+    return btn("kind:" + i, `${icon(locked ? "cadeado" : r.i, 56)}<span class="grow"><span>${r.n}</span><br><span class="caption ${poor && !locked ? "badc" : i === S.kind ? "" : "muted"}">${locked ? `Abre com a ${r.need}ª parcela` : poor ? `${cash(r.p)}. Faltam ${cash(r.p - money)}` : `${cash(r.p)} · 4 min de obra`}</span></span>`, "item", `aria-pressed="${i === S.kind && !locked}" ${locked || poor || busy !== undefined || mine !== undefined ? "disabled" : ""} ${i === S.kind ? 'style="background:var(--highlight)"' : ""}`); }).join("");
+  const can = busy === undefined && mine === undefined && k.p <= money && (k.need || 0) <= open;
+  const box = p.demolish || S.over === "demolish";
+  return scene() + `<div class="screen" ${box ? "inert" : ""}><div class="panel awning enter" style="width:1360px;max-height:100%;gap:20px"><div class="row between"><h1>Escolher obra</h1><div class="row">${icon("dinheiro", 40)}<h2>${cash(money)}</h2></div></div>
+    <div class="cols"><div class="col"><p>Onde</p><ul class="plots" style="list-style:none">${spots.slice(0, 3).join("")}<li class="aisle caption muted">Balcões e recepção</li>${spots.slice(3).join("")}</ul>${mine !== undefined ? `<p class="muted">Aqui já tem uma sala. Demolir devolve ${cash(ROOMS[mine].p / 2)}.</p>` : `<p class="muted">A obra ocupa o corredor em frente, e sempre dá para dar a volta.</p>`}</div>
+    <div class="col" style="gap:12px"><p>O quê</p>${cards}</div></div>
+    ${busy !== undefined ? notice("", "Uma obra por vez. A sauna fica pronta em 1:50 de spa aberto.") : p.guest ? notice("", "O dinheiro é do spa inteiro. Combine com a turma.") : ""}
+    <div class="row">${mine !== undefined ? btn("demolish", "Demolir a sala", "danger", p.inside ? "disabled" : "") : btn("go:t04-obra", `Construir por ${cash(k.p)}`, "primary", can ? "data-main" : "disabled")}${btn("go:t04-normal", "Voltar ao spa", "", (can ? "" : "data-main") + " data-back")}${p.inside ? `<p class="muted">Tem cliente na sala. Espere sair para demolir.</p>` : ""}</div></div></div>` +
+    (box ? dialog("Demolir a banheira?", `O terreno fica livre e ${cash(30)} voltam para o caixa. A sala some na hora.`, btn("nodemolish", "Manter a sala", "primary", "data-main data-back") + btn("go:t05-disponivel", "Demolir a sala", "danger")) : "");
+}
+
+/* T06 em dois passos: o resultado do dia, depois o escritório. */
+function result(p) {
+  const lines = [["feliz", "Atendidos", p.served ?? 9], ["bravo", "Irritados", p.angry ?? 2], ["dinheiro", "Entrou no caixa", cash(p.earned ?? 212)]];
+  return scene() + `<div class="screen"><div class="panel awning center result" style="width:1100px"><h1 class="display">Fim do dia ${p.day ?? 4}</h1><p>${p.joke || "Nove clientes felizes. Um dormiu na banheira."}</p>
+    <ul class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">${lines.map(([i, l, v]) => `<li class="card">${icon(i, 64)}<h2>${v}</h2><p>${l}</p></li>`).join("")}</ul>
+    <div class="tag" style="align-self:center;max-width:100%">${icon("aviso", 32)}<p>Confusão do dia: ${p.mess || "o corredor alagou de ponta a ponta."}</p></div>
+    <div class="row center">${p.guest ? `<p class="muted">Esperando ${WHO[0].n} continuar</p>` + btn("askleave", "Sair da sala", "", "data-main data-back") : btn("go:t06-planejar", "Continuar", "primary", "data-main")}</div></div></div>`;
+}
+function plan(p) {
+  const money = p.money ?? 340, paid = p.paid ?? 1, day = p.day ?? 5, next = DEBT[paid], hired = p.hired || [0];
+  const ready = next && day > next[1] - 1, can = ready && money >= next[0];
+  const debt = DEBT.map(([v, d], i) => `<li class="${i === paid && can ? "now" : ""}">${icon(i < paid ? "ok" : i === paid && ready ? "dinheiro" : "cadeado", 36)}<p>${v}</p><span class="caption">${i < paid ? "Paga" : i === paid && ready ? "Agora" : `Dia ${d}`}</span></li>`).join("");
+  const why = !next ? "Dívida quitada. O spa é da família!" : !ready ? `A ${paid + 1}ª parcela pode ser paga a partir do dia ${next[1]}.` : can ? "Pagar abre um pedaço da história. Sem prazo e sem castigo." : `Faltam ${cash(next[0] - money)} para a ${paid + 1}ª parcela. Sem prazo e sem castigo.`;
+  const help = HELP.map(([n, d, i], k) => { const has = hired.includes(k), locked = k === 3 && paid < 1, poor = money < 80;
+    return btn("hire:" + k, `${icon(locked ? "cadeado" : i, 48)}<span class="grow"><span>${n}</span><br><span class="caption ${has || locked ? "muted" : poor ? "badc" : "muted"}">${has ? "Contratado" : locked ? "Precisa de uma sauna" : poor ? `R$ 80. Faltam ${cash(80 - money)}` : d + " R$ 80"}</span></span>${has ? icon("ok", 36) : ""}`, "item", has || locked || poor || p.guest ? "disabled" : ""); }).join("");
+  return `<div class="screen plain">${TILES}<div class="panel awning enter" style="width:1640px;max-height:100%;gap:16px"><div class="row between"><h1>${p.extra ? "Dia extra" : p.free ? "Dias livres" : "Antes de abrir"}</h1><div class="row">${icon("dinheiro", 40)}<h2>${cash(money)}</h2></div></div>
+    ${p.extra ? notice("", "A história espera a última parcela. Os clientes continuam vindo como no dia 10.") : ""}
+    <div class="cols"><div class="col"><h2>Dívida</h2><ul class="debt">${debt}</ul><p>${why}</p>${next ? btn("pay", `Pagar ${cash(next[0])}`, "", can && !p.guest ? "" : "disabled") : ""}
+    <p>Dificuldade</p>${seg("level", LEVELS.map((l, i) => [i, l]), S.level, p.guest)}</div><div class="col" style="gap:12px"><h2>Ajudantes</h2>${help}</div></div>
+    <div class="row">${p.guest ? `<p class="muted">Esperando ${WHO[0].n} abrir o dia</p>` + btn("askleave", "Sair da sala", "", "data-main data-back") : btn("go:t04-normal", `Abrir o dia ${day}`, "primary", "data-main") + btn("go:t01-salvo", "Guardar e sair", "", "data-back")}</div></div></div>`;
+}
+
+function story(p) {
+  const [title, pages] = TALES[p.tale], at = Math.min(p.page ?? S.page, pages.length - 1), last = at === pages.length - 1;
+  return `${scene()}<div class="story"><div class="text"><p class="caption muted" style="font-size:calc(20px*var(--t))">${title} · ${at + 1} de ${pages.length}</p><p>${pages[at]}</p>
+    ${p.vote ? `<p class="caption" style="font-size:calc(20px*var(--t));margin-top:8px">Pular: ${p.vote} de 4 aceitaram. ${p.voted ? "Esperando a turma." : ""}</p>` : ""}</div>
+    <div class="col" style="flex:none">${btn("next", last ? (p.tale ? "Voltar ao spa" : "Abrir o spa") : "Continuar", "primary", "data-main")}${btn("skip", p.voted ? "Desistir de pular" : "Pular cena", "", "data-back")}</div></div>`;
+}
+
+const cf_open = p => p.tab === "teclado" && (p.conflict || S.conflict);
+function options(p) {
+  const tab = p.tab, on = (id, v) => seg(id, [[1, "Ligado"], [0, "Desligado"]], v ? 1 : 0), opt = (l, c) => `<div class="opt"><p>${l}</p>${c}</div>`;
+  let body, extra = "", act = "";
+  if (tab === "som") body = ["Volume geral","Efeitos","Música"].map((l, i) => opt(l, `<div class="row"><input type="range" data-id="vol${i}" aria-label="${l}" min="0" max="100" step="10" value="${S.vol[i]}"><p id="vol${i}v" style="min-width:4em">${S.vol[i]}%</p></div>`)).join("") + opt("Legendas de sons importantes", on("captions", S.captions));
+  else if (tab === "jogo") body = opt("Tamanho do texto", seg("text", [100,125,150].map(v => [v, v + "%"]), S.text)) + opt("Reduzir movimento", on("still", S.still)) + opt("Tela cheia", on("full", S.full)) + opt("Usar", seg("hold", [["hold","Segurar o botão"],["tap","Um toque liga, outro desliga"]], S.hold));
+  else if (tab === "sobre") body = `<h2>Banho-Maria 1.0.0</h2><p>Feito pela Draft Take. Arte, som e código feitos com ajuda de IA.</p><div class="row">${btn("noop", "Ler a licença")}${btn("noop", "Ler avisos de terceiros")}</div>`;
+  else {
+    const pad = tab === "controle", names = pad ? PAD : S.keys, listen = p.listening ?? S.listening, cf = p.conflict || S.conflict;
+    body = `<div class="keys">${ACTIONS.map((a, i) => pad && i > 0 && i < 4 ? "" : `<div class="key ${i === listen ? "listening" : cf && (i === cf.row || i === cf.other) ? "conflict" : ""}"><p>${pad && i === 0 ? "Andar" : a}</p>${btn("key:" + i, i === listen ? (pad ? "Aperte um botão" : "Aperte uma tecla") : esc(cf && i === cf.row ? cf.key : names[i]), "", `aria-label="${a}: ${esc(names[i])}" ${pad && i === 0 ? "disabled" : ""}`)}</div>`).join("")}</div>`;
+    if (listen >= 0) extra = notice("", pad ? "Ouvindo: aperte o botão novo. Start cancela." : "Ouvindo: aperte a tecla nova. Esc cancela.");
+    if (cf) { extra = notice("error", `A tecla ${esc(cf.key)} já está em “${ACTIONS[cf.other]}”. Troque as duas ou cancele.`); act = btn("swap", "Trocar as duas", "primary", "data-main") + btn("noswap", "Cancelar", "", "data-back"); } else act = btn("restore", "Restaurar padrão");
+  }
+  return `<div class="screen plain">${TILES}<div class="panel awning enter" style="width:1500px;max-height:100%;gap:20px"><div class="row between"><h1>Opções</h1>${seg("tab", [["som","Som"],["jogo","Jogo"],["teclado","Teclado"],["controle","Controle"],["sobre","Sobre"]], tab)}</div>
+    <div class="col scroll">${body}</div>${extra}<div class="row">${cf_open(p) ? "" : btn("back", "Voltar", "primary", "data-main data-back")}${act}</div></div></div>`;
+}
+const help = p => scene() + `<div class="screen"><div class="panel awning enter" style="width:1000px"><h1>Fale com a gente</h1>
+  ${p.fail ? notice("warn", "O navegador não abriu. Copie o endereço e abra você.") : "<p>O formulário abriu no seu navegador. Serve para pedir ajuda, avisar de erro ou mandar ideia.</p>"}
+  <div class="row"><span class="tag"><p>${URL_HELP}</p></span>${btn("copyurl", S.copied ? "Endereço copiado" : "Copiar endereço", "", p.fail ? "data-main" : "")}</div>
+  <p class="muted">Só o nome e a versão do jogo vão junto. Deixar contato é opcional.</p><div class="row">${btn("back", "Voltar", p.fail ? "" : "primary", (p.fail ? "" : "data-main") + " data-back")}${p.fail ? btn("noop", "Tentar abrir de novo") : ""}</div></div></div>`;
+
+const FREE = ["", "Mãos livres"];
+const STATES = {
+  "t00-licenca":[licence,{}], "t01-novo":[menu,{}], "t01-salvo":[menu,{saved:true}], "t01-apagar":[menu,{saved:true,restart:true}],
+  "t02-sozinho":[pick,{}], "t02-grupo":[pick,{online:true,taken:[null,"Ocupado",null,"Ocupado"],mine:0}], "t02-ocupado":[pick,{online:true,guest:true,taken:["Ocupado",null,"Ocupado",null],mine:1,note:"Outra pessoa pegou a Berenice antes. Escolha outro primo."}], "t02-esperando":[pick,{online:true,wait:true,mine:0,note:"Alguém ainda está escolhendo."}],
+  "t03-escolher":[choose,{}], "t03-digitado":[choose,{typed:true}], "t03-criar-espera":[wait,{}], "t03-entrar-espera":[wait,{join:true}],
+  "t03-sala":[room,{slots:["in"]}], "t03-sala-copiado":[room,{slots:["in"],copied:true}], "t03-sala-grupo":[room,{slots:["in","in","new"]}], "t03-sala-queda":[room,{slots:["in","in","gone"]}], "t03-sala-convidado":[room,{guest:true,slots:["in","in","in","in"]}], "t03-sala-no-meio":[room,{guest:true,mid:true,slots:["in","in","in"]}],
+  ...Object.fromEntries(Object.keys(ERR).map(k => ["t03-erro-" + k, [choose,{error:k}]])),
+  "t04-normal":[hud,{arriving:true}], "t04-dica-teclado":[hud,{tip:1,day:1,money:0,held:FREE,act:["E","Pegar toalha"],step:["sais","Pôr os sais"]}], "t04-dica-controle":[hud,{tip:2,pad:true,day:1,money:0,held:FREE,act:["X","Abrir torneira"],step:["torneira","Abrir a torneira"]}],
+  "t04-impaciente":[hud,{patience:8,cap:"Cliente batendo o pé"}], "t04-irritado":[hud,{gone:true,empty:true}], "t04-pagou":[hud,{paid:true,gain:28,money:206,towel:false}],
+  "t04-ultimo-minuto":[hud,{last:true,clock:"0:48",cap:"Música acelerando"}], "t04-porta-fechada":[hud,{closed:true,clock:"0:37",empty:true}], "t04-transbordou":[hud,{flood:true,cap:"Água caindo no chão",held:["pano","Pano"]}],
+  "t04-obra":[hud,{money:98}], "t04-obra-sem-lugar":[hud,{block:true}], "t04-obra-pronta":[hud,{ready:true,sauna:true}], "t04-lugar-apontado":[hud,{ping:true,online:true}], "t04-alguem-entrou":[hud,{joined:true,online:true}],
+  "t05-disponivel":[build,{}], "t05-sem-dinheiro":[build,{money:45}], "t05-em-obra":[build,{busy:1,money:98,plot:2}], "t05-bloqueadas":[build,{open:0}], "t05-ocupado":[build,{plot:0}], "t05-com-cliente":[build,{plot:0,inside:true}], "t05-demolir":[build,{plot:0,demolish:true}], "t05-convidado":[build,{guest:true}],
+  "t06-resultado":[result,{}], "t06-perfeito":[result,{served:9,angry:0,earned:268,joke:"Ninguém reclamou. Achamos suspeito.",mess:"nenhuma. O pedreiro até bocejou."}], "t06-ruim":[result,{served:1,angry:8,earned:24,joke:"Foi embora sem pagar. A toalha também foi.",mess:"oito toalhas sujas e nenhum varal."}], "t06-convidado":[result,{guest:true}],
+  "t06-planejar":[plan,{}], "t06-parcela-cedo":[plan,{day:3}], "t06-sem-dinheiro":[plan,{money:35}], "t06-dia-extra":[plan,{extra:true,day:11,paid:4,money:410,hired:[0,1,2]}], "t06-quitado":[plan,{free:true,day:12,paid:5,money:1240,hired:[0,1,2,3]}], "t06-planejar-convidado":[plan,{guest:true}],
+  "t07-sozinho":[story,{tale:0}], "t07-grupo":[story,{tale:1,page:0,vote:1}], "t07-esperando":[story,{tale:1,page:0,vote:3,voted:true}],
+  ...Object.fromEntries(TALES.flatMap(([, t], i) => t.map((_, n) => [`t07-texto-${i}-${n + 1}`, [story,{tale:i,page:n}]]))),
+  "t08-som":[options,{tab:"som"}], "t08-jogo":[options,{tab:"jogo"}], "t08-teclado":[options,{tab:"teclado"}], "t08-ouvindo":[options,{tab:"teclado",listening:4}], "t08-conflito":[options,{tab:"teclado",conflict:{row:4,other:5,key:"Espaço"}}], "t08-controle":[options,{tab:"controle"}], "t08-sobre":[options,{tab:"sobre"}],
+  "t09-sozinho":[hud,{over:"pause"}], "t09-online":[hud,{over:"pause",online:true}], "t09-sair-sozinho":[hud,{over:"leave"}], "t09-sair-convidado":[hud,{over:"leave",online:true,host:false}], "t09-sair-anfitriao":[hud,{over:"leave",online:true,host:true}],
+  "t10-abriu":[help,{}], "t10-nao-abriu":[help,{fail:true}],
+  "t11-convidado-saiu":[hud,{left:true,online:true}], "t11-anfitriao-saiu":[menu,{saved:true,dialog:["Quem criou a sala saiu","O dia acabou para todos. O seu spa continua como estava."]}], "t11-conexao-caiu":[menu,{saved:true,dialog:["Você perdeu a conexão","Confira a internet. O seu spa continua como estava."]}]
+};
+const IDS = Object.keys(STATES), stage = document.getElementById("stage");
+let timer;
+function render(focusMain) {
+  const [screen, props] = STATES[S.id], active = document.activeElement?.dataset?.id;
+  stage.style.setProperty("--t", S.text / 100);
+  stage.classList.toggle("still", S.still || S.bare);
+  const view = [S.id.slice(0, 3), S.over].join();
+  stage.classList.toggle("same", view === stage.dataset.view); stage.dataset.view = view;
+  stage.innerHTML = screen(props); drawProto();
+  const scope = stage.querySelector(".scrim") || stage;
+  let el = !focusMain && active && scope.querySelector(`[data-id="${active}"]:not(:disabled)`);
+  el ||= scope.querySelector("[data-main]:not(:disabled)") || scope.querySelector("button:not(:disabled)");
+  el?.focus({focusVisible:true});
+}
+function go(id, flow = true) {
+  clearTimeout(timer);
+  Object.assign(S, {id, over:null, listening:-1, conflict:null, copied:false, page:0});
+  if (id.startsWith("t01")) S.online = false;
+  if (!flow) S.online = !!STATES[id][1].online;
+  if (/^t03-sala/.test(id)) { S.online = true; S.host = !STATES[id][1].guest; }
+  if (id.startsWith("t05")) { S.plot = STATES[id][1].plot ?? 1; S.kind = id === "t05-bloqueadas" ? 0 : 1; }
+  render(true); if (!S.bare) history.replaceState(null, "", `#s=${id}&text=${S.text}`);
+  /* Só o fluxo pelos botões avança sozinho. */
+  const next = {"t03-criar-espera":"t03-sala", "t03-entrar-espera":"t03-sala-convidado", "t03-sala":"t03-sala-grupo"}[id];
+  if (flow && next) timer = setTimeout(() => go(next), 1800);
+}
+function act(id) {
+  const [name, v] = id.split(":"), p = STATES[S.id][1];
+  if (name === "go") return go(v);
+  if (name === "alone") return go("t02-sozinho");
+  if (name === "who") { S.who = +v; p.mine = +v; delete p.note; }
+  if (name === "level") S.level = +v;
+  if (name === "plot") { S.plot = +v; p.plot = +v; }
+  if (name === "kind") S.kind = +v;
+  if (name === "hire") { p.hired = [...(p.hired || [0]), +v]; p.money = (p.money ?? 340) - 80; }
+  if (name === "pay") return go(`t07-texto-${(p.paid ?? 1) + 1}-1`);
+  if (name === "play") return go(S.online ? "t04-normal" : "t07-sozinho");
+  if (name === "join") return go(/^[A-HJ-NP-Z2-9]{5}$/i.test(stage.querySelector("#code").value) ? "t03-entrar-espera" : "t03-erro-code");
+  if (name === "next") { const n = TALES[p.tale][1].length, at = p.page ?? S.page; if (at + 1 < n) { if (p.page === undefined) S.page++; else return go(`t07-texto-${p.tale}-${at + 2}`); } else return go(p.tale ? "t06-planejar" : "t04-dica-teclado"); }
+  if (name === "skip") return go(p.vote ? (p.voted ? "t07-grupo" : "t07-esperando") : p.tale ? "t06-planejar" : "t04-dica-teclado");
+  if (name === "copy" || name === "copyurl") S.copied = true;
+  if (name === "pause" || name === "restart" || name === "demolish") { S.over = name; return render(true); }
+  if (name === "nodemolish") { S.over = null; return p.demolish ? go("t05-ocupado") : render(true); }
+  if (name === "askleave") { if (STATES[S.id][0] !== hud) return go("t01-salvo"); S.over = "leave"; return render(true); }
+  if (name === "resume") { S.over = null; return p.over ? go("t04-normal") : render(true); }
+  if (name === "options") { S.from = S.id; S.back = S.over; return go("t08-som"); }
+  if (name === "back") { const b = S.back; go(S.from); if (b) { S.over = b; render(true); } S.back = null; return; }
+  if (name === "tab") { S.id = "t08-" + v; S.listening = -1; S.conflict = null; }
+  if (name === "captions" || name === "still" || name === "full") S[name] = v === "1";
+  if (name === "text") S.text = +v;
+  if (name === "hold") S.hold = v;
+  const keysTab = () => { if (p.tab === "teclado") S.id = "t08-teclado"; S.listening = -1; };
+  if (name === "key") { keysTab(); S.conflict = null; S.listening = +v; }
+  if (name === "swap") { const c = S.conflict || p.conflict; S.keys[c.other] = S.keys[c.row]; S.keys[c.row] = c.key; keysTab(); S.conflict = null; }
+  if (name === "noswap") { keysTab(); S.conflict = null; }
+  if (name === "restore") { S.keys = KEYS.slice(); keysTab(); }
+  render(false);
+}
+stage.addEventListener("click", e => { const id = e.target.closest("button")?.dataset.id; if (id) act(id); });
+stage.addEventListener("input", e => { const id = e.target.dataset.id; if (id?.startsWith("vol")) { S.vol[+id[3]] = +e.target.value; document.getElementById(id + "v").textContent = e.target.value + "%"; } });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("#proto")) return;
+  const listen = S.listening >= 0 ? S.listening : STATES[S.id][1].listening ?? -1;
+  if (listen >= 0) {
+    e.preventDefault(); S.id = "t08-teclado"; S.listening = -1;
+    if (e.key !== "Escape") { const key = e.key === " " ? "Espaço" : e.key === "Control" ? "Ctrl" : e.key.length === 1 ? e.key.toUpperCase() : e.key, other = S.keys.findIndex((k, i) => k === key && i !== listen);
+      if (other >= 0) S.conflict = {row:listen, other, key}; else S.keys[listen] = key; }
+    return render(false);
+  }
+  if (e.key === "Escape") { e.preventDefault(); const b = (stage.querySelector(".scrim") || stage).querySelector("[data-back]"); if (b) act(b.dataset.id); else if (STATES[S.id][0] === hud) act("pause"); return; }
+  if (e.key === "Tab" && STATES[S.id][0] === hud && !S.over) { e.preventDefault(); return go("t05-disponivel"); }
+  if (e.key === "Enter" && e.target.id === "code") { e.preventDefault(); return act("join"); }
+  const step = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1}[e.key];
+  if (step && !(e.target.tagName === "INPUT" && /Left|Right/.test(e.key))) { e.preventDefault(); const all = [...(stage.querySelector(".scrim") || stage).querySelectorAll("button:not(:disabled),input")]; all[(all.indexOf(document.activeElement) + step + all.length) % all.length]?.focus({focusVisible:true}); }
+});
+const proto = document.getElementById("proto"), GROUPS = {t00:"T00 licença", t01:"T01 menu", t02:"T02 primo", t03:"T03 sala", t04:"T04 dia", t05:"T05 obra", t06:"T06 fim do dia", t07:"T07 história", t08:"T08 opções", t09:"T09 pausa", t10:"T10 contato", t11:"T11 avisos"};
+function drawProto() {
+  proto.innerHTML = `<span>Protótipo</span><button data-step="-1" aria-label="Estado anterior">&#8249;</button><select aria-label="Tela e estado">${Object.entries(GROUPS).map(([g, n]) => `<optgroup label="${n}">${IDS.filter(i => i.startsWith(g)).map(i => `<option ${i === S.id ? "selected" : ""}>${i}</option>`).join("")}</optgroup>`).join("")}</select><button data-step="1" aria-label="Próximo estado">&#8250;</button><button data-size>Texto ${S.text}%</button><span>Setas e Enter andam pelos botões; Esc volta ou pausa.</span>`;
+}
+proto.addEventListener("change", e => go(e.target.value, false));
+proto.addEventListener("click", e => { const d = e.target.dataset; if (d.step) go(IDS[(IDS.indexOf(S.id) + +d.step + IDS.length) % IDS.length], false); else if ("size" in d) { S.text = S.text === 150 ? 100 : S.text + 25; render(false); } });
+function fit() {
+  const box = document.getElementById("viewport"), k = Math.min(box.clientHeight / 1080, box.clientWidth / 1440), width = box.clientWidth / k;
+  stage.style.width = width + "px"; stage.style.transform = `translate(-50%,-50%) scale(${k})`;
+  const tall = width < 1700; if (tall !== S.tall) { S.tall = tall; if (stage.innerHTML) render(false); }
+}
+addEventListener("resize", fit);
+/* Conferência: texto cortado, fora da tela, sobreposto ou com pouco contraste. */
+function audit() {
+  const rgb = c => c.match(/[\d.]+/g).map(Number), lum = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const bad = [], root = stage.getBoundingClientRect(), name = el => `${el.tagName}.${el.className?.baseVal ?? el.className} "${el.textContent.trim().slice(0, 30)}"`;
+  for (const el of stage.querySelectorAll("*")) {
+    if (el.closest("svg,[inert]")) continue;
+    const r = el.getBoundingClientRect(); if (!r.width) continue;
+    const text = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if ((text || el.matches("button,.panel,.dialog")) && (r.left < root.left - 1 || r.right > root.right + 1 || r.top < root.top - 1 || r.bottom > root.bottom + 1)) bad.push("fora " + name(el));
+    if (el.matches(".scroll,.dialog") && el.scrollHeight > el.clientHeight + 6) bad.push("rola " + name(el));
+    if (el.matches(".panel,.dialog,.card") && el.scrollHeight > el.clientHeight + 6) bad.push("transborda " + name(el));
+    if (el.matches("p,h1,h2,button,label,span,.panel,.card,.row,.key,.opt") && el.clientWidth && el.scrollWidth > el.clientWidth + (el.matches('.panel') ? 4 : 1)) bad.push(`cortado ${el.scrollWidth}>${el.clientWidth} ` + name(el));
+    if (text && !el.closest(":disabled")) { let bg = el, color = "rgba(0, 0, 0, 0)"; while (bg && rgb(color)[3] === 0) { color = getComputedStyle(bg).backgroundColor; bg = bg.parentElement; }
+      const a = lum(rgb(getComputedStyle(el).color)), b = lum(rgb(color)), q = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); if (q < 4.5) bad.push(`contraste ${q.toFixed(2)} ` + name(el)); }
+  }
+  const boxes = [...stage.querySelectorAll("#day,#me,#notices > *,.sign")];
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) bad.push(`sobrepõe ${a.id || name(a)} e ${b.id || name(b)}`); }));
+  if (stage.querySelector("button:not(:disabled)") && !stage.contains(document.activeElement)) bad.push("sem foco");
+  return bad;
+}
+const q = new URLSearchParams(location.hash.slice(1));
+S.text = [100,125,150].includes(+q.get("text")) ? +q.get("text") : 100; S.bare = q.has("bare");
+if (S.bare) document.body.classList.add("bare");
+fit(); go(STATES[q.get("s")] ? q.get("s") : "t01-novo", false);
+</script>
+</body>
+</html>
