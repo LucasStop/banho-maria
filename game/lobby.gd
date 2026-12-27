@@ -19,6 +19,8 @@ class Member:
 	var chosen: bool = false
 	## Relógio acertado: pode entrar no spa.
 	var ready: bool = false
+	## Aceita pular a cena aberta.
+	var skipping: bool = false
 
 
 ## Em ordem de entrada. Vazia fora de sala.
@@ -27,6 +29,8 @@ var members: Array[Member] = []
 var place: StringName = &"room"
 ## Dificuldade, na ordem de `Balance.level_patience`.
 var level: int = Office.MEDIUM
+## Cena da história aberta para todos, ou -1. Vale também sozinho, sem ninguém na lista.
+var tale: int = -1
 
 
 func _init() -> void:
@@ -76,6 +80,7 @@ func undecided() -> Member:
 func clear() -> void:
 	members.clear()
 	place = &"room"
+	tale = -1
 	changed.emit()
 
 
@@ -109,7 +114,7 @@ func remove(id: int) -> void:
 	var member: Member = find(id)
 	if member != null:
 		members.erase(member)
-		share()
+		_settle()
 
 
 ## Com o spa aberto, quem fica pronto entra na hora com o primo que tiver.
@@ -127,6 +132,56 @@ func go_to(where: StringName) -> void:
 		for member: Member in members:
 			member.chosen = member.chosen or member.ready
 	share()
+
+
+## Quem ainda está entrando no spa não conta.
+func count_skipping() -> int:
+	return members.filter(func(one: Member) -> bool: return one.ready and one.skipping).size()
+
+
+## Abre uma cena para todos.
+func tell(which: int) -> void:
+	tale = which
+	for member: Member in members:
+		member.skipping = false
+	share()
+
+
+func end_tale() -> void:
+	tell(-1)
+
+
+## Aceita pular a cena, ou volta atrás. Sozinho, ela acaba na hora.
+func skip(on: bool) -> void:
+	if not is_open():
+		end_tale()
+	elif multiplayer.is_server():
+		_mark_skip(1, on, tale)
+	else:
+		_ask_skip.rpc_id(1, on, tale)
+
+
+## `which` é a cena de quem pediu: um pedido atrasado não pula a seguinte.
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_skip(on: bool, which: int) -> void:
+	if multiplayer.is_server():
+		_mark_skip(multiplayer.get_remote_sender_id(), on, which)
+
+
+func _mark_skip(id: int, on: bool, which: int) -> void:
+	var member: Member = find(id)
+	if member == null or not member.ready or tale < 0 or which != tale:
+		return
+	member.skipping = on
+	_settle()
+
+
+## Com todos de acordo, a cena acaba. Quem sai sem aceitar não prende os outros.
+func _settle() -> void:
+	if tale >= 0 and count_skipping() == crew().size():
+		end_tale()
+	else:
+		share()
 
 
 func set_level(how_hard: int) -> void:
@@ -179,14 +234,14 @@ func share() -> void:
 	if multiplayer.is_server():
 		var rows: Array[Array] = []
 		for member: Member in members:
-			rows.append([member.id, member.cousin, member.chosen, member.ready])
+			rows.append([member.id, member.cousin, member.chosen, member.ready, member.skipping])
 		for peer: int in multiplayer.get_peers():
-			_receive.rpc_id(peer, rows, place, level)
+			_receive.rpc_id(peer, rows, place, level, tale)
 	changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive(rows: Array, where: StringName, how_hard: int) -> void:
+func _receive(rows: Array, where: StringName, how_hard: int, which: int) -> void:
 	members.clear()
 	for row: Array in rows:
 		var member: Member = Member.new()
@@ -194,7 +249,9 @@ func _receive(rows: Array, where: StringName, how_hard: int) -> void:
 		member.cousin = posmod(row[1], Player.COUSINS.size())
 		member.chosen = row[2]
 		member.ready = row[3]
+		member.skipping = row[4]
 		members.append(member)
 	place = where
 	level = clampi(how_hard, 0, 2)
+	tale = which
 	changed.emit()

@@ -126,6 +126,8 @@ func test_from_the_menu_to_the_day_with_one_device(
 	await _accept()
 	(_main.ui.screen as PickScreen).start_button.grab_focus()
 	await _accept()
+	assert_str(_id()).is_equal("story")
+	await _back()
 	assert_str(_id()).is_equal("hud")
 	assert_int(Options.current.cousin).is_equal(3)
 	assert_int(_main.arena.spa.level).is_equal(2)

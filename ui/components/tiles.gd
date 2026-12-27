@@ -26,12 +26,18 @@ static func on_screen() -> Panel:
 	plain.theme_type_variation = &"Plain"
 	plain.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var band: Tiles = Tiles.new()
-	band._is_panel = false
+	var band: Tiles = strip(SCREEN_HEIGHT)
 	band.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	band.custom_minimum_size.y = SCREEN_HEIGHT
 	plain.add_child(band)
 	return plain
+
+
+## Faixa sozinha, da largura de onde estiver.
+static func strip(height: float) -> Tiles:
+	var band: Tiles = Tiles.new()
+	band._is_panel = false
+	band.custom_minimum_size.y = height
+	return band
 
 
 func _draw() -> void:

@@ -83,6 +83,8 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
 ### Entrar no meio do dia (US-07)
 `GameLobby` (`game/lobby.gd`) guarda quem está na sala, o primo de cada um, a dificuldade e em que tela quem hospeda está. Quem hospeda é o dono da lista e a manda inteira a cada mudança; o convidado só pede o próprio primo, e o pedido de um primo já confirmado por outra pessoa é recusado. Quem chega recebe o primeiro primo livre como sugestão, e ela cede a quem o escolher antes.
 
+A cena da história aberta (`GameLobby.tale`) e os votos para pular vão junto com essa lista, também sozinho, quando ela está vazia. A cena não muda `place`: quem chega no meio entra no spa e cai nela. Enquanto há cena, o spa fica parado em todos os computadores, e quem hospeda a encerra aos 20 s. A cena não é gravada: a parcela já está paga no arquivo, e fechar o jogo no meio só perde o resto do texto.
+
 A sala nunca fecha a porta: até a quarta pessoa, quem chega entra na hora. Quando o relógio dela acerta, quem hospeda manda o spa inteiro com as pessoas no lugar, em partes e com garantia de entrega (`Link.send_first`), e só depois o aviso de começo. Os outros recebem só "entrou fulano". O começo do dia usa o mesmo caminho.
 
 ### Telas

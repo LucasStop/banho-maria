@@ -17,6 +17,7 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"friends": "res://ui/screens/friends_screen.gd",
 	&"room": "res://ui/screens/room_screen.gd",
 	&"pick": "res://ui/screens/pick_screen.gd",
+	&"story": "res://ui/screens/story_screen.gd",
 	&"hud": "res://ui/screens/hud_screen.gd",
 	&"build": "res://ui/screens/build_screen.gd",
 	&"result": "res://ui/screens/result_screen.gd",

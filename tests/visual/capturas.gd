@@ -69,6 +69,7 @@ func _states() -> Dictionary[String, Callable]:
 	found.merge(_option_states())
 	found.merge(_build_states())
 	found.merge(_office_states())
+	found.merge(_story_states())
 	return found
 
 
@@ -248,6 +249,33 @@ func _build_states() -> Dictionary[String, Callable]:
 			_as_guest()
 			_build(1),
 	}
+
+
+func _story_states() -> Dictionary[String, Callable]:
+	var found: Dictionary[String, Callable] = {
+		"t07-sozinho": _story.bind(0, 0, 0),
+		"t07-grupo": _story.bind(1, 0, 1),
+		"t07-esperando": _story.bind(1, 0, 3),
+	}
+	for tale: int in StoryScreen.PAGES.size():
+		for page: int in StoryScreen.PAGES[tale]:
+			found["t07-texto-%d-%d" % [tale, page + 1]] = _story.bind(tale, page, 0)
+	return found
+
+
+## Com `votes`, em grupo de quatro; a partir de três, quem fotografa já aceitou.
+func _story(tale: int, page: int, votes: int) -> void:
+	_day()
+	if votes > 0:
+		_fill_room(1, [1, GUEST, LATE, LATE + 1], &"day")
+		for member: GameLobby.Member in _main.lobby.members:
+			member.ready = true
+	_main.lobby.tell(tale)
+	var voters: Array = [GUEST] if votes == 1 else [1, GUEST, LATE].slice(0, votes)
+	for id: int in voters:
+		_main.lobby._mark_skip(id, true, tale)
+	for turn: int in page:
+		(_main.ui.screen as StoryScreen).turn()
 
 
 func _office_states() -> Dictionary[String, Callable]:

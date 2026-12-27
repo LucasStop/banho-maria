@@ -194,6 +194,8 @@ func test_from_the_end_of_the_day_to_the_next(
 	await _accept()
 	assert_int(_spa.paid).is_equal(1)
 	assert_int(_spa.money).is_equal(200)
+	assert_str(_id()).is_equal("story")
+	await _press(KEY_ESCAPE, JOY_BUTTON_B)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# A segunda parcela só vale no dia 4: o foco sai do botão que se apagou.
