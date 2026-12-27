@@ -7,7 +7,7 @@
 Jogo de atendimento e construção em 3D com pixel art, sozinho ou com até 4 pessoas online, para Mac, Windows e Linux, feita por uma pessoa com ajuda de agentes de código e orçamento zero até a Steam. O Templo Torto já usa e testou este conjunto.
 
 ## Decisão
-Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferidas lá em 2026-12-22 e precisam de nova conferência ao começar o código.
+Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferidas lá em 2026-12-22 e de novo aqui em 2026-12-27, ao criar o projeto. Já existe a Godot 4.8, mas a 4.7.2 fica: é a que os dois jogos já lançados usam com estes addons.
 
 | Camada | Escolha | Segunda opção | Motivo | Versão |
 |---|---|---|---|---|
@@ -18,6 +18,16 @@ Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferi
 | Testes | gdUnit4 | GUT | Roda por linha de comando e testa cenas | 6.2.3 |
 | Lint e formato | gdtoolkit | formatador da GDQuest | gdlint e gdformat | 4.8.0 |
 | CI | GitHub Actions e setup-godot | godot-ci | Grátis em repositório público | 2.5.0 |
+
+## Addons instalados
+Copiados do Palco Abaixo, onde foram lidos antes de instalar.
+
+| Addon | Versão | Observação |
+|---|---|---|
+| netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Aceita de qualquer um a ordem de acertar o relógio; `net/clock_guard.gd`, a copiar na rede, confere o remetente. Rever ao atualizar |
+| gdUnit4 | 6.2.3 | Plugin do editor desligado e pasta fora dos builds |
+
+O EOSG não está instalado. Só entra na issue do online, e jogar sozinho não depende dele.
 
 ## Alternativas consideradas
 - **Unity:** madura, mas de código fechado e sem o que já está pronto no Templo Torto.
