@@ -6,7 +6,9 @@ extends Node
 ## Um toque em pegar ou usar. O alvo é escolhido na hora, com o que se vê na tela.
 signal tapped(verb: int)
 
-const TAPS: Dictionary[StringName, Spa.Verb] = {&"grab": Spa.Verb.GRAB, &"use": Spa.Verb.USE}
+const TAPS: Dictionary[StringName, Spa.Verb] = {
+	&"grab": Spa.Verb.GRAB, &"use": Spa.Verb.USE, &"build": Spa.Verb.BUILD
+}
 
 var move: Vector2 = Vector2.ZERO
 var dash: bool = false
@@ -25,7 +27,7 @@ func _ready() -> void:
 
 ## Guarda o toque até o próximo passo da rede, que é mais lento que a tela.
 func _process(_delta: float) -> void:
-	for action: StringName in [&"grab", &"use", &"dash"]:
+	for action: StringName in [&"grab", &"use", &"dash", &"build"]:
 		if Input.is_action_just_pressed(action):
 			_taps[action] = true
 

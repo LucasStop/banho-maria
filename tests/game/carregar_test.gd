@@ -43,3 +43,14 @@ func test_the_day_runs_in_the_scene() -> void:
 	assert_float(before - spa.clock).is_between(3.0, 7.0)
 	assert_float(player.person.pos.distance_to(start)).is_greater(3.0)
 	assert_int(spa.rooms[0].need(spa.balance)).is_not_equal(Room.Need.OPEN_TAP)
+
+
+## A tecla de depuração abre obra no terreno vazio mais perto (US-05).
+func test_build_key_starts_work_on_the_nearest_plot() -> void:
+	var player: Player = main.arena.players[0]
+	spa.money = 60
+	Bench.put(spa, 1, spa.plan.front_of(4) + Vector2i.LEFT)
+	player.input.tapped.emit(Spa.Verb.BUILD)
+	spa.step_world(Bench.STEP)
+	assert_int(spa.work_plot).is_equal(4)
+	assert_bool(spa.work_is_up).is_true()
