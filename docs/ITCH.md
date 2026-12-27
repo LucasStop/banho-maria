@@ -15,7 +15,7 @@ Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2
 | Gênero | Simulation |
 | Tags | `co-op`, `management`, `cozy`, `funny`, `brazil`, `voxel`, `casual` |
 | Línguas | Portuguese (Brazil) |
-| Jogadores | 1 a 4, Server-based networked multiplayer |
+| Jogadores | 1 a 4, Ad-hoc networked multiplayer |
 | Duração média | A few minutes (um dia do spa) |
 | Entradas | Keyboard, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
@@ -70,7 +70,7 @@ Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2
 > O jogo não tem assinatura paga, então o sistema avisa na primeira vez.
 >
 > - **Windows (64 bits):** extraia o zip inteiro e abra `banho-maria.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". Se o Windows perguntar sobre a rede, dá para entrar nas salas mesmo sem permitir.
-> - **macOS 11 ou mais novo:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim".
+> - **macOS 11 ou mais novo:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim". Ao abrir uma sala, o Mac pode pedir a senha das Chaves por causa do item da Epic (com.epicgames.sdk): digite a do seu Mac e escolha "Sempre Permitir". Para jogar sozinho não precisa.
 > - **Linux (64 bits):** extraia o zip e abra `banho-maria.x86_64`. Se precisar, marque o arquivo como executável antes.
 >
 > **Privacidade**
