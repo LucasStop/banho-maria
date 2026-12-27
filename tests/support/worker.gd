@@ -17,7 +17,7 @@ func _init(in_spa: Spa, in_id: int) -> void:
 func think() -> Array:
 	var me: Person = spa.person_with(id)
 	var held: Thing = spa.held_by(id)
-	if Reach.puddle_of(spa, me).x >= 0:
+	if Reach.puddle_of(spa, me).x >= 0 or Reach.labor_of(spa, me) >= 0:
 		return [Vector2.ZERO, -1, Spa.NOTHING, true]
 	var job: Array = _job(held)
 	if job.is_empty():
@@ -37,33 +37,61 @@ func _job(held: Thing) -> Array:
 
 func _empty_handed() -> Array:
 	for index: int in spa.rooms.size():
-		var need: Room.Need = spa.rooms[index].need(spa.balance)
-		if need == Room.Need.CLOSE_TAP:
-			return Chores.at_room(spa, index, Spa.Verb.USE)
-		if need == Room.Need.TOWEL:
-			return Chores.fetch(spa, _me(), _loose_towel(Thing.State.CLEAN))
+		var job: Array = _hurry(index)
+		if not job.is_empty():
+			return job
 	for index: int in spa.rooms.size():
-		var need: Room.Need = spa.rooms[index].need(spa.balance)
-		if need in [Room.Need.EMPTY, Room.Need.OPEN_TAP]:
-			return Chores.at_room(spa, index, Spa.Verb.USE)
-		if need == Room.Need.SALTS:
-			return Chores.fetch(spa, _me(), _of_kind(Thing.Kind.SALTS))
+		var job: Array = _prepare(index)
+		if not job.is_empty():
+			return job
 	for state: int in [Thing.State.USED, Thing.State.WASHED]:
 		var towel: Thing = _loose_towel(state)
 		if towel != null:
 			return Chores.fetch(spa, _me(), towel)
 	if not spa.wet.is_empty():
-		return Chores.fetch(spa, _me(), _of_kind(Thing.Kind.MOP))
+		return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.MOP))
 	return []
+
+
+## O que não pode esperar: água sobrando, cliente sem toalha, cliente no frio.
+func _hurry(index: int) -> Array:
+	var room: Room = spa.rooms[index]
+	if _is_taken(room):
+		return []
+	match room.need(spa.balance):
+		Room.Need.CLOSE_TAP:
+			return Chores.at_room(spa, index, Spa.Verb.USE)
+		Room.Need.TOWEL:
+			return Chores.fetch(spa, _me(), _loose_towel(Thing.State.CLEAN))
+		Room.Need.ADD_WOOD when room.client != 0:
+			return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.WOOD))
+	return []
+
+
+func _prepare(index: int) -> Array:
+	const TOOLS: Dictionary[Room.Need, Thing.Kind] = {
+		Room.Need.SALTS: Thing.Kind.SALTS,
+		Room.Need.ADD_WOOD: Thing.Kind.WOOD,
+		Room.Need.STEAM: Thing.Kind.BUCKET,
+	}
+	if _is_taken(spa.rooms[index]):
+		return []
+	var need: Room.Need = spa.rooms[index].need(spa.balance)
+	if need in [Room.Need.EMPTY, Room.Need.OPEN_TAP]:
+		return Chores.at_room(spa, index, Spa.Verb.USE)
+	if need == Room.Need.SWEEP:
+		return Chores.at_room(spa, index, -1)
+	return Chores.fetch(spa, _me(), Chores.loose(spa, TOOLS[need])) if need in TOOLS else []
 
 
 func _carrying(held: Thing) -> Array:
 	match held.kind:
 		Thing.Kind.SALTS:
-			for index: int in spa.rooms.size():
-				if spa.rooms[index].need(spa.balance) == Room.Need.SALTS:
-					return Chores.at_room(spa, index, Spa.Verb.USE)
-			return Chores.store(spa, _me(), Station.Kind.COUNTER, held)
+			return _use_or_store(held, Room.Need.SALTS, Station.Kind.COUNTER)
+		Thing.Kind.BUCKET:
+			return _use_or_store(held, Room.Need.STEAM, Station.Kind.WELL)
+		Thing.Kind.WOOD:
+			return _use_or_store(held, Room.Need.ADD_WOOD, Station.Kind.WOODPILE)
 		Thing.Kind.MOP:
 			if spa.wet.is_empty():
 				return Chores.store(spa, _me(), Station.Kind.COUNTER, held)
@@ -79,6 +107,22 @@ func _carrying(held: Thing) -> Array:
 	return Chores.store(spa, _me(), Station.Kind.SHELF, held)
 
 
+func _use_or_store(held: Thing, need: Room.Need, home: Station.Kind) -> Array:
+	for index: int in spa.rooms.size():
+		if spa.rooms[index].need(spa.balance) == need:
+			return Chores.at_room(spa, index, Spa.Verb.USE)
+	return Chores.store(spa, _me(), home, held)
+
+
+## Outro robô já está na frente da sala. Sem isto, dois em passo igual abrem e fecham
+## a mesma torneira para sempre.
+func _is_taken(room: Room) -> bool:
+	return spa.people.any(
+		func(one: Person) -> bool:
+			return one.id < id and FloorGrid.cell_at(one.pos) == spa.entry_of(room)
+	)
+
+
 func _me() -> Person:
 	return spa.person_with(id)
 
@@ -87,12 +131,5 @@ func _loose_towel(state: int) -> Thing:
 	for thing: Thing in spa.things:
 		var is_loose: bool = thing.place != Thing.Place.HAND
 		if thing.is_towel(state) and thing.wait <= 0.0 and is_loose:
-			return thing
-	return null
-
-
-func _of_kind(kind: Thing.Kind) -> Thing:
-	for thing: Thing in spa.things:
-		if thing.kind == kind:
 			return thing
 	return null

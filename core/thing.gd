@@ -2,9 +2,9 @@ class_name Thing
 extends Packed
 
 ## Um objeto numerado, com um dono por vez: o chão, uma mão, um posto ou uma sala.
-## Nada é criado nem some durante o dia: os sais são um pote, que volta a ser usado.
+## Nada é criado nem some durante o dia: os sais, o balde e a lenha voltam a ser usados.
 
-enum Kind { TOWEL, SALTS, MOP }
+enum Kind { TOWEL, SALTS, MOP, WOOD, BUCKET }
 ## Só para toalha. Seca é o mesmo que limpa.
 enum State { CLEAN, USED, WASHED }
 enum Place { FLOOR, HAND, STATION, ROOM }
@@ -48,6 +48,10 @@ func drop(at: Vector2) -> void:
 
 func is_towel(in_state: State) -> bool:
 	return kind == Kind.TOWEL and state == in_state
+
+
+func is_heavy() -> bool:
+	return kind == Kind.WOOD or kind == Kind.BUCKET
 
 
 ## Número do objeto, ou 0 se não houver.

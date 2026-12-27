@@ -25,6 +25,17 @@ static func short_day(spa_in: Spa, seconds: float) -> void:
 	spa_in.start_day(1)
 
 
+## Uma sala pronta, com as toalhas que a obra traz.
+static func add_room(spa_in: Spa, kind: int, plot: int) -> Room:
+	var room: Room = Room.make(kind, plot)
+	spa_in.rooms.append(room)
+	for _count: int in spa_in.balance.towels_per_room:
+		var shelf: int = spa_in.station_of(Station.Kind.SHELF)
+		spa_in._add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, shelf)
+	spa_in.refresh_grid()
+	return room
+
+
 static func run(spa_in: Spa, seconds: float) -> void:
 	for _step: int in roundi(seconds / STEP):
 		spa_in.step(STEP)

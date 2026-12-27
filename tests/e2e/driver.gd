@@ -19,9 +19,12 @@ const HOST_WAITS: int = 600
 const BUILD_AT: int = 60
 const HIRE_AT: int = 120
 ## O bastante para as duas.
-const PURSE: int = 140
+const PURSE: int = 160
 ## Obra curta, para a sala nova abrir ainda no dia curto.
 const WORK_SECONDS: float = 8.0
+
+## Quadro mais lento que isto é anotado: um salto nele pode ser só a máquina.
+const SLOW_USEC: int = 80000
 
 var _main: Main
 var _arena: Arena
@@ -120,6 +123,11 @@ func _watch() -> void:
 	var now: int = Time.get_ticks_usec()
 	if _last_usec > 0:
 		_frame_usec = maxi(_frame_usec, now - _last_usec)
+		if now - _last_usec > SLOW_USEC:
+			# Com a hora do relógio, dá para ver se todos travaram juntos.
+			var at: float = fmod(Time.get_unix_time_from_system(), 1000.0)
+			var usual: String = "passo %d, %d salas" % [_ticks, _arena.spa.rooms.size()]
+			print("E2E SLOW %d ms às %.2f, %s" % [(now - _last_usec) / 1000, at, usual])
 		var elapsed: float = (now - _last_usec) / 1e6
 		_meter.sample(_arena, elapsed)
 		_raw.sample(_arena, elapsed)
@@ -177,7 +185,7 @@ func _grow() -> void:
 	elif multiplayer.get_unique_id() != _guest:
 		return
 	elif _ticks == BUILD_AT:
-		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.BATH, 2))
+		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.SAUNA, 2))
 	elif _ticks == HIRE_AT:
 		_main.link.ask(Spa.Verb.HIRE, Vector2i(0, Helper.Task.LAUNDRY))
 

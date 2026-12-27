@@ -2,7 +2,7 @@ extends Node
 
 ## Abre o jogo numa janela com o robô atendendo, grava imagens e mede os quadros:
 ## `godot --path . res://tests/support/shots.tscn -- <pasta> [segundos] [dia] [terreno]`.
-## Com terreno, começa uma obra nele. Dia 0 é um dia curto, jogado até o fim.
+## Com terreno, começa a obra de uma sauna nele. Dia 0 é um dia curto, jogado até o fim.
 
 ## Quadro que passa disto é atraso visível, a 60 por segundo.
 const LATE: float = 0.025
@@ -28,9 +28,9 @@ func _ready() -> void:
 		else:
 			_main.arena.spa.start_day(day)
 	if args.size() > 3:
-		_main.arena.spa.money = 60
-		_main.arena.spa.start_work(Room.Kind.BATH, args[3].to_int())
-		# Acaba logo, para a sala nova sair na imagem.
+		_main.arena.spa.money = 80
+		_main.arena.spa.start_work(Room.Kind.SAUNA, args[3].to_int())
+		# Acaba logo, para a sauna sair na imagem.
 		_main.arena.spa.work_left = 25.0
 	var input: PlayerInput = _main.arena.players[0].input
 	NetworkTime.before_tick_loop.disconnect(input.gather)

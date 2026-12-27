@@ -87,9 +87,7 @@ static func _room_answers(spa: Spa, index: int, held: Thing, verb: Spa.Verb) -> 
 	var room: Room = spa.rooms[index]
 	if verb == Spa.Verb.USE:
 		# Uma cópia responde, sem mexer na sala.
-		var trial: Room = Room.new()
-		trial.unpack(room.pack())
-		return trial.use(held, spa.balance)
+		return room.copy().use(held, spa.balance)
 	if held == null:
 		return spa.first_in(Thing.Place.ROOM, index) != null
 	return room.wants_towel and held.is_towel(Thing.State.CLEAN)
@@ -106,6 +104,16 @@ static func puddle_of(spa: Spa, person: Person) -> Vector2i:
 		if gap <= spa.balance.reach and (best.x < 0 or gap < FloorGrid.gap(person.pos, best)):
 			best = cell
 	return best
+
+
+## A sala em que segurar Usar adiantaria algo agora, ou -1.
+static func labor_of(spa: Spa, person: Person) -> int:
+	var held: Thing = spa.held_by(person.id)
+	for index: int in spa.rooms.size():
+		var room: Room = spa.rooms[index]
+		if _is_by(spa, person.pos, spa.gear_of(room), 0.0) and room.copy().labor(held, 0.0):
+			return index
+	return -1
 
 
 ## O terreno vazio mais perto da pessoa, ou -1.

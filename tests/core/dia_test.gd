@@ -16,6 +16,7 @@ func test_two_people_get_more_clients() -> void:
 	var spa: Spa = Bench.spa(2)
 	assert_str(Bench.play_day(spa, 2)).is_empty()
 	assert_int(spa.served + spa.angry).is_equal(9)
+	assert_int(spa.served).is_greater(spa.angry)
 
 
 func test_door_closes_and_whoever_is_inside_can_still_be_served() -> void:

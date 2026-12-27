@@ -51,6 +51,8 @@ func _job(spa: Spa, held: Thing) -> Array:
 			return _wash(spa, held)
 		Task.BATHS:
 			return _fill(spa)
+		Task.WOOD:
+			return _stoke(spa, held)
 		Task.CLEANING:
 			return _mop(spa, held)
 	return []
@@ -91,6 +93,22 @@ func _fill(spa: Spa) -> Array:
 	return []
 
 
+## Mantém o fogo aceso. A água das pedras e a cinza são dos outros.
+func _stoke(spa: Spa, held: Thing) -> Array:
+	var coldest: int = -1
+	for index: int in spa.rooms.size():
+		var sauna: Sauna = spa.rooms[index] as Sauna
+		if sauna == null or not sauna.has_space(spa.balance):
+			continue
+		if coldest < 0 or sauna.fire < (spa.rooms[coldest] as Sauna).fire:
+			coldest = index
+	if held != null:
+		if coldest < 0:
+			return Chores.store(spa, self, Station.Kind.WOODPILE, held)
+		return Chores.at_room(spa, coldest, Spa.Verb.USE)
+	return [] if coldest < 0 else Chores.fetch(spa, self, Chores.loose(spa, Thing.Kind.WOOD))
+
+
 func _mop(spa: Spa, held: Thing) -> Array:
 	if held != null:
 		if spa.wet.is_empty():
@@ -98,7 +116,4 @@ func _mop(spa: Spa, held: Thing) -> Array:
 		return [spa.wet.keys()[0], -1, Spa.NOTHING]
 	if spa.wet.is_empty():
 		return []
-	for thing: Thing in spa.things:
-		if thing.kind == Thing.Kind.MOP:
-			return Chores.fetch(spa, self, thing)
-	return []
+	return Chores.fetch(spa, self, Chores.loose(spa, Thing.Kind.MOP))

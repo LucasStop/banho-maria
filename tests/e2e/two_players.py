@@ -122,6 +122,8 @@ def judge(host, guests, limit, least_rtt, least_taken=3):
                 failures.append(f"{role}: {line}")
             if "E2E FAIL" in line:
                 failures.append(f"{role}: {line}")
+            if "E2E SLOW" in line:
+                print(f"{role}: {line}")
             if "E2E JUMP" in line:
                 jumps.append(f"{role}: {line}")
         result = values(process, r"E2E result (.*)")

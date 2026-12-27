@@ -3,7 +3,7 @@ extends Resource
 
 ## A planta: um corredor em anel, com 6 terrenos por fora e os balcões no meio.
 ## Cada letra é uma casa: 1 a 6 terreno, W tanque, V varal, H prateleira, C balcão,
-## R recepção, D porta, `.` corredor e `#` parede.
+## L pilha de lenha, B bica do balde, R recepção, D porta, `.` corredor e `#` parede.
 
 @export var rows: PackedStringArray
 ## Onde cada ajudante espera, na ordem de `Helper.Task`. Nunca em frente a um terreno.

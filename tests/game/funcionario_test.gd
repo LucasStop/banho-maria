@@ -15,7 +15,7 @@ func before_test() -> void:
 func test_number_key_hires() -> void:
 	spa.money = 80
 	var key: InputEventKey = InputEventKey.new()
-	key.keycode = KEY_3
+	key.keycode = KEY_4
 	key.pressed = true
 	main._unhandled_key_input(key)
 	spa.step_world(Bench.STEP)

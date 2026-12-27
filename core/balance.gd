@@ -5,6 +5,8 @@ extends Resource
 
 @export_group("Pessoa")
 @export var walk_speed: float
+## Com balde ou lenha na mão.
+@export var loaded_speed: float
 ## Aceleração no chão seco e no molhado, que escorrega.
 @export var grip: float
 @export var wet_grip: float
@@ -15,15 +17,26 @@ extends Resource
 @export var reach: float
 @export var hand_reach: float
 
+@export_group("Salas")
+## Quanto dura o serviço, na ordem de `Room.Kind`.
+@export var service_seconds: PackedFloat32Array
+
 @export_group("Banheira")
 @export var fill_seconds: float
 @export var drain_seconds: float
-@export var bath_seconds: float
 ## Depois de cheia, quanto espera para molhar a primeira casa e cada uma das outras.
 @export var spill_grace: float
 @export var spill_every: float
 @export var spill_cells: int
 @export var mop_seconds: float
+
+@export_group("Sauna")
+## Quantas pessoas levam lenha ao mesmo tempo.
+@export var logs: int
+## Fogo que uma lenha dá e o máximo que a sauna guarda.
+@export var wood_seconds: float
+@export var fire_most: float
+@export var sweep_seconds: float
 
 @export_group("Toalha")
 @export var towels: int

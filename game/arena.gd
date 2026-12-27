@@ -16,18 +16,25 @@ const NEEDS: Dictionary[Room.Need, String] = {
 	Room.Need.BUSY: "em uso",
 	Room.Need.EMPTY: "esvaziar",
 	Room.Need.DRAINING: "esvaziando",
+	Room.Need.ADD_WOOD: "pôr lenha",
+	Room.Need.STEAM: "jogar água",
+	Room.Need.SWEEP: "varrer a cinza",
 }
 const TASKS: PackedStringArray = ["lavanderia", "banheiras", "lenha", "limpeza"]
 const HELPER_COLOR: Color = Color(0.4, 0.55, 0.8)
 const SERVICES: PackedStringArray = ["banheira", "sauna", "massagem", "lama"]
-const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", ""]
+const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", "", "lenha", "balde"]
 const TOWELS: Array[Color] = [Color.WHITE, Color(0.55, 0.42, 0.3), Color(0.45, 0.65, 0.85)]
 const TOOLS: Dictionary[int, Color] = {
-	Thing.Kind.SALTS: Color(0.85, 0.45, 0.65), Thing.Kind.MOP: Color(0.35, 0.7, 0.55)
+	Thing.Kind.SALTS: Color(0.85, 0.45, 0.65),
+	Thing.Kind.MOP: Color(0.35, 0.7, 0.55),
+	Thing.Kind.WOOD: Color(0.55, 0.35, 0.2),
+	Thing.Kind.BUCKET: Color(0.3, 0.5, 0.75),
 }
 const FLOOR_COLOR: Color = Color(0.62, 0.62, 0.62)
 const SOLID_COLOR: Color = Color(0.42, 0.42, 0.42)
 const WET_COLOR: Color = Color(0.45, 0.68, 0.85)
+const FIRE_COLOR: Color = Color(0.95, 0.5, 0.2)
 const WORK_COLOR: Color = Color(0.88, 0.62, 0.3)
 ## Parte do que falta que se anda por passo, quando a rede corrige o lugar.
 const CATCH_UP: float = 0.2
@@ -157,9 +164,16 @@ func _draw_rooms() -> void:
 		# A toalha quem pede é a pessoa, com a paciência ao lado.
 		if not room.wants_towel:
 			_say(middle, 1.7, NEEDS[room.need(spa.balance)])
-		var full: float = room.water / spa.balance.fill_seconds
+		var full: float = _level_of(room)
 		_waters[index].scale.y = maxf(0.01, full)
 		_waters[index].position.y = 0.4 * full + 0.1
+
+
+## Quanto da sala está cheio: água na banheira, fogo na sauna.
+func _level_of(room: Room) -> float:
+	if room is Sauna:
+		return (room as Sauna).fire / spa.balance.fire_most
+	return (room as Bath).water / spa.balance.fill_seconds
 
 
 ## Tapume no terreno e material no corredor.
@@ -266,7 +280,7 @@ func _draw_mark() -> void:
 		_mark.visible = true
 		var height: float = 0.05 if target.x == Spa.Target.THING else 1.3
 		_mark.position = Blocks.at(Reach.spot_of(spa, target, me), height)
-	if Reach.puddle_of(spa, me).x >= 0:
+	if Reach.puddle_of(spa, me).x >= 0 or Reach.labor_of(spa, me) >= 0:
 		parts.append("segurar Espaço")
 	_say(me.pos, 1.8, " / ".join(parts), 16)
 
@@ -309,7 +323,9 @@ func _add_room(room: Room) -> void:
 	var tub: MeshInstance3D = Blocks.box(Vector3(4.3, 0.5, 1.4), Color(0.85, 0.85, 0.85))
 	tub.position = Blocks.at(middle, 0.25)
 	add_child(tub)
-	var water: MeshInstance3D = Blocks.box(Vector3(3.8, 0.8, 1.0), WET_COLOR)
+	var water: MeshInstance3D = Blocks.box(
+		Vector3(3.8, 0.8, 1.0), FIRE_COLOR if room is Sauna else WET_COLOR
+	)
 	water.position = Blocks.at(middle)
 	add_child(water)
 	_waters.append(water)

@@ -13,7 +13,7 @@ func test_no_work_ever_blocks_a_way() -> void:
 		spa.rooms.clear()
 		for plot: int in Spa.PLOTS:
 			if mask & (1 << plot):
-				spa.rooms.append(Room.new(BATH, plot))
+				spa.rooms.append(Room.make(BATH, plot))
 		for work: int in range(-1, Spa.PLOTS):
 			if work >= 0 and mask & (1 << work):
 				continue
@@ -64,7 +64,7 @@ func test_refuses_what_cannot_be_built() -> void:
 	spa.money = 500
 	for plot: int in [-1, 0, Spa.PLOTS]:
 		assert_bool(spa.start_work(BATH, plot)).is_false()
-	assert_bool(spa.start_work(Room.Kind.SAUNA, 1)).is_false()
+	assert_bool(spa.start_work(Room.Kind.MASSAGE, 1)).is_false()
 	assert_bool(spa.start_work(99, 1)).is_false()
 	assert_bool(spa.start_work(BATH, 1)).is_true()
 	assert_bool(spa.start_work(BATH, 2)).is_false()
