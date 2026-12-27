@@ -5,17 +5,18 @@ Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com 
 | ID | Tela / fluxo | História (PRD) | Estados prototipados | Protótipo | Status | Aprovada em | Notas |
 |---|---|---|---|---|---|---|---|
 | B00 | Identidade visual: logo ou ícone, paleta e tipografia (`DESIGN.md` §1 e `brand/`) | todas | n/a | brand/ | aprovada | 2026-12-25 | Aprovar antes da primeira tela |
-| T01 | Menu inicial | US-06, US-20 | a fazer: padrão, com spa salvo | | rascunho | | |
-| T02 | Escolha de primo e dificuldade | US-12, US-13 | a fazer: sozinho, em grupo, primo ocupado | | rascunho | | |
-| T03 | Criar e entrar em sala | US-07 | a fazer: padrão, carregando, erro, sala cheia | | rascunho | | |
-| T04 | HUD do dia | US-01, US-03, US-04 | a fazer: normal, último minuto, porta fechada | | rascunho | | |
-| T05 | Escolher obra | US-05 | a fazer: disponível, sem dinheiro, em obra | | rascunho | | |
-| T06 | Fim do dia | US-04, US-09, US-11 | a fazer: resultado, parcela disponível, dia extra | | rascunho | | |
-| T07 | Cena da história | US-18 | a fazer: sozinho, esperando o grupo pular | | rascunho | | |
-| T08 | Opções | US-15 | a fazer: padrão, ouvindo tecla, conflito | | rascunho | | |
-| T09 | Pausa | US-07, US-20 | a fazer: sozinho, online | | rascunho | | |
-| T10 | Fale com a gente | US-20 | a fazer: padrão, navegador não abriu | | rascunho | | |
-| T11 | Avisos de conexão | US-07 | a fazer: convidado saiu, sala acabou | | rascunho | | |
+| T00 | Licença, só na primeira abertura | US-07 | padrão | [telas.html](prototypes/telas.html) | em revisão | | Exigida pelo acordo da Epic, como no Palco Abaixo |
+| T01 | Menu inicial | US-06, US-20 | novo, com spa salvo, apagar o spa | [telas.html](prototypes/telas.html) | em revisão | | |
+| T02 | Escolha de primo e dificuldade | US-12, US-13 | sozinho, em grupo, primo ocupado, esperando a turma | [telas.html](prototypes/telas.html) | em revisão | | Nomes dos primos são proposta |
+| T03 | Criar e entrar em sala | US-07 | escolher, código digitado, criando, procurando, sala vazia, copiado, em grupo, queda, convidado, entrada no meio do dia, nove erros | [telas.html](prototypes/telas.html) | em revisão | | |
+| T04 | HUD do dia | US-01, US-03, US-04 | normal, dicas de teclado e controle, impaciente, irritado, pagou, último minuto, porta fechada, transbordou, obra (em curso, sem lugar, pronta), lugar apontado, alguém entrou | [telas.html](prototypes/telas.html) | em revisão | | |
+| T05 | Escolher obra | US-05 | disponível, sem dinheiro, em obra, bloqueadas, ocupado, com cliente, demolir, convidado | [telas.html](prototypes/telas.html) | em revisão | | |
+| T06 | Fim do dia | US-04, US-09, US-11 | resultado (normal, sem irritados, ruim, convidado), escritório (parcela disponível, cedo demais, sem dinheiro, dia extra, quitado, convidado) | [telas.html](prototypes/telas.html) | em revisão | | |
+| T07 | Cena da história | US-18 | sozinho, em grupo, esperando o grupo pular, todos os textos | [telas.html](prototypes/telas.html) | em revisão | | |
+| T08 | Opções | US-15 | som, jogo, teclado, ouvindo tecla, conflito, controle, sobre | [telas.html](prototypes/telas.html) | em revisão | | |
+| T09 | Pausa | US-07, US-20 | sozinho, online, três confirmações de saída | [telas.html](prototypes/telas.html) | em revisão | | |
+| T10 | Fale com a gente | US-20 | navegador abriu, navegador não abriu | [telas.html](prototypes/telas.html) | em revisão | | |
+| T11 | Avisos de conexão | US-07 | convidado saiu, quem criou saiu, conexão caiu | [telas.html](prototypes/telas.html) | em revisão | | |
 
 Estados: padrão, vazio, carregando, erro (marcar os que se aplicam e foram prototipados).
 Status: rascunho, em revisão, aprovada, implementada.
@@ -24,5 +25,10 @@ Status: rascunho, em revisão, aprovada, implementada.
 
 | Fluxo | Telas | Protótipo navegável | Status |
 |---|---|---|---|
-| Jogar sozinho | T01, T02, T07, T04, T05, T06 | | rascunho |
-| Jogar com amigos | T01, T03, T02, T07, T04, T05, T06, T11 | | rascunho |
+| Jogar sozinho | T01, T02, T07, T04, T05, T06 | [telas.html](prototypes/telas.html) | em revisão |
+| Jogar com amigos | T01, T03, T02, T07, T04, T05, T06, T11 | [telas.html](prototypes/telas.html) | em revisão |
+
+## Como ver e conferir
+Abrir `prototypes/telas.html` no Chrome: os botões, o teclado e a barra do topo levam de uma tela a outra. O fundo é a cena do teste de arte (`tests/visual/art_test.tscn`).
+
+`node design/prototypes/capturar.mjs PASTA` fotografa todos os estados em 16:9 e 4:3, com texto a 100% e 150%, e falha se algo cortar, se sobrepor ou tiver contraste menor que 4,5:1.
