@@ -299,6 +299,12 @@ func test_every_text_exists() -> void:
 				assert_str(tr(key)).override_failure_message(key + " em " + file).is_not_equal(key)
 
 
+func test_every_object_has_a_name_in_the_hud() -> void:
+	for part: String in HudSigns.TOWELS + HudSigns.TOOLS.slice(1):
+		for key: String in ["ITEM" + part, "HAND" + part]:
+			assert_str(tr(key)).is_not_equal(key)
+
+
 func test_money_is_written_the_brazilian_way() -> void:
 	assert_str(UiKit.cash(0)).is_equal("R$ 0")
 	assert_str(UiKit.cash(340)).is_equal("R$ 340")

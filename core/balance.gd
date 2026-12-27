@@ -76,6 +76,13 @@ extends Resource
 ## Parado com algo na mão por este tempo, larga.
 @export var helper_hold: float
 
+@export_group("Apontar")
+## Quanto o lugar fica marcado, de quanto em quanto tempo dá para apontar e, sem
+## mouse, a que distância à frente.
+@export var ping_seconds: float
+@export var ping_every: float
+@export var ping_distance: float
+
 @export_group("Obra")
 ## Na ordem de `Room.Kind`.
 @export var build_prices: PackedInt32Array

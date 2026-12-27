@@ -170,6 +170,9 @@ def judge(host, guests, limit, least_rtt, least_taken=3):
         taken = values(process, r"E2E taken.* guest=(\d+)")
         if not taken or int(taken[0]) < least_taken:
             failures.append(f"{role}: o convidado pegou {taken} objetos, esperado ao menos {least_taken}")
+        pings = values(process, r"E2E pings (\d+)")
+        if pings != [str(1 + len(guests))]:
+            failures.append(f"{role}: viu {pings} pessoas apontarem, esperado {1 + len(guests)}")
         worst = values(process, r"done worst=([\d.-]+)")
         raw = values(process, r"raw=([\d.-]+)")
         rtt = values(process, r"rtt_ms=(\d+)")

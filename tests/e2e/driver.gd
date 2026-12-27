@@ -23,6 +23,8 @@ const BUILD_AT: int = 60
 const HIRE_AT: int = 120
 ## O bastante para as duas.
 const PURSE: int = 160
+## De quantos em quantos passos cada um aponta um lugar.
+const PING_EVERY: int = 300
 ## Obra curta, para a sala nova abrir ainda no dia curto.
 const WORK_SECONDS: float = 8.0
 
@@ -55,6 +57,8 @@ var _seconds: float = 0.0
 var _is_told: bool = false
 var _is_up: bool = false
 var _crowd: int = 0
+## Quem este lado viu apontar.
+var _pinged: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
@@ -68,6 +72,7 @@ func _ready() -> void:
 	_raw.drawn = false
 	NetworkTime.before_tick_loop.connect(_play)
 	NetworkTime.on_tick.connect(_check)
+	_main.pings.pinged.connect(func(id: int) -> void: _pinged[id] = true)
 	if OS.get_cmdline_user_args().has("--e2e-jump"):
 		NetworkRollback.after_process_tick.connect(_inject_jump)
 
@@ -176,6 +181,8 @@ func _play() -> void:
 	# Um toque a cada 0,2 s, como gente, enquanto a resposta não chega.
 	if plan[1] >= 0 and _ticks % 6 == 0:
 		_main.link.ask(plan[1], plan[2])
+	if _ticks % PING_EVERY == PING_EVERY / 2:
+		_main.pings.point(me.person.pos)
 
 
 ## Em todo passo, dos dois lados: nenhum objeto repetido, perdido ou sem dono.
@@ -252,6 +259,7 @@ func _tell() -> void:
 func _finish() -> void:
 	_is_done = true
 	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
+	print("E2E pings %d" % _pinged.size())
 	print("E2E bytes %d" % _main.link.worst_bytes)
 	var facts: Array = [_meter.worst, _raw.worst, rtt, floori(_frame_usec / 1000.0)]
 	print("E2E done worst=%.3f raw=%.3f rtt_ms=%d frame_ms=%d" % facts)

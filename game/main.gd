@@ -28,7 +28,8 @@ var lobby: GameLobby = GameLobby.new()
 var ui: Interface
 var link: Link = Link.new()
 var view: PixelView = PixelView.new()
-## Aviso sobre a gravação.
+var pings: Pings = Pings.new(self)
+## Chave do aviso sobre a gravação, ou vazio.
 var notice: String = ""
 
 ## Com quantas pessoas a sala dos testes abre o dia sozinha. Zero espera o botão.
@@ -47,8 +48,6 @@ var _number: int = 0
 var _quitting: bool = false
 ## O que já está no arquivo, para gravar só quando algo muda.
 var _saved: Dictionary = {}
-var _notes: Notes = Notes.new(view)
-var _status: Label = Label.new()
 
 
 func _ready() -> void:
@@ -59,11 +58,7 @@ func _ready() -> void:
 	add_child(lobby)
 	lobby.changed.connect(_follow)
 	add_child(view)
-	add_child(_notes)
-	add_child(_status)
-	_status.position = Vector2(16, 8)
-	_status.add_theme_font_size_override("font_size", 22)
-	_status.add_theme_color_override("font_color", Color.BLACK)
+	add_child(pings)
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
@@ -287,7 +282,7 @@ func _open_spa(crew: Dictionary[int, int], level: int) -> Spa:
 		spa.add_person(id)
 	_saved = SpaFile.read()
 	if SpaFile.is_locked():
-		notice = "Há um spa de uma versão mais nova do jogo. Este não será guardado."
+		notice = "SAVE_LOCKED"
 	if _saved.is_empty():
 		spa.start_day(1)
 	else:
@@ -304,14 +299,13 @@ func _keep() -> void:
 		return
 	_saved = now
 	if not SpaFile.save(now) and SpaFile.path != "" and not SpaFile.is_locked():
-		notice = "Não deu para guardar o spa neste computador."
+		notice = "SAVE_FAILED"
 
 
 ## `crew` diz o primo de cada pessoa.
 func _start(spa: Spa, crew: Dictionary[int, int]) -> void:
 	_set_arena(Arena.new(spa, crew), "Arena%d" % _number)
 	link.open(arena)
-	arena.notes = _notes
 	ui.go(&"hud")
 
 
@@ -348,6 +342,7 @@ func _new_spa() -> Spa:
 
 
 func _set_arena(next: Arena, called: String) -> void:
+	pings.clear()
 	if arena != null:
 		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
 		# fora da árvore.
@@ -492,27 +487,6 @@ func _on_ended(reason: Session.Reason) -> void:
 
 func _process(_delta: float) -> void:
 	_keep()
-	_status.visible = ui.screen_id == &"hud"
-	var spa: Spa = arena.spa
-	var text: String = "Dia %d   %s   R$ %d" % [spa.day, _clock(spa), spa.money]
-	if spa.phase == Spa.Phase.DONE:
-		text = (
-			"Fim do dia %d: %d atendidos, %d irritados, R$ %d. %s abre o dia seguinte."
-			% [
-				spa.day,
-				spa.served,
-				spa.angry,
-				spa.earned,
-				"Enter" if multiplayer.is_server() else "Quem hospeda"
-			]
-		)
-	_status.text = text + ("   " + notice if notice != "" else "")
-
-
-func _clock(spa: Spa) -> String:
-	var left: int = ceili(spa.clock)
-	var text: String = "%d:%02d" % [left / 60, left % 60]
-	return text if spa.phase == Spa.Phase.OPEN else "porta fechada, " + text
 
 
 func _setting(key: String) -> String:

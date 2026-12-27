@@ -60,6 +60,7 @@ func test_every_option_survives_reopening() -> void:
 		&"volume_sfx": 0.25,
 		&"text_scale": 1.5,
 		&"reduce_motion": true,
+		&"captions": false,
 		&"fullscreen": true,
 		&"cousin": 3,
 	}
@@ -84,6 +85,7 @@ volume_music=7.0
 volume_sfx=nan
 text_scale=0.5
 reduce_motion=1
+captions="sim"
 fullscreen="sim"
 cousin=4
 """

@@ -87,7 +87,9 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Cartão de primo | livre, ocupado, escolhido | T02 |
 | Seletor de dificuldade | fácil, médio, difícil | T02 |
 | Campo de código | vazio, preenchido, erro | T03 |
-| Balão de pedido | serviço, passo que falta, paciência em forma e número | T04 |
+| Balão (`Balloon`) | serviço, passo que falta, paciência em forma e número, obra, lugar apontado, o que os botões fazem agora | T04 |
+| Aviso do HUD | passageiro (5 s), enquanto durar, dica com botão, legenda de som | T04, T11 |
+| Botão desenhado (`Prompt`) | tecla, mouse, Xbox, PlayStation, Switch, genérico | T04 |
 | Relógio do dia | aberto, último minuto, fechado | T04 |
 | Dinheiro | normal, ganhou, gastou | T04, T05, T06 |
 | Cartão de sala | disponível, sem dinheiro, bloqueada, em obra | T05 |
@@ -105,6 +107,8 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 - Um botão primário por tela.
 - Escolha entre poucos marca a escolhida com cor e com um sinal, desenhado em imagem: a fonte não tem o sinal.
 - O HUD do dia fica numa coluna à direita, fora do chão jogável; por isso o spa aparece um pouco à esquerda do centro.
+- Balão fica em cima do que ele fala. Quando dois se cobrem, o segundo sobe. Só aparece botão que faz algo agora.
+- O cliente fala do serviço que quer; a sala fala do passo que falta.
 - Painel tem uma faixa de azulejo rosa e verde-água em cima.
 - Espera de rede mostra texto depois de 300 ms, sempre com opção de cancelar.
 - Só sair no meio do dia, demolir sala e apagar o spa guardado pedem confirmação.

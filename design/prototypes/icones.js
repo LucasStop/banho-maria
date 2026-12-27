@@ -32,6 +32,7 @@ torneira:"|......kkkkk|.......kyk|...kkkkkykkkk|...kyyyyyyyyyk|...kyyyyyyyyyyk|.
 pano:"..........kkk|.........ktk|........ktk|.......ktk|......ktk|.....ktk|....kgggk|...kgggggk|..kwmwmwmwk|..kwmwmwmwk|.kwmwmwmwmwk|.kwmwmwmwmwk|.kmwmwmwmwmk|.kkkkkkkkkkk",
 tanque:"......kk|......kyk|......kykk|kkkkkkkkkkkkkkkk|klllwllllwllllmk|kllllllllllllmmk|kkkkkkkkkkkkkkkk|.kgwggwggwggwgk|.kgwggwggwggwgk|.kgggggggggggk|.kgwggwggwggwgk|.kkkkkkkkkkkkkk",
 lenha:"|||.....kkkkkk|....kttttttk|...kyokttttttk|...koykkkkkkkk|..kkkkkkkkkkkkk|.kyokttttkyoktttk|.koykttttkoyktttk|..kkkkkkkkkkkkkk",
+balde:"||....kkkkkkk|...k.......k|..k.........k|..k.........k|.kkkkkkkkkkkkk|.kllllwlllllbk|.kkkkkkkkkkkkk|..ktttttttttk|..kmmmmmmmmmk|..ktttttttttk|...ktttttttk|...kmmmmmmmk|...ktttttttk|...kkkkkkkkk",
 calendario:"|...kk....kk|.kkkkkkkkkkkkkk|.krrrrrrrrrrrrk|.krrrrrrrrrrrrk|.kkkkkkkkkkkkkk|.kwwwwwwwwwwwwk|.kwbbwbbwbbwbwk|.kwwwwwwwwwwwwk|.kwbbwbbwrrwbwk|.kwwwwwwwwwwwwk|.kwbbwbbwbbwwwk|.kkkkkkkkkkkkkk"
 };
 const icon = (id, size = 32) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" style="flex:none;vertical-align:middle">${ICONS[id].split("|").map((r, y) => [...r].map((c, x) => INK[c] ? `<path fill="${INK[c]}" d="M${x} ${y}h1v1h-1z"/>` : "").join("")).join("")}</svg>`;

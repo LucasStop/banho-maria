@@ -88,6 +88,11 @@ A sala nunca fecha a porta: até a quarta pessoa, quem chega entra na hora. Quan
 ### Telas
 `Interface` (`ui/interface.gd`) é a única dona de qual tela e qual diálogo estão abertos. Cada tela é um arquivo em `ui/screens/`, desenhado para 1080 linhas e escalado inteiro. Com menu ou diálogo por cima, `PlayerInput.blocked` para o personagem; sozinho, `Main.hold` para o jogo também. O botão que fecha um diálogo só volta a agir no spa depois de solto. Atrás do menu fica o spa guardado, parado e sem ninguém. `--host`, `--join`, `--online` e `--code` abrem a sala direto, sem menu, para os testes, pelo mesmo caminho dos botões (`Main.create_room` e `Main.join_room`). `--enet` mantém o menu e abre a sala dele na rede local, com o código `TESTE`.
 
+### HUD do dia (T04)
+O HUD só lê o estado que todos os lados têm. `HudSigns` escreve os balões por cima do spa e `HudScreen` cuida dos painéis, avisos e legendas. O que aconteceu (pagou, foi embora, transbordou) não viaja pela rede: `News` compara o estado de agora com o da última olhada, em quem hospeda e no convidado. Se um estado se perder, o aviso perde só o detalhe do preço e da gorjeta.
+
+Apontar um lugar é o único aviso com mensagem própria. `Pings` pede a quem hospeda, que recusa quem não joga, lugar fora do spa e repetição rápida, e repassa aos outros. Não muda o estado do jogo.
+
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 

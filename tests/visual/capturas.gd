@@ -64,6 +64,7 @@ func _states() -> Dictionary[String, Callable]:
 			PauseDialog.ask_leave(_main.ui),
 	}
 	found.merge(_room_states())
+	found.merge(_day_states())
 	return found
 
 
@@ -104,6 +105,76 @@ func _room_states() -> Dictionary[String, Callable]:
 		"t09-sair-convidado": _online_pause.bind(GUEST, true),
 		"t11-anfitriao-saiu": _ended.bind(Session.Reason.HOST_LEFT),
 		"t11-conexao-caiu": _ended.bind(Session.Reason.DROPPED),
+	}
+
+
+func _day_states() -> Dictionary[String, Callable]:
+	return {
+		"t04-normal": _day,
+		"t04-dica-teclado": _tip.bind(InputDevice.Kind.KEYBOARD),
+		"t04-dica-controle": _tip.bind(InputDevice.Kind.XBOX),
+		"t04-impaciente":
+		func() -> void:
+			_day()
+			_spa().clients[0].patience = 8.0,
+		"t04-irritado":
+		func() -> void:
+			_day()
+			var client: Client = _spa().clients[0]
+			client.phase = Client.Phase.LEAVING
+			client.pos = FloorGrid.middle(_spa().desk())
+			client.habit = Client.Habit.HASTY
+			client.is_angry = true,
+		"t04-pagou":
+		func() -> void:
+			_day()
+			_spa().clients[1].phase = Client.Phase.LEAVING
+			_spa().clients[1].pos = FloorGrid.middle(_spa().entry_of(_spa().rooms[0]))
+			_spa().rooms[0].leave(_spa().balance)
+			_spa().earned += 28
+			_spa().money += 28,
+		"t04-ultimo-minuto":
+		func() -> void:
+			_day()
+			_spa().clock = 48.0,
+		"t04-porta-fechada":
+		func() -> void:
+			_day()
+			_spa().clock = 37.0
+			_spa().phase = Spa.Phase.CLOSING,
+		"t04-transbordou":
+		func() -> void:
+			_day()
+			_spa().clients.remove_at(1)
+			var bath: Bath = _spa().rooms[0]
+			bath.leave(_spa().balance)
+			bath.is_used = false
+			bath.tap = true
+			bath.over = 5.0
+			for cell: Vector2i in _spa().plan.porch_of(bath.plot):
+				_spa().wet[cell] = 1.0,
+		"t04-obra-sem-lugar":
+		func() -> void:
+			_day()
+			_spa().work_is_up = false
+			(_main.ui.screen as HudScreen)._stuck_for = 1.0,
+		"t04-obra-pronta":
+		func() -> void:
+			_day()
+			Bench.add_room(_spa(), Room.Kind.SAUNA, _spa().work_plot)
+			_spa().work_plot = -1,
+		"t04-lugar-apontado":
+		func() -> void:
+			_day(1)
+			_main.pings._show(GUEST, FloorGrid.middle(_spa().plan.front_of(1))),
+		"t04-alguem-entrou":
+		func() -> void:
+			_day()
+			_main.arena.add_player(GUEST, 2),
+		"t11-convidado-saiu":
+		func() -> void:
+			_day(2)
+			_main.arena.remove_player(GUEST),
 	}
 
 
@@ -188,6 +259,77 @@ func _menu_saved() -> void:
 	Bench.add_room(spa, Room.Kind.SAUNA, 1)
 	SpaFile.save(SpaFile.describe(spa))
 	_main.leave_day()
+
+
+func _spa() -> Spa:
+	return _main.arena.spa
+
+
+func _add_client(phase: Client.Phase, pos: Vector2, patience: float) -> void:
+	var client: Client = Client.new(_spa().next_client)
+	_spa().next_client += 1
+	client.phase = phase
+	client.pos = pos
+	client.wants = [Room.Kind.BATH]
+	client.patience = patience
+	_spa().clients.append(client)
+
+
+## O dia do protótipo, parado: um cliente sentado, um à espera da toalha e uma obra.
+## Com `friend`, o primo dele também joga.
+func _day(friend: int = -1) -> void:
+	HudScreen.learned = {&"grab": true, &"use": true}
+	LastDevice.last_used = InputDevice.Kind.KEYBOARD
+	_main.play_alone()
+	var spa: Spa = _spa()
+	spa.day = 5
+	spa.money = 178
+	spa.clock = 192.0
+	spa.clients.clear()
+	_add_client(Client.Phase.WAITING, spa._free_seat(), 47.0)
+	var room: Room = spa.rooms[0]
+	_add_client(Client.Phase.WANTS_TOWEL, FloorGrid.middle(spa.gear_of(room)[1]), 38.0)
+	spa.clients[1].room = 0
+	room.client = spa.clients[1].id
+	room.wants_towel = true
+	(room as Bath).water = spa.balance.fill_seconds
+	(room as Bath).is_salted = true
+	spa.work_kind = Room.Kind.SAUNA
+	spa.work_plot = 1
+	spa.work_left = 110.0
+	spa.work_is_up = true
+	spa.refresh_grid()
+	(
+		spa
+		. things
+		. filter(func(thing: Thing) -> bool: return thing.is_towel(Thing.State.CLEAN))[0]
+		. give(Thing.Place.HAND, 1)
+	)
+	if friend >= 0:
+		_main.arena.add_player(GUEST, friend)
+	# O HUD já nasce olhando para este dia: o que mudar depois é notícia.
+	_main.ui.go(&"hud")
+	_main.arena.halted = true
+
+
+## Primeiro dia, ao lado das toalhas ou da banheira.
+func _tip(device: InputDevice.Kind) -> void:
+	HudScreen.learned.clear()
+	_main.play_alone()
+	var spa: Spa = _spa()
+	spa.clients.clear()
+	spa.money = 0
+	_add_client(Client.Phase.WAITING, spa._free_seat(), 47.0)
+	LastDevice.last_used = device
+	var me: Person = _main.arena.mine().person
+	if device == InputDevice.Kind.KEYBOARD:
+		var shelf: Vector2i = spa.stations[spa.station_of(Station.Kind.SHELF)].cells[0]
+		me.pos = FloorGrid.middle(shelf + Vector2i.UP)
+	else:
+		HudScreen.learned[&"grab"] = true
+		me.pos = FloorGrid.middle(spa.plan.front_of(spa.rooms[0].plot) + Vector2i.UP)
+	_main.ui.go(&"hud")
+	_main.arena.halted = true
 
 
 func _leave_room() -> void:
