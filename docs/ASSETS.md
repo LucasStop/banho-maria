@@ -46,4 +46,4 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/` | capturas de `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 
-`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; o estilo espera a aprovação do Lucas.
+`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; estilo aprovado em 2026-12-27 (Lucas).
