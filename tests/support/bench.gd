@@ -15,14 +15,14 @@ static func spa(people: int = 1, day: int = 0) -> Spa:
 	return made
 
 
-## Um dia inteiro em poucos segundos, com 2 clientes, para prova em tempo real.
-static func short_day(spa_in: Spa, seconds: float) -> void:
+## Um dia inteiro em poucos segundos, com 2 clientes sozinho, para prova em tempo real.
+static func short_day(spa_in: Spa, seconds: float, day: int = 1) -> void:
 	spa_in.balance = spa_in.balance.duplicate()
 	spa_in.balance.minutes = [seconds / 60.0]
 	spa_in.balance.clients = [2]
 	spa_in.balance.last_arrival = seconds * 0.6
 	spa_in.balance.overtime = seconds * 0.6
-	spa_in.start_day(1)
+	spa_in.start_day(day)
 
 
 ## Uma sala pronta, com as toalhas que a obra traz.

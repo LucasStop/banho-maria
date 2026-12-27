@@ -89,10 +89,7 @@ func _init(in_spa: Spa, cousins: Dictionary[int, int] = {}) -> void:
 	_work = WorkView.new(spa.plan)
 	add_child(_work)
 	for person: Person in spa.people:
-		var cousin: int = cousins.get(person.id, players.size() % Player.COUSINS.size())
-		var player: Player = Player.new(self, person, cousin)
-		players.append(player)
-		add_child(player)
+		_add_body(person, cousins.get(person.id, free_cousin()))
 	add_child(_mark)
 
 
@@ -122,6 +119,21 @@ static func ease_to(from: Vector2, to: Vector2, reach: float) -> Vector2:
 	return from.move_toward(to, minf(far, reach + maxf(0.0, far - reach) * CATCH_UP))
 
 
+## Quem chega com o dia aberto entra na hora, pela porta.
+func add_player(id: int, cousin: int) -> void:
+	if spa.person_with(id) == null:
+		_add_body(spa.add_person(id), cousin)
+
+
+## O primeiro primo que ninguém está usando.
+func free_cousin() -> int:
+	var taken: Array = players.map(func(player: Player) -> int: return player.cousin)
+	for cousin: int in Player.COUSINS.size():
+		if not taken.has(cousin):
+			return cousin
+	return 0
+
+
 ## Quem caiu da rede sai na hora, e o que carregava fica no chão.
 func remove_player(id: int) -> void:
 	for player: Player in players.duplicate():
@@ -129,6 +141,12 @@ func remove_player(id: int) -> void:
 			spa.remove_person(id)
 			players.erase(player)
 			player.queue_free()
+
+
+func _add_body(person: Person, cousin: int) -> void:
+	var player: Player = Player.new(self, person, cousin)
+	players.append(player)
+	add_child(player)
 
 
 ## O toque vira pedido, com o alvo que estava marcado na tela.

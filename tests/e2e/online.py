@@ -5,6 +5,7 @@ tests/online_build.sh. O robô joga nos dois, sem janela.
   online.py USUARIO@WINDOWS cross      o Mac hospeda um dia curto
   online.py USUARIO@WINDOWS swap       o Windows hospeda um dia curto
   online.py USUARIO@WINDOWS day        o Mac hospeda o dia 1 inteiro (6 min)
+  online.py USUARIO@WINDOWS late       o Mac abre o dia sozinho, o Windows entra no meio, dois dias
   online.py USUARIO@WINDOWS drops      convidado e anfitrião mortos sem sair, 3 vezes cada
 Acrescente `relay` para passar tudo pela retransmissão da Epic.
 
@@ -92,6 +93,24 @@ def code_of(host):
     return next(m.group(1) for line in host.log if (m := re.match(r"E2E code (\w+)", line.strip())))
 
 
+def late(relay):
+    """A sala continua aberta com o dia andando, e quem chega recebe o spa de agora."""
+    host = local("--online", "--players=1", "--e2e-seconds=35", "--e2e-days=2", *relay)
+    two_players.STARTED.append(host)
+    code = code_of(host)
+    expect(host, "E2E day players=1")
+    guest = Remote(f"--code={code}", "--e2e-days=2", *relay)
+    two_players.STARTED.append(guest)
+    expect(host, "E2E crowd 2", 40.0)
+    failures, jumps = judge(host, [guest], 240.0, 0, 1)
+    print("SALTOS:", jumps)
+    for process in (host, guest):
+        if sum("E2E result" in line for line in process.log) != 2:
+            failures.append("faltou resultado de um dos dois dias")
+    print([line for line in guest.log if "E2E day" in line])
+    return failures
+
+
 def cross(first, second, limit, relay, *extra):
     host = first("--online", "--players=2", *extra, *relay)
     two_players.STARTED.append(host)
@@ -136,7 +155,7 @@ def main():
     global target
     arguments = [argument for argument in sys.argv[1:] if argument != "relay"]
     relay = ["--relay"] if "relay" in sys.argv else []
-    if len(arguments) < 2 or arguments[1] not in ("cross", "swap", "day", "drops"):
+    if len(arguments) < 2 or arguments[1] not in ("cross", "swap", "day", "late", "drops"):
         raise SystemExit(__doc__)
     target, mode = arguments[:2]
     ssh(f"if not exist {FOLDER} mkdir {FOLDER}", True)
@@ -154,6 +173,8 @@ def main():
     try:
         if mode == "drops":
             failures = drops(relay)
+        elif mode == "late":
+            failures = late(relay)
         elif mode == "day":
             failures = cross(local, Remote, 480.0, relay)
         else:

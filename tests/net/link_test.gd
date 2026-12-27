@@ -24,6 +24,35 @@ func test_state_goes_and_comes_back_without_touching_people() -> void:
 	assert_dict(got).is_equal(sent)
 
 
+## Quem chega no meio do dia começa com todo mundo no lugar, mesmo que o spa venha em
+## mais de uma parte.
+func test_the_first_state_brings_the_people_too() -> void:
+	var spa: Spa = _full_spa()
+	spa.people[2].pos = Vector2(3, 4)
+	var link: Link = auto_free(Link.new())
+	var bytes: PackedByteArray = Link.seal(spa.pack())
+	var half: int = bytes.size() / 2
+	var guest: Spa = Bench.spa(0)
+	link._receive_first(bytes.slice(0, half))
+	link._receive_first(bytes.slice(half))
+	assert_bool(link.take_first(guest)).is_true()
+	assert_dict(guest.pack()).is_equal(spa.pack())
+	# O que sobrou de uma entrada não estraga a seguinte.
+	assert_bool(link.take_first(guest)).is_false()
+
+
+func test_a_late_person_gets_a_free_cousin_and_enters_once() -> void:
+	var arena: Arena = auto_free(Arena.new(Bench.spa(2, 1), {1: 1, 2: 0}))
+	add_child(arena)
+	assert_int(arena.free_cousin()).is_equal(2)
+	arena.add_player(7, 2)
+	arena.add_player(7, 3)
+	assert_array(arena.spa.people.map(func(one: Person) -> int: return one.id)).is_equal([1, 2, 7])
+	assert_int(arena.players[-1].cousin).is_equal(2)
+	arena.remove_player(1)
+	assert_int(arena.free_cousin()).is_equal(1)
+
+
 func test_broken_bytes_change_nothing() -> void:
 	var guest: Spa = Bench.spa(1, 1)
 	var before: Dictionary = guest.pack()

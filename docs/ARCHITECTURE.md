@@ -80,6 +80,9 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
 ### Desenho
 `Arena` lê o estado de `Spa` a cada quadro e o repassa: `House` é a maquete parada, montada da planta; `RoomView` é uma sala, com água ou fogo; `WorkView` é a obra; `Body` é uma pessoa, com pose e direção. Nenhum deles guarda regra. Os modelos ficam na memória desde o começo do dia, porque ler do disco no meio dele atrasa o quadro.
 
+### Entrar no meio do dia (US-07)
+A sala nunca fecha a porta: até a quarta pessoa, quem chega entra na hora. Quando o relógio dela acerta, quem hospeda manda o spa inteiro com as pessoas no lugar, em partes e com garantia de entrega (`Link.send_first`), e só depois o aviso de começo. Os outros recebem só "entrou fulano". O começo do dia usa o mesmo caminho.
+
 ### Telas
 `Interface` (`ui/interface.gd`) é a única dona de qual tela e qual diálogo estão abertos. Cada tela é um arquivo em `ui/screens/`, desenhado para 1080 linhas e escalado inteiro. Com menu ou diálogo por cima, `PlayerInput.blocked` para o personagem; sozinho, `Main.hold` para o jogo também. O botão que fecha um diálogo só volta a agir no spa depois de solto. Atrás do menu fica o spa guardado, parado e sem ninguém. `--host`, `--join`, `--online` e `--code` abrem a sala direto, sem menu, para os testes.
 

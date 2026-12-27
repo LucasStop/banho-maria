@@ -4,12 +4,15 @@ extends Node
 ## pessoa, mede saltos, confere os objetos a cada estado e imprime em linhas `E2E` o
 ## que o script compara no fim do dia.
 ## `--e2e-seconds=N`, em quem hospeda, troca o dia 1 por um curto.
+## `--e2e-days=N`, em todos, joga N dias seguidos.
 ## O convidado pede uma obra e uma contratação no meio do dia, e quem hospeda decide.
 ## `--e2e-jump`, em quem hospeda, leva o convidado até o balcão de uma vez, 3 m ou
 ## mais, para provar que o medidor pega.
 
 ## Depois do fim do dia, tempo para o último estado chegar a todos.
 const SETTLE: float = 1.5
+## Quem hospeda só abre o dia seguinte depois de todos anotarem o resultado.
+const REST: float = 3.0
 ## Um dia inteiro tem 5 minutos, mais 1 de prazo.
 const LIMIT: float = 420.0
 ## Os dois robôs disputam as mesmas tarefas e quem hospeda, sem atraso, chega antes.
@@ -45,9 +48,12 @@ var _taken: Dictionary[int, int] = {}
 var _holding: Dictionary[int, int] = {}
 var _wrong: String = ""
 var _is_alone: bool = false
-var _guest: int = 0
 var _jump_at: int = -1
 var _code: String = ""
+var _days: int = 1
+var _seconds: float = 0.0
+var _is_told: bool = false
+var _crowd: int = 0
 
 
 func _ready() -> void:
@@ -100,10 +106,22 @@ func _process(delta: float) -> void:
 	if _arena == null:
 		_enter()
 	_watch()
-	if _arena.spa.phase == Spa.Phase.DONE:
-		_over_for += delta
-		if _over_for > SETTLE:
+	if _arena.spa.phase != Spa.Phase.DONE:
+		_over_for = 0.0
+		_is_told = false
+		return
+	_over_for += delta
+	if _over_for > SETTLE and not _is_told:
+		_is_told = true
+		_tell()
+		_days -= 1
+		if _days == 0:
 			_finish()
+	elif _over_for > REST and multiplayer.is_server():
+		var next: int = Office.next_day(_arena.spa)
+		Office.open_day(_arena.spa)
+		if _seconds > 0.0:
+			Bench.short_day(_arena.spa, _seconds, next)
 
 
 func _enter() -> void:
@@ -115,11 +133,16 @@ func _enter() -> void:
 	_worker = Worker.new(_arena.spa, id)
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--e2e-seconds="):
-			Bench.short_day(_arena.spa, argument.get_slice("=", 1).to_float())
-	_guest = _arena.spa.people[1].id
+			_seconds = argument.get_slice("=", 1).to_float()
+		elif argument.begins_with("--e2e-days="):
+			_days = argument.get_slice("=", 1).to_int()
+	print("E2E day players=%d clock=%d" % [_arena.players.size(), _arena.spa.clock])
+	if not multiplayer.is_server():
+		return
+	if _seconds > 0.0:
+		Bench.short_day(_arena.spa, _seconds)
 	_arena.spa.money = PURSE
 	_arena.spa.paid = 1
-	print("E2E day players=%d" % _arena.players.size())
 
 
 func _watch() -> void:
@@ -165,10 +188,13 @@ func _check(_delta: float, _tick: int) -> void:
 		return
 	_ticks += 1
 	_grow()
-	if not _is_alone and _arena.spa.people.size() == 1:
+	var spa: Spa = _arena.spa
+	if not _is_alone and _crowd > 1 and spa.people.size() == 1:
 		_is_alone = true
 		print("E2E alone")
-	var spa: Spa = _arena.spa
+	if spa.people.size() != _crowd:
+		_crowd = spa.people.size()
+		print("E2E crowd %d" % _crowd)
 	var wrong: String = spa.problem()
 	if wrong != "" and wrong != _wrong:
 		print("E2E FAIL ", wrong)
@@ -185,7 +211,7 @@ func _grow() -> void:
 	var spa: Spa = _arena.spa
 	if multiplayer.is_server():
 		spa.work_left = minf(spa.work_left, WORK_SECONDS)
-	elif multiplayer.get_unique_id() != _guest:
+	elif multiplayer.get_unique_id() != spa.people[1].id:
 		return
 	elif _ticks == BUILD_AT:
 		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.SAUNA, 2))
@@ -210,13 +236,11 @@ func _spa_size() -> String:
 	return " rooms=%d helpers=%d" % [_arena.spa.rooms.size(), _arena.spa.helpers.size()]
 
 
-func _finish() -> void:
-	_is_done = true
+func _tell() -> void:
 	var spa: Spa = _arena.spa
 	var kept: Array = spa.things.map(
 		func(one: Thing) -> Array: return [one.id, one.kind, one.state, one.place, one.holder]
 	)
-	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
 	var result: Array = [spa.served, spa.angry, spa.money, hash(kept)]
 	print("E2E result served=%d angry=%d money=%d things=%d" % result, _spa_size())
 	# O convidado que menos pegou: um só cujos pedidos não chegam já reprova.
@@ -227,6 +251,11 @@ func _finish() -> void:
 		. map(func(one: Person) -> int: return _taken.get(one.id, 0))
 	)
 	print("E2E taken host=%d guest=%d" % [_taken.get(1, 0), guests.min() if guests else 0])
+
+
+func _finish() -> void:
+	_is_done = true
+	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
 	print("E2E bytes %d" % _main.link.worst_bytes)
 	var facts: Array = [_meter.worst, _raw.worst, rtt, floori(_frame_usec / 1000.0)]
 	print("E2E done worst=%.3f raw=%.3f rtt_ms=%d frame_ms=%d" % facts)

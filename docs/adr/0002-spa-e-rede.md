@@ -41,6 +41,7 @@ O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele rep
 | Dia 1 inteiro, Mac hospeda | 8 atendidos, 0 irritados, R$ 237 e os mesmos objetos nos dois; pior salto 0,15 m; 72 ms de ida e volta |
 | Dia curto, Mac hospeda | igual nos dois lados; pior salto 0,14 m |
 | Dia curto, Windows hospeda | igual nos dois lados; pior salto 0,15 m |
+| Entrar no meio: o dia do Mac já corria havia 9 s, dois dias jogados | mesmo resultado nos dois dias; pior salto de 0,30 m |
 | Quedas, 3 de cada | o dia segue quando o convidado cai; quem hospeda cai e o aviso chega em 4,9 a 5,3 s |
 
 Ainda não testado: três ou quatro computadores pela internet, e a retransmissão da Epic (`relay`).

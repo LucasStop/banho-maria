@@ -27,6 +27,8 @@ var _early: Array[Array] = []
 var _parts: Dictionary[int, PackedByteArray] = {}
 var _parts_of: int = -1
 var _shown: int = -1
+## O estado inteiro que vem antes de a partida começar neste computador.
+var _first: PackedByteArray = []
 
 
 func _init() -> void:
@@ -64,6 +66,27 @@ func _ask(verb: int, target: Vector2i, held: int) -> void:
 	var mine: int = _early.filter(func(one: Array) -> bool: return one[0] == id).size()
 	if mine < MOST_ASKS:
 		_early.append([id, verb, target, held])
+
+
+## Manda a uma pessoa o spa de agora, com todo mundo no lugar. Vai com garantia e em
+## ordem: chega antes do aviso de começo que quem hospeda manda em seguida.
+func send_first(id: int, spa: Spa) -> void:
+	var bytes: PackedByteArray = seal(spa.pack())
+	for from: int in range(0, bytes.size(), PART):
+		_receive_first.rpc_id(id, bytes.slice(from, from + PART))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_first(part: PackedByteArray) -> void:
+	if _first.size() < MOST_PARTS * PART:
+		_first.append_array(part)
+
+
+## Põe em `spa` o estado que chegou por `send_first`. Falso se não era um estado.
+func take_first(spa: Spa) -> bool:
+	var state: Dictionary = open_state(_first)
+	_first.clear()
+	return spa.unpack(state)
 
 
 ## Depois da volta do relógio, quem pediu já andou até onde pediu.
@@ -109,6 +132,10 @@ func _state(tick: int, index: int, count: int, part: PackedByteArray) -> void:
 ## As pessoas ficam de fora: o andar delas já vai pela previsão do netfox.
 static func close_state(state: Dictionary) -> PackedByteArray:
 	state.erase("people")
+	return seal(state)
+
+
+static func seal(state: Dictionary) -> PackedByteArray:
 	return var_to_bytes(state).compress(FileAccess.COMPRESSION_GZIP)
 
 
