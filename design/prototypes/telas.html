@@ -123,7 +123,8 @@ const TALES = [
   ["4ª parcela", ["No livro-caixa da avó, toda página termina igual: “Fica para a próxima, meu bem.”","Foi assim que o spa faliu. Ela nunca cobrou de ninguém.","Falta uma parcela. Dessa vez, com recibo."]],
   ["5ª parcela", ["Spa quitado! O banco mandou o recibo, e a cidade inteira veio ver.","A festa foi na banheira. Com fila, toalha e touca.","O gerente pediu emprego. Começa amanhã, na lavanderia.","O spa é de vocês. Abram quando quiserem."]]
 ];
-/* Um texto por falha de `EosRoom.Failure` e por fim de sala de `Session.Reason`. */
+/* Cobre toda falha de `EosRoom.Failure` e `Session.Reason`: falta de chaves usa o texto de `addon`,
+   recusa usa `full`, e cancelar só volta para a escolha. */
 const ERR = {
   code:"Sala não encontrada. Confira o código com quem criou.",
   full:"A sala está cheia. Peça uma vaga a quem criou.",
@@ -218,9 +219,9 @@ function hud(p) {
   if (p.tip) n.push(`<div class="notice"><p class="row">${p.tip === 1 ? `${key(p.pad ? "A" : "E")} pega, larga e entrega.` : `Segure ${key(p.pad ? "X" : "Espaço")} para usar o que está na sua frente.`}</p></div>`);
   if (p.cap && S.captions) n.push(`<p class="cap">[${p.cap}]</p>`);
   const held = p.held || ["toalha", "Toalha limpa"];
-  return scene() + `<div ${over ? "inert" : ""}>${p.empty ? "" : wish("seat", p.sauna ? "sauna" : "banheira", p.patience ?? 47)}${p.arriving ? wish("door", "massagem", 58) : ""}
+  return scene() + `<div ${over ? "inert" : ""}>${p.empty ? "" : wish("seat", p.sauna ? "sauna" : "banheira", p.patience ?? 47)}${p.arriving ? wish("door", "banheira", 58) : ""}
     ${p.towel === false ? "" : p.flood ? sign("tub", `${icon("torneira", 40)}<p>Feche a torneira</p>`, "bad") : p.step ? sign("tub", `${icon(p.step[0], 40)}<p>${p.step[1]}</p>`) : wish("tub", "toalha", 38)}
-    ${p.ping ? sign("front", `${icon(WHO[1].i, 36)}<p>Aqui!</p>`) : ""}${sign("work", `${icon("martelo", 36)}<h2>${p.block ? "Parada" : "1:50"}</h2>`)}
+    ${p.ping ? sign("front", `${icon(WHO[1].i, 36)}<p>Aqui!</p>`) : ""}${p.ready || p.day === 1 ? "" : sign("work", `${icon("martelo", 36)}<h2>${p.block ? "Parada" : "1:50"}</h2>`)}
     ${p.act ? sign("me", `${key(p.act[0])}<p>${p.act[1]}</p>`) : ""}
     <div id="day" class="hud panel ${p.last ? "alarm" : ""}"><p>Dia ${p.day ?? 5}</p><div class="row center" style="gap:8px;flex-wrap:nowrap">${icon(p.closed ? "porta" : "relogio", 36)}<h2 class="${p.last ? "badc" : ""}">${clock}</h2></div>${p.closed ? `<p class="caption">Porta fechada</p>` : ""}<h2>${cash(p.money ?? 178)}</h2>${p.gain ? `<p class="caption okc">mais ${cash(p.gain)}</p>` : ""}</div>
     <div id="me" class="hud panel"><p class="caption muted">Nas mãos</p>${held[0] ? icon(held[0], 56) : ""}<p>${held[1]}</p></div>
