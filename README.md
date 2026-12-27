@@ -2,7 +2,7 @@
 
 Jogo para 1 a 4 pessoas, sozinho ou online, em que primos atendem clientes num spa enquanto ele é construído. Em inglês, Spa Heirs. Do estúdio Draft Take.
 
-Estado: em planejamento, ainda sem código.
+Estado: quatro salas, dez dias de história e jogo pela internet prontos. Falta a música para a 1.0.0; nada foi publicado.
 
 ## Documentação
 | Documento | Para quê |
@@ -30,7 +30,7 @@ godot --path .
 
 ## Testes
 ```bash
-godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
+tests/run.sh
 gdlint core net game ui tests && gdformat --check core net game ui tests
 ```
 Detalhes em [docs/TESTING.md](docs/TESTING.md).

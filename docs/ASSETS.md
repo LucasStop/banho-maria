@@ -52,6 +52,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `assets/audio/sfx/*.wav`, `art/audio/generate.py` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT). As falas e o assobio (`hello_singer`, `hello_fickle`, `fickle`, `sing_loop`, `whistle_loop`) são ondas somadas pelo script, com melodias próprias | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | corte, volume e emenda pelo script |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
+| `design/store/*.png` | capturas do jogo 1.0.0 (estados `loja-*`, `t05`, `t06` e `t07` de `tests/visual/capturas.gd`); capa e banner montados pelo Claude (IA) com o logo sobre `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | capa e banner: recorte com o logo |
 
 `python3 art/audio/generate.py [nome ...]` refaz os sons; o que termina em `_loop` precisa de `edit/loop_mode=2` no `.import`.
 

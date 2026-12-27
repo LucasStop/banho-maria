@@ -196,6 +196,8 @@ func _day_states() -> Dictionary[String, Callable]:
 		"t04-manias": _habits,
 		"t04-massagem-lama": _new_rooms,
 		"t04-massagem-lama-depois": _new_rooms_after,
+		"loja-obra": _store_work,
+		"loja-salas": _store_rooms,
 		"t04-obra-sem-lugar":
 		func() -> void:
 			_day()
@@ -493,6 +495,45 @@ func _new_rooms_after() -> void:
 	]:
 		room.leave(spa.balance)
 		room.is_used = true
+
+
+## As duas primeiras imagens da loja: a obra com o spa aberto, e as quatro salas cheias.
+func _store_work() -> void:
+	_day()
+	var spa: Spa = _spa()
+	var sauna: Sauna = Bench.add_room(spa, Room.Kind.SAUNA, 2)
+	sauna.fire = spa.balance.fire_most
+	sauna.is_steamy = true
+	_put_in(sauna)
+	_queue([Client.Habit.HASTY, Client.Habit.SLEEPY])
+	_cousins([Vector2i(5, 2), Vector2i(2, 2), Vector2i(8, 6)])
+
+
+func _store_rooms() -> void:
+	_new_rooms()
+	var spa: Spa = _spa()
+	var sauna: Sauna = Bench.add_room(spa, Room.Kind.SAUNA, 4)
+	sauna.fire = spa.balance.fire_most
+	sauna.is_steamy = true
+	_put_in(sauna)
+	_queue([Client.Habit.SINGER, Client.Habit.HASTY])
+	_cousins([Vector2i(3, 6), Vector2i(7, 7), Vector2i(10, 3)])
+
+
+func _queue(habits: Array[int]) -> void:
+	for index: int in habits.size():
+		var seat: Vector2i = _spa().plan.cells_of("R")[index * 2 + 2]
+		_add_client(Client.Phase.WAITING, FloorGrid.middle(seat), 41.0)
+		_spa().clients[-1].habit = habits[index]
+
+
+func _cousins(cells: Array[Vector2i]) -> void:
+	for index: int in cells.size():
+		_main.arena.add_player(GUEST + index, index + 1)
+		Bench.put(_spa(), GUEST + index, cells[index])
+	# Sem os avisos de quem entrou e do que ficou pronto por cima do spa.
+	_main.ui.go(&"hud")
+	_main.arena.halted = true
 
 
 func _put_in(room: Room) -> void:
