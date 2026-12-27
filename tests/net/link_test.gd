@@ -76,7 +76,7 @@ func test_rubbish_asks_change_nothing() -> void:
 		[2, Spa.Verb.GRAB, Vector2i(Spa.Target.PERSON, -7)],
 		[2, Spa.Verb.USE, Vector2i(Spa.Target.ROOM, 9999)],
 		[2, Spa.Verb.BUILD, Vector2i(99, 99)],
-		[2, Spa.Verb.HIRE, Vector2i(0, 99)],
+		[2, Spa.Verb.DEMOLISH, Vector2i(0, 99)],
 		[77, Spa.Verb.GRAB, Vector2i(Spa.Target.THING, 1)],
 	]:
 		assert_bool(spa.act(ask[0], ask[1], ask[2])).is_false()

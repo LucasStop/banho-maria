@@ -29,7 +29,7 @@ func build() -> void:
 	# Sem lugar ao lado, o código e os botões descem uma linha.
 	var head: HFlowContainer = HFlowContainer.new()
 	inside.add_child(head)
-	var title: UiLabel = _left(UiKit.one_line("PICK_TITLE", [], &"TitleLabel"))
+	var title: UiLabel = UiKit.left(UiKit.one_line("PICK_TITLE", [], &"TitleLabel"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	if _lobby.is_open():
@@ -49,7 +49,7 @@ func build() -> void:
 	# Em grupo, numa tela 4:3 com o texto maior, esta linha não cabe.
 	var is_big: bool = Options.current.text_scale > 1.25
 	if not (_lobby.is_open() and is_big and get_viewport_rect().size.aspect() < 1.5):
-		inside.add_child(_left(UiLabel.new("PICK_SAME", [], &"MutedLabel")))
+		inside.add_child(UiKit.left(UiLabel.new("PICK_SAME", [], &"MutedLabel")))
 	var bottom: HFlowContainer = HFlowContainer.new()
 	inside.add_child(bottom)
 	_add_level(bottom)
@@ -126,14 +126,14 @@ func _add_level(bottom: HFlowContainer) -> void:
 	var inside: VBoxContainer = UiKit.column(&"TightColumn")
 	inside.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(inside)
-	inside.add_child(_left(UiLabel.new("PICK_LEVEL_BY" if _is_guest() else "PICK_LEVEL")))
+	inside.add_child(UiKit.left(UiLabel.new("PICK_LEVEL_BY" if _is_guest() else "PICK_LEVEL")))
 	levels = Segmented.new(LEVELS, Office.MEDIUM)
 	levels.chosen.connect(_show_level)
 	var row: HBoxContainer = HBoxContainer.new()
 	inside.add_child(row)
 	row.add_child(levels)
 	levels.keep_in_line()
-	_level_text = _left(UiKit.one_line("", [], &"MutedLabel"))
+	_level_text = UiKit.left(UiKit.one_line("", [], &"MutedLabel"))
 	_level_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_level_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_level_text)
@@ -164,8 +164,3 @@ func _is_guest() -> bool:
 func _on_refused() -> void:
 	_missed = _cousin
 	refresh()
-
-
-func _left(label: UiLabel) -> UiLabel:
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	return label

@@ -65,6 +65,8 @@ func _states() -> Dictionary[String, Callable]:
 	}
 	found.merge(_room_states())
 	found.merge(_day_states())
+	found.merge(_build_states())
+	found.merge(_office_states())
 	return found
 
 
@@ -175,6 +177,61 @@ func _day_states() -> Dictionary[String, Callable]:
 		func() -> void:
 			_day(2)
 			_main.arena.remove_player(GUEST),
+	}
+
+
+func _build_states() -> Dictionary[String, Callable]:
+	return {
+		"t05-disponivel": _build.bind(1),
+		"t05-sem-dinheiro":
+		func() -> void:
+			_build(1)
+			_spa().money = 45,
+		"t05-em-obra":
+		func() -> void:
+			_build(2)
+			_spa().work_plot = 1
+			_spa().money = 98,
+		"t05-bloqueadas":
+		func() -> void:
+			_build(1)
+			_spa().paid = 0
+			(_main.ui.screen as BuildScreen).kind = Room.Kind.BATH,
+		"t05-ocupado": _build.bind(4),
+		"t05-com-cliente": _build.bind(0),
+		"t05-demolir":
+		func() -> void:
+			_build(4)
+			(_main.ui.screen as BuildScreen)._ask_demolish(),
+		"t05-convidado":
+		func() -> void:
+			_as_guest()
+			_build(1),
+	}
+
+
+func _office_states() -> Dictionary[String, Callable]:
+	return {
+		"t06-resultado": _result.bind(9, 2, 212, 99),
+		"t06-perfeito": _result.bind(9, 0, 268, 0),
+		"t06-ruim": _result.bind(1, 8, 24, 3),
+		"t06-convidado":
+		func() -> void:
+			_as_guest()
+			_result(9, 2, 212, 99),
+		"t06-planejar": _office.bind(4, 340, 1, 1),
+		"t06-parcela-cedo": _office.bind(2, 340, 1, 1),
+		"t06-sem-dinheiro": _office.bind(4, 35, 1, 1),
+		"t06-dia-extra": _office.bind(10, 410, 4, 3),
+		"t06-quitado": _office.bind(11, 1240, 5, 4),
+		"t06-nao-guardou":
+		func() -> void:
+			_office(10, 410, 4, 3)
+			_main.notice = "SAVE_LOCKED",
+		"t06-planejar-convidado":
+		func() -> void:
+			_as_guest()
+			_office(4, 340, 1, 1),
 	}
 
 
@@ -310,6 +367,55 @@ func _day(friend: int = -1) -> void:
 	# O HUD já nasce olhando para este dia: o que mudar depois é notícia.
 	_main.ui.go(&"hud")
 	_main.arena.halted = true
+
+
+## Escolher obra, com uma sauna pronta no terreno 5 e a banheira em uso.
+func _build(plot: int) -> void:
+	_day(1 if not multiplayer.is_server() else -1)
+	_spa().work_plot = -1
+	_spa().work_is_up = false
+	_spa().paid = 1
+	Bench.add_room(_spa(), Room.Kind.SAUNA, 4)
+	_main.ui.go(&"build")
+	_main.arena.halted = true
+	var screen: BuildScreen = _main.ui.screen as BuildScreen
+	screen.plot = plot
+	screen.kind = Room.Kind.SAUNA
+
+
+func _result(served: int, angry: int, earned: int, spill: int) -> void:
+	_day(1 if not multiplayer.is_server() else -1)
+	var spa: Spa = _spa()
+	spa.day = 4
+	spa.clients.clear()
+	spa.served = served
+	spa.angry = angry
+	spa.earned = earned
+	spa.worst_spill = spill
+	spa.phase = Spa.Phase.DONE
+	_main.ui.go(&"result")
+
+
+func _office(day: int, money: int, paid: int, hired: int) -> void:
+	_day(1 if not multiplayer.is_server() else -1)
+	var spa: Spa = _spa()
+	spa.day = day
+	spa.money = money
+	spa.paid = paid
+	spa.helpers.clear()
+	for one: Array in OfficeScreen.HELPERS.slice(0, hired):
+		spa.add_helper(one[0])
+	if hired == 4 or paid > 1:
+		Bench.add_room(spa, Room.Kind.SAUNA, 4)
+	spa.phase = Spa.Phase.DONE
+	_main.ui.go(&"office")
+
+
+## O dia visto por quem entrou na sala de alguém.
+func _as_guest() -> void:
+	NetworkEvents.enabled = false
+	NetworkTime.stop()
+	multiplayer.multiplayer_peer = AsGuest.new()
 
 
 ## Primeiro dia, ao lado das toalhas ou da banheira.

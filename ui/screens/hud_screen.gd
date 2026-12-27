@@ -95,8 +95,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		PauseDialog.open(ui)
 
 
+## Antes da interface, que usaria Tab para andar o foco.
+func _input(event: InputEvent) -> void:
+	if ui.dialog == null and event.is_action_pressed(&"build"):
+		get_viewport().set_input_as_handled()
+		UiSound.ring(&"confirm")
+		ui.go(&"build")
+
+
 func _process(delta: float) -> void:
 	var arena: Arena = ui.main.arena
+	if arena.spa.phase == Spa.Phase.DONE:
+		ui.go(&"result")
+		return
 	# Na pausa de quem joga sozinho o tempo dos avisos também para.
 	if not arena.halted:
 		_expire(delta)
@@ -146,10 +157,6 @@ func _watch(spa: Spa, delta: float) -> void:
 	_stuck_for = _stuck_for + delta if is_stuck and spa.phase == Spa.Phase.OPEN else 0.0
 	_toggle(&"stuck", _stuck_for > STUCK_SECONDS, Notice.Kind.WARNING, "HUD_STUCK")
 	_toggle(&"save", ui.main.notice != "", Notice.Kind.WARNING, ui.main.notice)
-	# Até a T06 existir.
-	var key: String = "DONE_HOST" if multiplayer.is_server() else "DONE_GUEST"
-	var sums: Array = [spa.day, spa.served, spa.angry, UiKit.cash(spa.earned)]
-	_toggle(&"done", spa.phase == Spa.Phase.DONE, Notice.Kind.INFO, key, sums)
 
 
 func _watch_crew() -> void:
@@ -181,9 +188,9 @@ func _on_pinged(id: int) -> void:
 func _show_day(spa: Spa) -> void:
 	var is_last: bool = News.is_last_minute(spa)
 	var is_closed: bool = spa.phase != Spa.Phase.OPEN
-	_write(day, "HUD_DAY", [spa.day])
-	_write(clock, "", [HudSigns.clock(spa.clock)])
-	_write(money, "", [UiKit.cash(spa.money)])
+	day.show_text("HUD_DAY", [spa.day])
+	clock.show_text("", [HudSigns.clock(spa.clock)])
+	money.show_text("", [UiKit.cash(spa.money)])
 	day_panel.theme_type_variation = &"HudAlarm" if is_last else &"HudPanel"
 	clock.theme_type_variation = &"AlarmLabel" if is_last else &"HeadingLabel"
 	_clock_icon.texture = Balloon.picture("porta" if is_closed else "relogio")
@@ -195,9 +202,9 @@ func _show_hands(spa: Spa, me: Player) -> void:
 	var thing: Thing = spa.held_by(me.person.id) if me != null else null
 	_held_icon.visible = thing != null
 	if thing == null:
-		_write(held, "HAND_FREE", [])
+		held.show_text("HAND_FREE", [])
 		return
-	_write(held, "HAND" + HudSigns.name_of(thing), [])
+	held.show_text("HAND" + HudSigns.name_of(thing), [])
 	var is_towel: bool = thing.kind == Thing.Kind.TOWEL
 	_held_icon.texture = Balloon.picture(
 		Arena.TOWELS[thing.state] if is_towel else Arena.TOOLS[thing.kind]
@@ -213,9 +220,7 @@ func _show_tip(arena: Arena) -> void:
 		learned[&"grab"] = true
 	if me.input.use:
 		learned[&"use"] = true
-	var tip: StringName = &""
-	if arena.spa.phase != Spa.Phase.DONE:
-		tip = &"use" if learned.has(&"grab") else &"grab"
+	var tip: StringName = &"use" if learned.has(&"grab") else &"grab"
 	for action: StringName in [&"grab", &"use"]:
 		var id: StringName = "tip_" + action
 		if action != tip or learned.has(action):
@@ -242,7 +247,7 @@ func _toggle(id: StringName, on: bool, kind: Notice.Kind, key: String, args: Arr
 		return
 	if not notices.has(id):
 		_add_notice(id, Notice.new(kind, key, args, true))
-	_write((notices[id] as Notice).label, key, args)
+	(notices[id] as Notice).label.show_text(key, args)
 
 
 func _flash(
@@ -295,12 +300,6 @@ func _fit_notices() -> void:
 			. x
 		)
 		label.custom_minimum_size.x = minf(ceilf(wide) + 1.0, _list.size.x - NOTICE_SIDES)
-
-
-## A cada quadro, só refaz a frase que mudou.
-func _write(label: UiLabel, key: String, args: Array) -> void:
-	if label.key != key or label.args != args:
-		label.show_text(key, args)
 
 
 func _let_clicks_through(box: Control) -> void:

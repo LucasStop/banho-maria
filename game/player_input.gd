@@ -6,10 +6,8 @@ extends Node
 ## Um toque em pegar ou usar. O alvo é escolhido na hora, com o que se vê na tela.
 signal tapped(verb: int)
 
-const ACTIONS: Array[StringName] = [&"grab", &"use", &"dash", &"build"]
-const TAPS: Dictionary[StringName, Spa.Verb] = {
-	&"grab": Spa.Verb.GRAB, &"use": Spa.Verb.USE, &"build": Spa.Verb.BUILD
-}
+const ACTIONS: Array[StringName] = [&"grab", &"use", &"dash"]
+const TAPS: Dictionary[StringName, Spa.Verb] = {&"grab": Spa.Verb.GRAB, &"use": Spa.Verb.USE}
 
 ## Com menu ou diálogo por cima, o personagem fica parado.
 static var blocked: bool = false:

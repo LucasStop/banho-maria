@@ -27,11 +27,7 @@ static func open(ui: Interface) -> void:
 	ui.show_dialog(box)
 
 
-## Entre um dia e outro tudo já está guardado, e não há o que confirmar.
 static func ask_leave(ui: Interface) -> void:
-	if ui.main.arena.spa.phase == Spa.Phase.DONE:
-		ui.main.leave_day()
-		return
 	var body_key: String = "LEAVE_ALONE"
 	if ui.main.session != null:
 		body_key = "LEAVE_HOST" if ui.multiplayer.is_server() else "LEAVE_GUEST"

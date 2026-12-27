@@ -12,7 +12,13 @@ const ICON: float = 32.0
 const ICON_LARGE: float = 48.0
 ## Botões que desfazem ou voltam.
 const BACK_KEYS: Array[String] = [
-	"COMMON_BACK", "COMMON_CANCEL", "PAUSE_RESUME", "LEAVE_STAY", "RESTART_KEEP"
+	"COMMON_BACK",
+	"COMMON_CANCEL",
+	"PAUSE_RESUME",
+	"LEAVE_STAY",
+	"RESTART_KEEP",
+	"BUILD_BACK",
+	"DEMOLISH_KEEP"
 ]
 
 
@@ -81,6 +87,23 @@ static func row() -> HFlowContainer:
 static func one_line(key: String, args: Array = [], variation: StringName = &"") -> UiLabel:
 	var made: UiLabel = UiLabel.new(key, args, variation)
 	made.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return made
+
+
+static func left(label: UiLabel) -> UiLabel:
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return label
+
+
+## Duas colunas iguais.
+static func two_columns(parent: Control, gap: int) -> Array[VBoxContainer]:
+	var both: HBoxContainer = HBoxContainer.new()
+	both.add_theme_constant_override("separation", gap)
+	parent.add_child(both)
+	var made: Array[VBoxContainer] = [column(&"TightColumn"), column(&"TightColumn")]
+	for one: VBoxContainer in made:
+		one.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		both.add_child(one)
 	return made
 
 

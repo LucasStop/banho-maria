@@ -18,7 +18,7 @@ const LIMIT: float = 420.0
 ## Os dois robôs disputam as mesmas tarefas e quem hospeda, sem atraso, chega antes.
 ## Ele começa estes passos depois, para o convidado ter trabalho em qualquer máquina.
 const HOST_WAITS: int = 600
-## Passos em que o convidado pede a obra e a contratação.
+## Passos em que o convidado pede a obra e quem hospeda contrata.
 const BUILD_AT: int = 60
 const HIRE_AT: int = 120
 ## O bastante para as duas.
@@ -214,12 +214,12 @@ func _grow() -> void:
 	var spa: Spa = _arena.spa
 	if multiplayer.is_server():
 		spa.work_left = minf(spa.work_left, WORK_SECONDS)
+		if _ticks == HIRE_AT:
+			spa.hire(Helper.Task.LAUNDRY)
 	elif multiplayer.get_unique_id() != spa.people[1].id:
 		return
 	elif _ticks == BUILD_AT:
 		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.SAUNA, 2))
-	elif _ticks == HIRE_AT:
-		_main.link.ask(Spa.Verb.HIRE, Vector2i(0, Helper.Task.LAUNDRY))
 
 
 ## Dentro da repetição da rede, e sempre no mesmo passo: fora dela, o lugar seria

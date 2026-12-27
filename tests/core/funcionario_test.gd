@@ -92,7 +92,7 @@ func test_waiting_helpers_never_hold_the_work_back() -> void:
 func test_hiring_costs_and_is_one_per_task() -> void:
 	var spa: Spa = Bench.spa(1, 1)
 	spa.money = 170
-	assert_bool(spa.act(1, Spa.Verb.HIRE, Vector2i(0, CLEANING))).is_true()
+	assert_bool(spa.hire(CLEANING)).is_true()
 	assert_bool(spa.hire(CLEANING)).is_false()
 	assert_bool(spa.hire(Helper.Task.WOOD)).is_false()
 	assert_bool(spa.hire(99)).is_false()

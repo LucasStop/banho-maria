@@ -143,21 +143,9 @@ func test_the_saved_spa_continues(pad: bool, _test_parameters: Array = [[false],
 	var texts: Array = words.map(func(label: UiLabel) -> String: return label.text)
 	assert_array(texts).contains(["Dia 5 · R$ 340 · 1 de 5 parcelas"])
 	await _accept()
-	assert_str(_id()).is_equal("hud")
+	assert_str(_id()).is_equal("office")
 	assert_int(_main.arena.spa.day).is_equal(4)
 	assert_int(_main.arena.spa.money).is_equal(340)
-
-
-## Entre um dia e outro nada se perde: a pausa sai sem perguntar.
-func test_between_days_leaving_does_not_ask() -> void:
-	_save_spa()
-	_open(false)
-	_main.play_alone()
-	await _pause()
-	await _down()
-	await _accept()
-	assert_str(_id()).is_equal("menu")
-	assert_object(_main.ui.dialog).is_null()
 
 
 ## O spa antigo só some quando o novo começa: desistir na escolha não perde nada.
@@ -272,7 +260,7 @@ func test_the_end_of_a_room_goes_back_to_the_menu(
 	await _accept()
 	assert_object(_main.ui.dialog).is_null()
 	await _accept()
-	assert_str(_id()).is_equal("hud")
+	assert_str(_id()).is_equal("office")
 	assert_int(_main.arena.spa.day).is_equal(4)
 
 

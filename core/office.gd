@@ -21,6 +21,10 @@ static func is_due(spa: Spa) -> bool:
 	return not is_free_of_debt(spa) and next_day(spa) >= spa.balance.debt_days[spa.paid]
 
 
+static func has_helper(spa: Spa, task: int) -> bool:
+	return spa.helpers.any(func(helper: Helper) -> bool: return helper.task == task)
+
+
 static func can_pay(spa: Spa) -> bool:
 	if spa.phase != Spa.Phase.DONE or not is_due(spa):
 		return false

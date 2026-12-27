@@ -93,6 +93,11 @@ O HUD só lê o estado que todos os lados têm. `HudSigns` escreve os balões po
 
 Apontar um lugar é o único aviso com mensagem própria. `Pings` pede a quem hospeda, que recusa quem não joga, lugar fora do spa e repetição rápida, e repassa aos outros. Não muda o estado do jogo.
 
+### Obra, resultado e escritório (T05 e T06)
+Qualquer pessoa pede obra ou demolição, e quem hospeda confere (`Arena.order`). Quem hospeda age na hora, sem esperar o passo, porque sozinho o jogo está parado enquanto a tela está aberta. Pagar, contratar, mudar a dificuldade e abrir o dia são só de quem hospeda: as telas chamam as regras direto, e a rede não aceita esses pedidos.
+
+A tela segue a fase do dia: o fim leva ao resultado, e um dia aberto leva ao HUD, em todos os lados. A passagem do resultado ao escritório não muda o spa, então viaja como aviso de quem hospeda (`Main.open_office`). Quem chega com o dia fechado, ou continua um spa guardado, cai direto no escritório.
+
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 

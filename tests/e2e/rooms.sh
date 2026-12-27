@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # A sala inteira pelos botões, com três processos sem janela, por ENet: criar, entrar com
 # código errado e certo, chegar com o dia aberto, primo ocupado,
+# obra pedida pelo convidado, resultado, escritório, dia 2,
 # sair, quem criou sair e outra sala em seguida. Uso: tests/e2e/rooms.sh [PASTA DOS REGISTROS]
 # Sai com 1 se algum passo não acontecer. Só encerra processos que ele mesmo criou.
 set -uo pipefail

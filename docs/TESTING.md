@@ -58,14 +58,14 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-01 | Atender um cliente | `tests/core/cliente_test.gd`; `Worker` (`tests/support/`) atende só com os comandos de uma pessoa | unitário |
 | US-02 | Carregar e entregar | `tests/core/objetos_test.gd`, `tests/game/carregar_test.gd` | unitário e integração |
 | US-03 | Banheira quente e toalhas | `tests/core/salas_test.gd`; `tests/ui/hud_test.gd` (todo botão com efeito tem texto, e o convidado lê o mesmo que quem hospeda) | unitário e componente |
-| US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô; `tests/game/news_test.gd` (avisos iguais dos dois lados num dia inteiro) | unitário e integração |
-| US-05 | Construir com o spa aberto e demolir | `tests/core/obra_test.gd` | unitário |
+| US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô; `tests/game/news_test.gd` (avisos iguais dos dois lados num dia inteiro); `tests/ui/escritorio_test.gd` (do resultado ao dia seguinte) | unitário e integração |
+| US-05 | Construir com o spa aberto e demolir | `tests/core/obra_test.gd`; `tests/ui/escritorio_test.gd` (construir e demolir, só com teclado e só com controle) | unitário e componente |
 | US-06 | Jogar sozinho sem internet | `tests/ui/telas_test.gd` (do menu ao dia e de volta, só com teclado e só com controle), `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
-| US-07 | Jogar com amigos pela internet | `tests/e2e/rooms.sh` (criar, código errado e certo, primo, chegar com o dia aberto, sair e abrir outra sala, só com teclado e só com controle), `tests/game/lobby_test.gd`, `tests/ui/telas_test.gd`, `tests/e2e/two_players.sh`, `tests/game/pings_test.gd` (apontar), `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
+| US-07 | Jogar com amigos pela internet | `tests/e2e/rooms.sh` (criar, código errado e certo, primo, chegar com o dia aberto, obra pedida pelo convidado, resultado, escritório e dia 2, sair e abrir outra sala, só com teclado e só com controle), `tests/game/lobby_test.gd`, `tests/ui/telas_test.gd`, `tests/e2e/two_players.sh`, `tests/game/pings_test.gd` (apontar), `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
 | US-10 | Clientes com manias | `tests/core/manias_test.gd` | unitário |
-| US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD | unitário |
+| US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD; `tests/ui/escritorio_test.gd` (pagar, guardar, sair e voltar) | unitário e componente |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd`, `tests/game/lobby_test.gd` (dois nunca ficam com o mesmo) e revisão manual | componente e manual |
 | US-14 | Spa guardado | `tests/game/save_test.gd`; `tests/ui/telas_test.gd` continua e recomeça pelos botões | integração e migração |
