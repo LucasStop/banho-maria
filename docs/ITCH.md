@@ -1,13 +1,13 @@
 # Página do itch.io: Banho-Maria
 
-Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar um texto, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
+Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2026-12-27 ([editar](https://itch.io/game/edit/5792378), só com a conta do estúdio). **Nada foi publicado.** Antes de mudar um texto, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
 
 ## Configuração
 
 | Campo | Valor |
 |---|---|
 | Título | Banho-Maria (Spa Heirs) |
-| Endereço sugerido | `spa-heirs` |
+| Endereço | `spa-heirs` |
 | Tipo de projeto | Downloadable |
 | Classificação | Game |
 | Estado | Draft |
@@ -15,7 +15,8 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 | Gênero | Simulation |
 | Tags | `co-op`, `management`, `cozy`, `funny`, `brazil`, `voxel`, `casual` |
 | Línguas | Portuguese (Brazil) |
-| Jogadores | 1 a 4, Online multiplayer (networked) |
+| Jogadores | 1 a 4, Server-based networked multiplayer |
+| Duração média | A few minutes (um dia do spa) |
 | Entradas | Keyboard, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
@@ -68,7 +69,7 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 >
 > O jogo não tem assinatura paga, então o sistema avisa na primeira vez.
 >
-> - **Windows (64 bits):** extraia o zip inteiro e abra `banho-maria.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo".
+> - **Windows (64 bits):** extraia o zip inteiro e abra `banho-maria.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". Se o Windows perguntar sobre a rede, dá para entrar nas salas mesmo sem permitir.
 > - **macOS 11 ou mais novo:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim".
 > - **Linux (64 bits):** extraia o zip e abra `banho-maria.x86_64`. Se precisar, marque o arquivo como executável antes.
 >
@@ -88,14 +89,15 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 >
 > Um jogo do estúdio Draft Take. Achou um problema ou quer contar como foi o dia no spa? Use o botão "Fale com a gente" dentro do jogo ou comente aqui na página.
 
-## Falta para a página
-- **GIFs:** prontos em `design/store/gifs/`, na ordem do nome: a obra que vira massagem, um cliente entrando na banheira e as salas funcionando.
-- **Trailer:** seguir o roteiro de publicação do estúdio.
+## Estado do rascunho
+
+- **No rascunho:** textos, capa, cinco capturas, três GIFs (`design/store/gifs/`), banner, tema, tags, metadados e os três pacotes, cada um marcado com o seu sistema. O SHA-256 foi conferido no navegador antes do envio; os arquivos ainda não foram baixados de volta.
+- **Trailer:** pronto, 35 s, fora do git. Entra em "Gameplay video" depois que o Lucas aprovar e o vídeo estiver no YouTube.
 
 ## Antes de publicar
 1. Lucas aprovar a página em rascunho.
 2. Ler a licença (`ui/legal/license_pt.txt`), escrita sem advogado.
 3. Conferir a declaração de IA com `docs/ASSETS.md`.
 4. Pesquisar "Banho-Maria" e "Spa Heirs" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
-5. Rodar `tests/release_build.sh` na `main` e enviar os três pacotes de `build/release/`.
-6. Marcar o sistema de cada pacote, salvar, baixar os três e comparar com `shasum -a 256`.
+5. Se o jogo mudar até lá, rodar `tests/release_build.sh` na `main` e trocar os três pacotes.
+6. Baixar os três pacotes da página e comparar com `shasum -a 256`.
