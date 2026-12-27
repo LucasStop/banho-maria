@@ -22,6 +22,11 @@ func main_focus() -> Control:
 	return null
 
 
+## A sala acabou ou não abriu. Verdadeiro se a tela mostra o erro ela mesma.
+func handle_end(_failure: EosRoom.Failure, _reason: Session.Reason) -> bool:
+	return false
+
+
 ## Esc ou B. Verdadeiro se a tela usou o evento.
 func back() -> bool:
 	return false

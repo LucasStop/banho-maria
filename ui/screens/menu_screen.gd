@@ -33,6 +33,7 @@ func build() -> void:
 		inside.add_child(main_button)
 	else:
 		_add_saved(inside)
+	inside.add_child(UiKit.button("MENU_FRIENDS", ui.go.bind(&"friends")))
 	inside.add_child(UiKit.button("MENU_QUIT", ui.main.quit))
 	_add_version()
 

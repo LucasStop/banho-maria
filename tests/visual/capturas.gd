@@ -8,14 +8,39 @@ extends Node
 const SETTLE_SECONDS: float = 0.5
 ## Um por processo: os tamanhos são fotografados ao mesmo tempo.
 const SAVE: String = "user://captura_%d.json"
+const GUEST: int = 7
+const LATE: int = 8
 
 var _main: Main
 var _failures: int = 0
 
 
+## Um transporte que só diz quem joga aqui, para ver a sala como quem entrou.
+class AsGuest:
+	extends MultiplayerPeerExtension
+
+	func _get_unique_id() -> int:
+		return GUEST
+
+	func _is_server() -> bool:
+		return false
+
+	func _get_connection_status() -> ConnectionStatus:
+		return CONNECTION_CONNECTING
+
+	func _poll() -> void:
+		pass
+
+	func _get_available_packet_count() -> int:
+		return 0
+
+	func _close() -> void:
+		pass
+
+
 ## Nome do estado, o mesmo de `design/prototypes/telas.html`, e como chegar nele.
 func _states() -> Dictionary[String, Callable]:
-	return {
+	var found: Dictionary[String, Callable] = {
 		"t01-novo": func() -> void: _main.leave_day(),
 		"t01-salvo": _menu_saved,
 		"t01-apagar":
@@ -37,6 +62,48 @@ func _states() -> Dictionary[String, Callable]:
 		func() -> void:
 			_main.play_alone()
 			PauseDialog.ask_leave(_main.ui),
+	}
+	found.merge(_room_states())
+	return found
+
+
+func _room_states() -> Dictionary[String, Callable]:
+	return {
+		"t02-grupo": _group.bind(1, false),
+		"t02-pronto": _group.bind(1, true),
+		"t02-esperando": _group.bind(GUEST, true),
+		"t02-ocupado":
+		func() -> void:
+			_group(GUEST, false)
+			(_main.ui.screen as PickScreen)._cousin = 0
+			_main.lobby.refused.emit(),
+		"t03-escolher": func() -> void: _main.ui.go(&"friends"),
+		"t03-digitado":
+		func() -> void:
+			_main.ui.go(&"friends")
+			(_main.ui.screen as FriendsScreen).field.text = "K7M2Q",
+		"t03-criar-espera": _form_wait.bind(false),
+		"t03-entrar-espera": _form_wait.bind(true),
+		"t03-erro-code": _form_error.bind(EosRoom.Failure.WRONG_CODE),
+		"t03-erro-addon": _form_error.bind(EosRoom.Failure.NO_ADDON),
+		"t03-erro-version": _form_error.bind(EosRoom.Failure.OLD_VERSION),
+		"t03-sala": _room.bind(1, [1], &"room"),
+		"t03-sala-copiado":
+		func() -> void:
+			_room(1, [1], &"room")
+			(_main.ui.screen as RoomScreen).copy_button.text = "ROOM_COPIED",
+		"t03-sala-grupo": _room.bind(1, [1, GUEST, LATE], &"room"),
+		"t03-sala-queda":
+		func() -> void:
+			_room(1, [1, GUEST, LATE], &"room")
+			_main.lobby.remove(LATE),
+		"t03-sala-convidado": _room.bind(GUEST, [1, GUEST], &"room"),
+		"t03-sala-no-meio": _room.bind(GUEST, [1, GUEST], &"day"),
+		"t09-online": _online_pause.bind(1, false),
+		"t09-sair-anfitriao": _online_pause.bind(1, true),
+		"t09-sair-convidado": _online_pause.bind(GUEST, true),
+		"t11-anfitriao-saiu": _ended.bind(Session.Reason.HOST_LEFT),
+		"t11-conexao-caiu": _ended.bind(Session.Reason.DROPPED),
 	}
 
 
@@ -71,6 +138,7 @@ func _ready() -> void:
 
 func _shoot(id: String, prepare: Callable, folder: String, wanted: Vector2i) -> void:
 	SpaFile.erase()
+	_leave_room()
 	prepare.call()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	# O macOS não desenha janela coberta por outra: esperar o quadro travaria aqui.
@@ -120,3 +188,69 @@ func _menu_saved() -> void:
 	Bench.add_room(spa, Room.Kind.SAUNA, 1)
 	SpaFile.save(SpaFile.describe(spa))
 	_main.leave_day()
+
+
+func _leave_room() -> void:
+	_main._enet = "captura"
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if _main.session != null:
+		_main.session.free()
+		_main.session = null
+	_main.lobby.clear()
+	_main._show_backdrop()
+
+
+## Uma sala de mentira, sem rede, vista por `me`: 1 é quem criou.
+func _fill_room(me: int, ids: Array, place: StringName) -> void:
+	for id: int in ids:
+		_main.lobby.add(id)
+		var member: GameLobby.Member = _main.lobby.find(id)
+		member.ready = id != LATE
+		member.chosen = true
+	_main.lobby.place = place
+	# Aberta à parte: a sessão de verdade ligaria o transporte.
+	_main.session = Session.new()
+	if me != 1:
+		multiplayer.multiplayer_peer = AsGuest.new()
+
+
+func _room(me: int, ids: Array, place: StringName) -> void:
+	_fill_room(me, ids, place)
+	_main._show_backdrop()
+	_main.ui.go(&"room")
+
+
+func _group(me: int, everyone: bool) -> void:
+	_fill_room(me, [1, GUEST, LATE], &"pick")
+	_main.lobby.find(LATE).ready = true
+	_main.lobby.find(LATE).chosen = everyone
+	_main.ui.go(&"pick")
+
+
+func _form_wait(joining: bool) -> void:
+	_main.ui.go(&"friends")
+	(_main.ui.screen as FriendsScreen)._wait(joining)
+
+
+func _form_error(failure: EosRoom.Failure) -> void:
+	_form_wait(true)
+	(_main.ui.screen as FriendsScreen)._code = "K7M2Q"
+	_main.ui.room_ended(failure, Session.Reason.CONNECT_FAILED)
+
+
+func _online_pause(me: int, leaving: bool) -> void:
+	_main.play_alone()
+	if me != 1:
+		# O relógio mandaria estado por um transporte que não existe. O netfox o religaria.
+		NetworkEvents.enabled = false
+		NetworkTime.stop()
+	_fill_room(me, [1, GUEST], &"day")
+	if leaving:
+		PauseDialog.ask_leave(_main.ui)
+	else:
+		PauseDialog.open(_main.ui)
+
+
+func _ended(reason: Session.Reason) -> void:
+	_menu_saved()
+	_main.ui.room_ended(EosRoom.Failure.NONE, reason)

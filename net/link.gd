@@ -49,6 +49,13 @@ func open(in_arena: Arena) -> void:
 	_shown = -1
 
 
+## Sem partida: o que chegar atrasado da anterior não vale para a próxima.
+func close() -> void:
+	arena = null
+	_first.clear()
+	_early.clear()
+
+
 func ask(verb: int, target: Vector2i) -> void:
 	var id: int = multiplayer.get_unique_id()
 	var held: int = Thing.number_of(arena.spa.held_by(id))

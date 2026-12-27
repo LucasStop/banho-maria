@@ -17,7 +17,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Regras (`core/`) | Pagamento, paciência, objeto ou dia errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados do spa (`data/`) | Obra que tranca o caminho; dívida impossível | unitário | gdUnit4: `obra_test.gd` procura caminho em toda combinação de salas e obra nos 6 terrenos; `divida_test.gd` simula os 10 dias nas 3 dificuldades | local, PR | Confere que dá para pagar; se é divertido, o playtest diz |
 | Cenas, personagens e funcionários (`game/`) | Objeto inalcançável, funcionário travado | componente, integração | gdUnit4 scene runner; roteiro automático joga um dia sozinho em cada dificuldade; `cenario_test.gd` confere que o desenho acompanha o estado; `pixel_view_test.gd` confere que o spa inteiro cabe em cada formato de janela | PR | Sensação de correria fica com o playtest |
-| Rede e salas (`net/`) | Objeto duplicado, dessincronia, sala que não abre | integração, E2E | duas instâncias da Godot com 100 ms simulados (`tests/e2e/two_players.sh`) e quatro (`two_players.sh four`), com gente entrando no meio do dia (`two_players.sh late`); `tests/net/` confere sala, estado e pacote ruim | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Rede e salas (`net/`) | Objeto duplicado, dessincronia, sala que não abre | integração, E2E | duas instâncias da Godot com 100 ms simulados (`tests/e2e/two_players.sh`) e quatro (`two_players.sh four`), com gente entrando no meio do dia (`two_players.sh late`); a sala inteira pelos botões, com três jogos (`rooms.sh`); `tests/net/` confere sala, estado e pacote ruim | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
@@ -61,13 +61,13 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô | unitário |
 | US-05 | Construir com o spa aberto e demolir | `tests/core/obra_test.gd` | unitário |
 | US-06 | Jogar sozinho sem internet | `tests/ui/telas_test.gd` (do menu ao dia e de volta, só com teclado e só com controle), `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
-| US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
+| US-07 | Jogar com amigos pela internet | `tests/e2e/rooms.sh` (criar, código errado e certo, primo, chegar com o dia aberto, sair e abrir outra sala, só com teclado e só com controle), `tests/game/lobby_test.gd`, `tests/ui/telas_test.gd`, `tests/e2e/two_players.sh`, `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
 | US-10 | Clientes com manias | `tests/core/manias_test.gd` | unitário |
 | US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD | unitário |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
-| US-13 | Quatro primos | `tests/ui/primos_test.gd` e revisão manual | componente e manual |
+| US-13 | Quatro primos | `tests/ui/primos_test.gd`, `tests/game/lobby_test.gd` (dois nunca ficam com o mesmo) e revisão manual | componente e manual |
 | US-14 | Spa guardado | `tests/game/save_test.gd`; `tests/ui/telas_test.gd` continua e recomeça pelos botões | integração e migração |
 | US-15 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |
 | US-16 | Massagem | `tests/core/salas_test.gd` | unitário |
@@ -86,6 +86,7 @@ tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 godot --path . res://tests/support/shots.tscn -- <pasta> 40 1   # robô em janela real, com imagens e quadros por segundo
 tests/e2e/two_players.sh    # dois robôs a 100 ms num dia curto; objeto, resultado igual e salto (1 min)
+tests/e2e/rooms.sh          # três jogos sem janela, do menu à sala e ao spa, só pelos botões (30 s)
 tests/e2e/two_players.sh day      # o dia 1 inteiro (6 min); rodar ao mudar regra ou rede
 tests/e2e/two_players.sh four     # quatro robôs num dia curto (2 min); rodar ao mudar a rede
 tests/e2e/two_players.sh late     # o segundo e o terceiro entram com o dia aberto, e jogam dois dias (1 min e meio); rodar ao mudar a rede
