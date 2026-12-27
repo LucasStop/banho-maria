@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="Plan" format=3]
+
+[ext_resource type="Script" path="res://core/plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rows = PackedStringArray("111#222#333#", "111#222#333#", "...........#", ".WVHC#CRRR.D", ".WVHC#CRRR.#", "...........#", "444#555#666#", "444#555#666#")

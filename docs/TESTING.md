@@ -51,14 +51,14 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 
 ## 5. Rastreabilidade
 
-Critério completo no [PRD](PRD.md). Os arquivos de teste são planejados e ainda não existem.
+Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planejados e ainda não existem.
 
 | História (PRD) | Assunto | Teste(s) | Nível |
 |---|---|---|---|
-| US-01 | Atender um cliente | `tests/core/cliente_test.gd` | unitário |
+| US-01 | Atender um cliente | `tests/core/cliente_test.gd`; `Worker` (`tests/support/`) atende só com os comandos de uma pessoa | unitário |
 | US-02 | Carregar e entregar | `tests/core/objetos_test.gd`, `tests/game/carregar_test.gd` | unitário e integração |
 | US-03 | Banheira quente e toalhas | `tests/core/salas_test.gd` | unitário |
-| US-04 | Dia com começo e fim | `tests/core/dia_test.gd` | unitário |
+| US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô | unitário |
 | US-05 | Construir com o spa aberto | `tests/core/obra_test.gd` | unitário |
 | US-06 | Jogar sozinho sem internet | `tests/game/solo_test.gd` | integração |
 | US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh` e roteiro manual | E2E e manual |
@@ -84,6 +84,7 @@ Critério completo no [PRD](PRD.md). Os arquivos de teste são planejados e aind
 ```bash
 tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
+godot --path . res://tests/support/shots.tscn -- <pasta> 40 1   # robô em janela real, com imagens e quadros por segundo
 tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático

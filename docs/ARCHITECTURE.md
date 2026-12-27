@@ -61,16 +61,17 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 | Dinheiro, dia, parcelas | Quem hospeda, com `core/` | Mensagem confiável |
 | Vapor, poeira, som | Cada computador | Nada |
 
-Todo objeto tem um número e um só dono por vez: o chão, uma mão, uma sala ou o cesto. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
+Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
 
 ### Dia (US-01 a US-05)
 1. O dia carrega a lista de clientes, a dificuldade e o número de pessoas.
 2. A cada passo fixo, quem hospeda avança paciência, serviços, funcionários e obra em `core/`.
 3. Acaba o tempo: a porta fecha e quem está dentro é atendido.
+   `Spa.pack()` devolve o estado inteiro em tipos simples: o mesmo valor grava, viaja e testa.
 4. O resultado é mostrado, o spa é gravado no computador de quem hospeda, e vem a escolha de parcela, contratação e obra.
 
 ### Caminho livre (US-05)
-A maquete é uma grade. Antes de aceitar uma obra, `core/` procura caminho da porta até cada sala e a lavanderia. Clientes e funcionários usam a mesma grade para andar.
+A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. Antes de aceitar uma obra, `core/` procura caminho da porta até cada sala e a lavanderia. Clientes e funcionários usam a mesma grade para andar.
 
 ### Suporte (US-20)
 1. O botão "Fale com a gente" fica no menu e na pausa.

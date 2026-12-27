@@ -1,0 +1,73 @@
+class_name Balance
+extends Resource
+
+## Números do jogo (GDD, seção 4). Os valores moram em `data/balance.tres`.
+
+@export_group("Pessoa")
+@export var walk_speed: float
+## Aceleração no chão seco e no molhado, que escorrega.
+@export var grip: float
+@export var wet_grip: float
+@export var dash_speed: float
+@export var dash_seconds: float
+@export var dash_rest: float
+## Alcance até a beirada de um lugar fixo e até o meio de um objeto ou colega.
+@export var reach: float
+@export var hand_reach: float
+
+@export_group("Banheira")
+@export var fill_seconds: float
+@export var drain_seconds: float
+@export var bath_seconds: float
+## Depois de cheia, quanto espera para molhar a primeira casa e cada uma das outras.
+@export var spill_grace: float
+@export var spill_every: float
+@export var spill_cells: int
+@export var mop_seconds: float
+
+@export_group("Toalha")
+@export var towels: int
+@export var towels_per_room: int
+@export var wash_seconds: float
+@export var dry_seconds: float
+@export var washer_size: int
+@export var line_size: int
+
+@export_group("Cliente")
+@export var client_speed: float
+@export var patience: float
+## Parte da paciência que volta quando a pessoa é atendida.
+@export var relief: float
+@export var tip: float
+## Na ordem de `Room.Kind`.
+@export var prices: PackedInt32Array
+
+@export_group("Dia")
+@export var minutes: PackedFloat32Array
+@export var clients: PackedInt32Array
+## Serviços por cliente, em média.
+@export var services: PackedFloat32Array
+## Na ordem de 1 a 4 pessoas.
+@export var crowd: PackedFloat32Array
+## A primeira pessoa entra neste segundo e a última, este tanto antes de fechar.
+@export var first_arrival: float
+@export var last_arrival: float
+## Depois de fechar a porta, tempo para atender quem está dentro.
+@export var overtime: float
+
+
+func clients_on(day: int, people: int) -> int:
+	return roundi(clients[_index(day)] * crowd[clampi(people, 1, crowd.size()) - 1])
+
+
+func seconds_on(day: int) -> float:
+	return minutes[_index(day)] * 60.0
+
+
+func services_on(day: int) -> float:
+	return services[_index(day)]
+
+
+## Depois do dia 10, todo dia é como o dia 10.
+func _index(day: int) -> int:
+	return clampi(day, 1, clients.size()) - 1
