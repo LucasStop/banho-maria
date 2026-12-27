@@ -73,7 +73,7 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
 1. O dia carrega a lista de clientes, a dificuldade e o número de pessoas.
 2. A cada passo fixo, quem hospeda avança paciência, serviços, funcionários e obra em `core/`.
 3. Acaba o tempo: a porta fecha e quem está dentro é atendido.
-   `Spa.pack()` devolve o estado inteiro em tipos simples: o mesmo valor grava, viaja e testa.
+   `Spa.pack()` devolve o estado inteiro em tipos simples: o mesmo valor viaja e testa. O arquivo guarda só o que passa de um dia para o outro (`game/save/spa_file.gd`).
    A obra e a demolição ficam em `core/works.gd`; as manias, em `core/habits.gd`; parcela, dificuldade e abrir o dia, em `core/office.gd`.
 4. O resultado é mostrado, o spa é gravado no computador de quem hospeda, e vem a escolha de parcela, contratação e obra.
 

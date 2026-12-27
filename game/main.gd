@@ -44,6 +44,8 @@ var notice: String = ""
 
 var _players: int = 2
 var _quitting: bool = false
+## O que já está no arquivo, para gravar só quando algo muda.
+var _saved: Dictionary = {}
 var _notes: Notes = Notes.new(view)
 var _status: Label = Label.new()
 
@@ -102,6 +104,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var is_over: bool = arena.spa.phase == Spa.Phase.DONE
 	if key.keycode == KEY_ENTER and is_over and multiplayer.is_server():
+		_keep()
 		Office.open_day(arena.spa)
 	var order: int = key.keycode - KEY_1
 	if order >= 0 and order < Spa.HIRABLE.size():
@@ -110,8 +113,32 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func play_alone() -> void:
 	_begin([1], 0)
-	# Sozinho já começa com um ajudante, na lavanderia (GDD, seção 3).
-	arena.spa.add_helper(Helper.Task.LAUNDRY)
+	if not _restore():
+		# Sozinho já começa com um ajudante, na lavanderia (GDD, seção 3).
+		arena.spa.add_helper(Helper.Task.LAUNDRY)
+
+
+## O spa guardado é sempre o de quem hospeda; o convidado recebe o estado pela rede.
+func _restore() -> bool:
+	_saved = SpaFile.read()
+	if SpaFile.is_locked():
+		notice = "Há um spa de uma versão mais nova do jogo. Este não será guardado."
+	if _saved.is_empty():
+		return false
+	SpaFile.restore(arena.spa, _saved)
+	return true
+
+
+## Entre os dias tudo o que muda é gravado. Quem sai no meio volta ao começo do dia.
+func _keep() -> void:
+	if arena.spa.phase != Spa.Phase.DONE or not multiplayer.is_server():
+		return
+	var now: Dictionary = SpaFile.describe(arena.spa)
+	if now == _saved:
+		return
+	_saved = now
+	if not SpaFile.save(now) and SpaFile.path != "" and not SpaFile.is_locked():
+		notice = "Não deu para guardar o spa neste computador."
 
 
 ## O nome da partida muda a cada vez, para a rede não confundir a nova com a velha.
@@ -176,6 +203,7 @@ func _gather() -> void:
 		return
 	session.locked = true
 	_begin.rpc(crew, 1)
+	_restore()
 
 
 func _on_left(id: int) -> void:
@@ -210,6 +238,7 @@ func _process(_delta: float) -> void:
 				"Código da sala: %s" % room.code if room.code != "" else "Falando com a Epic."
 			)
 		return
+	_keep()
 	var spa: Spa = arena.spa
 	var text: String = "Dia %d   %s   R$ %d" % [spa.day, _clock(spa), spa.money]
 	if spa.phase == Spa.Phase.DONE:

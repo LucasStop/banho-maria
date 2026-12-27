@@ -19,6 +19,7 @@ var _frames: PackedFloat32Array = []
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_left = args[1].to_float() if args.size() > 1 else _left
+	SpaFile.path = ""
 	_main = load("res://game/main.tscn").instantiate()
 	add_child(_main)
 	if args.size() > 2:

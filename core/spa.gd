@@ -94,18 +94,39 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 		_porches.append(plan.porch_of(plot))
 		_gears.append(plan.gear_of(plot))
 	rooms.append(Room.make(Room.Kind.BATH, 0))
-	refresh_grid()
 	for _count: int in balance.towels:
-		add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
-	var counters: Array[int] = []
-	for index: int in stations.size():
-		if stations[index].kind == Station.Kind.COUNTER:
-			counters.append(index)
-	add_thing(Thing.Kind.SALTS).give(Thing.Place.STATION, counters[0])
-	add_thing(Thing.Kind.MOP).give(Thing.Place.STATION, counters[1])
-	add_thing(Thing.Kind.BUCKET).give(Thing.Place.STATION, station_of(Station.Kind.WELL))
+		add_thing(Thing.Kind.TOWEL)
+	for kind: Thing.Kind in [Thing.Kind.SALTS, Thing.Kind.MOP, Thing.Kind.BUCKET]:
+		add_thing(kind)
 	for _count: int in balance.logs:
-		add_thing(Thing.Kind.WOOD).give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
+		add_thing(Thing.Kind.WOOD)
+	tidy()
+
+
+## Tudo limpo e no lugar, como cada dia começa. Assim o spa guardado não precisa
+## lembrar de toalha usada nem de chão molhado. A toalha que foi levada volta aqui.
+func tidy() -> void:
+	const HOMES: Dictionary[int, Station.Kind] = {
+		Thing.Kind.TOWEL: Station.Kind.SHELF,
+		Thing.Kind.SALTS: Station.Kind.COUNTER,
+		Thing.Kind.BUCKET: Station.Kind.WELL,
+		Thing.Kind.WOOD: Station.Kind.WOODPILE,
+	}
+	for thing: Thing in things:
+		if thing.kind == Thing.Kind.MOP:
+			# O outro balcão: o dos sais é o primeiro.
+			var last: int = stations.rfind_custom(
+				func(one: Station) -> bool: return one.kind == Station.Kind.COUNTER
+			)
+			thing.give(Thing.Place.STATION, last)
+		else:
+			thing.give(Thing.Place.STATION, station_of(HOMES[thing.kind]))
+		thing.state = Thing.State.CLEAN
+	for index: int in rooms.size():
+		rooms[index] = Room.make(rooms[index].kind, rooms[index].plot)
+	clients.clear()
+	wet.clear()
+	refresh_grid()
 
 
 # Planta
@@ -321,11 +342,7 @@ func _leave_room(client: Client) -> void:
 func can_hire(task: int) -> bool:
 	if not task in HIRABLE or _body_with(-1 - task) != null or money < balance.hire_price:
 		return false
-	return task != Helper.Task.WOOD or has_room(Room.Kind.SAUNA)
-
-
-func has_room(kind: int) -> bool:
-	return rooms.any(func(room: Room) -> bool: return room.kind == kind)
+	return task != Helper.Task.WOOD or Room.Kind.SAUNA in kinds()
 
 
 func hire(task: int) -> bool:
@@ -353,8 +370,7 @@ func start_day(in_day: int) -> void:
 	served = 0
 	angry = 0
 	worst_spill = 0
-	Habits.bring_back(self)
-	clients.clear()
+	tidy()
 	arrivals.clear()
 	var count: int = balance.clients_on(day, people.size(), level)
 	var span: float = clock - balance.first_arrival - balance.last_arrival
