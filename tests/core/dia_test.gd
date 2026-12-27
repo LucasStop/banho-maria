@@ -67,6 +67,9 @@ func test_state_goes_and_comes_back_whole() -> void:
 	var copy: Spa = Bench.spa()
 	assert_bool(copy.unpack(sent)).is_true()
 	assert_dict(copy.pack()).is_equal(spa.pack())
+	# O que a pessoa aperta é comando, não estado.
+	spa.people[0].move = Vector2.ZERO
+	spa.people[0].use = false
 	Bench.run(spa, 20.0)
 	Bench.run(copy, 20.0)
 	assert_dict(copy.pack()).is_equal(spa.pack())

@@ -92,11 +92,3 @@ static func lingers(spa: Spa, client: Client, delta: float) -> bool:
 		return false
 	client.wait -= delta
 	return client.wait > 0.0
-
-
-## O que foi levado volta limpo pelo correio, no dia seguinte.
-static func bring_back(spa: Spa) -> void:
-	for thing: Thing in spa.things:
-		if thing.place == Thing.Place.CLIENT or thing.place == Thing.Place.AWAY:
-			thing.give(Thing.Place.STATION, spa.station_of(Station.Kind.SHELF))
-			thing.state = Thing.State.CLEAN

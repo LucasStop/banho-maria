@@ -12,7 +12,7 @@ Dezenas de coisas mudam ao mesmo tempo: clientes, toalhas, salas, funcionários 
 3. Quem hospeda decide tudo. Cada um prevê só o próprio andar.
 4. Todo objeto tem número e um dono por vez.
 5. Pessoas, clientes e funcionários não se bloqueiam.
-6. O mesmo estado serve para gravar, para enviar a quem entra no meio e para testar.
+6. O mesmo estado serve para enviar a quem entra no meio e para testar. O arquivo do spa guarda só o que muda de um dia para o outro, com nome em cada campo, porque o estado da rede é posicional e mudaria a cada versão.
 
 ## Alternativas consideradas
 - **Construção livre, sem grade:** mais liberdade, mas caminho e rede ficam muito mais difíceis, e decorar livremente está fora do lançamento.
@@ -46,6 +46,6 @@ O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele rep
 Ainda não testado: três ou quatro computadores pela internet, e a retransmissão da Epic (`relay`).
 
 ## Consequências
-- **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
+- **Positivas:** regras testáveis sem abrir cena; entrar no meio e testar usam o mesmo estado.
 - **Negativas:** a maquete fica quadrada; a arte precisa disfarçar a grade.
 - **Previsão com dado de agora:** o andar depende do chão molhado e do que está na mão, e a rede repete passos antigos com o valor atual. Ao pegar lenha ou balde a 100 ms, a diferença é de cerca de 0,1 m, escondida pela suavização.

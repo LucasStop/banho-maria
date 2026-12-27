@@ -17,9 +17,10 @@ func _init(in_spa: Spa, in_id: int) -> void:
 func think() -> Array:
 	var me: Person = spa.person_with(id)
 	var held: Thing = spa.held_by(id)
-	if Reach.puddle_of(spa, me).x >= 0 or Reach.labor_of(spa, me) >= 0:
+	var tap: Array = _open_tap()
+	if (tap.is_empty() and Reach.puddle_of(spa, me).x >= 0) or Reach.labor_of(spa, me) >= 0:
 		return [Vector2.ZERO, -1, Spa.NOTHING, true]
-	var job: Array = _job(held)
+	var job: Array = _job(held) if tap.is_empty() else tap
 	if job.is_empty():
 		return [Vector2.ZERO, -1, Spa.NOTHING, false]
 	var goal: Vector2i = job[0]
@@ -29,6 +30,16 @@ func think() -> Array:
 		return [Vector2.ZERO, verb, target, false]
 	var ahead: Vector2 = spa.grid.walk(me.pos, goal, 0.3)
 	return [(ahead - me.pos) / 0.3, -1, Spa.NOTHING, false]
+
+
+## Fechar a torneira vem antes de tudo, com qualquer coisa na mão: enxugar com ela
+## aberta não acaba nunca.
+func _open_tap() -> Array:
+	for index: int in spa.rooms.size():
+		var room: Room = spa.rooms[index]
+		if room.need(spa.balance) == Room.Need.CLOSE_TAP and not _is_taken(room):
+			return Chores.at_room(spa, index, Spa.Verb.USE)
+	return []
 
 
 func _job(held: Thing) -> Array:
@@ -47,23 +58,26 @@ func _empty_handed() -> Array:
 		var job: Array = _prepare(index)
 		if not job.is_empty():
 			return job
-	for state: int in [Thing.State.USED, Thing.State.WASHED]:
+	# Só pega toalha que tem para onde ir: de mão cheia, não esvaziaria o tanque.
+	const NEXT: Dictionary[int, Station.Kind] = {
+		Thing.State.WASHED: Station.Kind.LINE,
+		Thing.State.USED: Station.Kind.WASHER,
+	}
+	for state: int in NEXT:
 		var towel: Thing = _loose_towel(state)
-		if towel != null:
+		if towel != null and not Chores.store(spa, _me(), NEXT[state], towel).is_empty():
 			return Chores.fetch(spa, _me(), towel)
 	if not spa.wet.is_empty():
 		return Chores.fetch(spa, _me(), Chores.loose(spa, Thing.Kind.MOP))
 	return []
 
 
-## O que não pode esperar: água sobrando, cliente sem toalha, cliente no frio.
+## O que não pode esperar: cliente sem toalha, cliente no frio.
 func _hurry(index: int) -> Array:
 	var room: Room = spa.rooms[index]
 	if _is_taken(room):
 		return []
 	match room.need(spa.balance):
-		Room.Need.CLOSE_TAP:
-			return Chores.at_room(spa, index, Spa.Verb.USE)
 		Room.Need.WAKE:
 			return Chores.at_room(spa, index, Spa.Verb.USE)
 		Room.Need.HEAT:

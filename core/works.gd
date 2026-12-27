@@ -92,7 +92,7 @@ static func demolish(spa: Spa, plot: int) -> bool:
 	_clear(spa, spa.plan.porch_of(plot))
 	for client: Client in spa.clients:
 		client.room -= int(client.room > index)
-		if not spa.has_room(kind):
+		if not kind in spa.kinds():
 			# Quem queria a sala que sumiu aceita outra, em vez de esperar para sempre.
 			client.wants.assign(
 				client.wants.map(
