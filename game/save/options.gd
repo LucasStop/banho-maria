@@ -22,8 +22,10 @@ const NAMES: Array[StringName] = [
 	&"text_scale",
 	&"reduce_motion",
 	&"captions",
+	&"toggle_use",
 	&"fullscreen",
 	&"cousin",
+	&"license",
 ]
 
 static var current: Options = Options.new()
@@ -47,8 +49,12 @@ var reduce_motion: bool = false
 ## Sons importantes escritos na tela.
 var captions: bool = true
 var fullscreen: bool = false
+## Um toque em usar começa a esfregar e outro para, em vez de segurar.
+var toggle_use: bool = false
 ## O primo escolhido por último, na ordem de `Player.COUSINS`.
 var cousin: int = 0
+## Versão da licença que a pessoa aceitou (`LicenseScreen`).
+var license: String = ""
 
 
 func load_file() -> void:
@@ -120,6 +126,8 @@ func _is_valid(option: StringName, value: Variant) -> bool:
 		var low: float = 1.0 if option == &"text_scale" else 0.0
 		var high: float = TEXT_SCALE_MAX if option == &"text_scale" else 1.0
 		return value >= low and value <= high
+	if kind == TYPE_STRING:
+		return value is String
 	return value is int and value >= 0 and value < Player.COUSINS.size()
 
 

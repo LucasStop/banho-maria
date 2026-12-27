@@ -98,6 +98,11 @@ Qualquer pessoa pede obra ou demolição, e quem hospeda confere (`Arena.order`)
 
 A tela segue a fase do dia: o fim leva ao resultado, e um dia aberto leva ao HUD, em todos os lados. A passagem do resultado ao escritório não muda o spa, então viaja como aviso de quem hospeda (`Main.open_office`). Quem chega com o dia fechado, ou continua um spa guardado, cai direto no escritório.
 
+### Licença, opções e contato (T00, T08 e T10)
+O menu só abre depois da licença aceita, porque o acordo da Epic pede isso para entregar a biblioteca dela. `LicenseScreen.VERSION` sobe quando o texto muda, e o jogo pergunta de novo. Os caminhos por argumento, usados pelos testes, não passam por ela. O texto completo e os avisos de terceiros ficam em `ui/legal/` e vão no pacote; `tests/notices.sh` refaz os avisos e precisa rodar quando um addon, uma fonte ou a Godot muda.
+
+Cada opção vale e é gravada na hora em `user://options.cfg`. Opções e contato abrem do menu ou da pausa e voltam para onde a pessoa estava. Com "Um toque liga, outro desliga", quem guarda o estado de usar é o `PlayerInput` de quem joga: para a rede é o mesmo comando segurado. Pegar, largar e abrir um menu desligam.
+
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 

@@ -23,6 +23,7 @@ var dash: bool = false
 ## Segurar usar, para o pano.
 var use: bool = false
 
+var _is_on: bool = false
 var _taps: Dictionary[StringName, bool] = {}
 
 
@@ -47,15 +48,25 @@ func gather() -> void:
 		move = Vector2.ZERO
 		dash = false
 		use = false
+		_is_on = false
 		_taps.clear()
 		return
 	move = Input.get_vector(&"left", &"right", &"up", &"down")
 	dash = _taps.has(&"dash") or _is_down(&"dash")
-	use = _is_down(&"use")
+	use = _is_on if _toggles() else _is_down(&"use")
 	for action: StringName in TAPS:
 		if _taps.has(action):
 			tapped.emit(TAPS[action])
 	_taps.clear()
+
+
+## Pegar e largar desliga: o toque que valeu para outra coisa não passa para o pano.
+func _toggles() -> bool:
+	if _taps.has(&"grab"):
+		_is_on = false
+	elif _taps.has(&"use"):
+		_is_on = not _is_on
+	return Options.current.toggle_use
 
 
 func _is_down(action: StringName) -> bool:

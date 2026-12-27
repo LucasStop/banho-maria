@@ -16,6 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Options.current.toggle_use = false
 	PlayerInput.blocked = false
 	for action: StringName in Controls.KEYS:
 		Input.action_release(action)
@@ -67,6 +68,33 @@ func test_short_tap_is_not_lost() -> void:
 	_key(KEY_E, false)
 	input.gather()
 	assert_array(taps).is_equal([Spa.Verb.GRAB])
+
+
+## Com "um toque liga", usar fica valendo sem segurar; outro toque, pegar ou largar e
+## um menu desligam.
+func test_use_can_be_a_switch() -> void:
+	Options.current.toggle_use = true
+	await _tap_key(KEY_SPACE)
+	assert_bool(input.use).is_true()
+	await _tap_key(KEY_SPACE)
+	assert_bool(input.use).is_false()
+	await _tap_key(KEY_SPACE)
+	await _tap_key(KEY_E)
+	assert_bool(input.use).is_false()
+	await _tap_key(KEY_SPACE)
+	PlayerInput.blocked = true
+	_read()
+	PlayerInput.blocked = false
+	_read()
+	assert_bool(input.use).is_false()
+
+
+func _tap_key(code: Key) -> void:
+	_key(code, true)
+	_read()
+	_key(code, false)
+	await _next_frame()
+	_read()
 
 
 ## O botão que fechou o menu só volta a valer depois de solto.

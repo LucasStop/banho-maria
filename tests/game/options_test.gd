@@ -63,6 +63,8 @@ func test_every_option_survives_reopening() -> void:
 		&"captions": false,
 		&"fullscreen": true,
 		&"cousin": 3,
+		&"toggle_use": true,
+		&"license": "1",
 	}
 	assert_array(chosen.keys()).contains_exactly_in_any_order(Options.NAMES)
 	for option: StringName in chosen:

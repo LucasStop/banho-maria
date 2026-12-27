@@ -8,6 +8,10 @@ const DIALOG_WIDTH: float = 900.0
 const PAUSE_WIDTH: float = 760.0
 ## Margem de segurança dos dois lados da tela.
 const MARGINS: float = 96.0
+const SLIDER_WIDTH: float = 420.0
+const PERCENT_WIDTH: float = 110.0
+const KEY_WIDTH: float = 260.0
+const KEY_HEIGHT: float = 58.0
 const ICON: float = 32.0
 const ICON_LARGE: float = 48.0
 ## Botões que desfazem ou voltam.
