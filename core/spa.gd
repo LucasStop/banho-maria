@@ -6,8 +6,8 @@ extends RefCounted
 ## em quem hospeda.
 
 enum Phase { OPEN, CLOSING, DONE }
-## `BUILD` leva no alvo o tipo da sala e o terreno; `HIRE`, a tarefa.
-enum Verb { GRAB, USE, BUILD, HIRE }
+## `BUILD` leva no alvo o tipo da sala e o terreno; `HIRE`, a tarefa; `DEMOLISH`, o terreno.
+enum Verb { GRAB, USE, BUILD, HIRE, DEMOLISH }
 ## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala ou da pessoa.
 enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR }
 
@@ -15,14 +15,15 @@ const NOTHING: Vector2i = Vector2i(Target.NONE, 0)
 ## Folga do alcance para pedido que veio pela rede, onde a posição já é outra.
 const SLACK: float = 0.6
 const PLOTS: int = 6
-## Salas que já existem como regra; as outras entram com as histórias delas.
-const BUILDABLE: Array[int] = [Room.Kind.BATH, Room.Kind.SAUNA]
 const HIRABLE: Array[int] = [
 	Helper.Task.LAUNDRY, Helper.Task.BATHS, Helper.Task.WOOD, Helper.Task.CLEANING
 ]
 const LISTS: PackedStringArray = ["people", "helpers", "things", "rooms", "clients"]
 const PLAIN: PackedStringArray = [
 	"day",
+	"level",
+	"paid",
+	"most_rooms",
 	"phase",
 	"clock",
 	"money",
@@ -52,6 +53,12 @@ var clients: Array[Client] = []
 var wet: Dictionary[Vector2i, float] = {}
 
 var day: int = 0
+## Índice em `Balance.level_patience`; só muda entre dias.
+var level: int = Office.MEDIUM
+## Parcelas pagas.
+var paid: int = 0
+## O máximo de salas que o spa já teve: cada nova traz toalhas, e demolir não as leva.
+var most_rooms: int = 1
 var phase: int = Phase.DONE
 ## Segundos até fechar a porta ou, depois disso, até acabar o prazo.
 var clock: float = 0.0
@@ -88,16 +95,16 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 	rooms.append(Room.make(Room.Kind.BATH, 0))
 	refresh_grid()
 	for _count: int in balance.towels:
-		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
+		add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
 	var counters: Array[int] = []
 	for index: int in stations.size():
 		if stations[index].kind == Station.Kind.COUNTER:
 			counters.append(index)
-	_add_thing(Thing.Kind.SALTS).give(Thing.Place.STATION, counters[0])
-	_add_thing(Thing.Kind.MOP).give(Thing.Place.STATION, counters[1])
-	_add_thing(Thing.Kind.BUCKET).give(Thing.Place.STATION, station_of(Station.Kind.WELL))
+	add_thing(Thing.Kind.SALTS).give(Thing.Place.STATION, counters[0])
+	add_thing(Thing.Kind.MOP).give(Thing.Place.STATION, counters[1])
+	add_thing(Thing.Kind.BUCKET).give(Thing.Place.STATION, station_of(Station.Kind.WELL))
 	for _count: int in balance.logs:
-		_add_thing(Thing.Kind.WOOD).give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
+		add_thing(Thing.Kind.WOOD).give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
 
 
 # Planta
@@ -235,9 +242,11 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 	if person == null:
 		return false
 	if verb == Verb.BUILD:
-		return start_work(target.x, target.y)
+		return Works.start(self, target.x, target.y)
 	if verb == Verb.HIRE:
 		return hire(target.y)
+	if verb == Verb.DEMOLISH:
+		return Works.demolish(self, target.y)
 	var held: Thing = held_by(id)
 	if verb == Verb.GRAB and target.x == Target.FLOOR:
 		if held == null:
@@ -283,7 +292,7 @@ func _deliver_towel(towel: Thing, index: int) -> void:
 	towel.give(Thing.Place.ROOM, index)
 	towel.state = Thing.State.USED
 	var price: int = balance.prices[room.kind]
-	var pay: int = price + roundi(price * balance.tip * client.patience / balance.patience)
+	var pay: int = price + roundi(price * balance.tip * client.patience / client.patience_most)
 	money += pay
 	earned += pay
 	client.wants.pop_front()
@@ -308,10 +317,10 @@ func _leave_room(client: Client) -> void:
 func can_hire(task: int) -> bool:
 	if not task in HIRABLE or _body_with(-1 - task) != null or money < balance.hire_price:
 		return false
-	return task != Helper.Task.WOOD or _has_room(Room.Kind.SAUNA)
+	return task != Helper.Task.WOOD or has_room(Room.Kind.SAUNA)
 
 
-func _has_room(kind: int) -> bool:
+func has_room(kind: int) -> bool:
 	return rooms.any(func(room: Room) -> bool: return room.kind == kind)
 
 
@@ -329,69 +338,6 @@ func add_helper(task: int) -> void:
 	helpers.append(helper)
 
 
-# Obra
-
-
-func is_free(plot: int) -> bool:
-	if plot < 0 or plot >= PLOTS or plot == work_plot:
-		return false
-	return not rooms.any(func(room: Room) -> bool: return room.plot == plot)
-
-
-func can_build(kind: int, plot: int) -> bool:
-	if work_plot >= 0 or not kind in BUILDABLE or not is_free(plot):
-		return false
-	return money >= balance.build_prices[kind]
-
-
-## Paga na hora. O material só desce quando a casa em frente estiver vazia.
-func start_work(kind: int, plot: int) -> bool:
-	if not can_build(kind, plot):
-		return false
-	money -= balance.build_prices[kind]
-	work_kind = kind
-	work_plot = plot
-	work_left = balance.build_seconds
-	work_is_up = false
-	return true
-
-
-func _step_work(delta: float) -> void:
-	if work_plot < 0 or phase != Phase.OPEN:
-		return
-	if not work_is_up:
-		if _is_occupied(plan.front_of(work_plot)):
-			return
-		_drop_material(plan.front_of(work_plot))
-	work_left = maxf(0.0, work_left - delta)
-	if work_left > 0.0:
-		return
-	rooms.append(Room.make(work_kind, work_plot))
-	for _count: int in balance.towels_per_room:
-		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
-	work_plot = -1
-	work_is_up = false
-	refresh_grid()
-
-
-func _is_occupied(cell: Vector2i) -> bool:
-	for one: Packed in people + clients + helpers:
-		if FloorGrid.gap(one.get("pos"), cell) < Person.HALF:
-			return true
-	return false
-
-
-## Fecha a casa. O que estava no chão dela vai para a casa livre ao lado.
-func _drop_material(cell: Vector2i) -> void:
-	work_is_up = true
-	wet.erase(cell)
-	refresh_grid()
-	for thing: Thing in things_in(Thing.Place.FLOOR, 0):
-		if FloorGrid.cell_at(thing.pos) == cell:
-			var beside: Vector2i = grid.nearest(cell, func(_at: Vector2i) -> bool: return true)
-			thing.drop(FloorGrid.middle(beside))
-
-
 # Dia
 
 
@@ -405,7 +351,7 @@ func start_day(in_day: int) -> void:
 	worst_spill = 0
 	clients.clear()
 	arrivals.clear()
-	var count: int = balance.clients_on(day, people.size())
+	var count: int = balance.clients_on(day, people.size(), level)
 	var span: float = clock - balance.first_arrival - balance.last_arrival
 	for index: int in count:
 		arrivals.append(balance.first_arrival + span * index / maxf(1.0, count - 1))
@@ -436,7 +382,7 @@ func step_world(delta: float) -> void:
 	if phase == Phase.DONE:
 		return
 	_step_door(delta)
-	_step_work(delta)
+	Works.step(self, delta)
 	for client: Client in clients.duplicate():
 		_step_client(client, delta)
 	_step_clock(delta)
@@ -486,7 +432,8 @@ func _step_door(delta: float) -> void:
 		var client: Client = Client.new(next_client)
 		next_client += 1
 		client.pos = FloorGrid.middle(door())
-		client.patience = balance.patience
+		client.patience_most = balance.level_patience[level]
+		client.patience = client.patience_most
 		client.wants = _order_for(client.id)
 		clients.append(client)
 
@@ -524,8 +471,8 @@ func _step_client(client: Client, delta: float) -> void:
 				client.phase = Client.Phase.BATHING
 				client.pos = FloorGrid.middle(gear_of(room)[1])
 				client.wait = room.seconds(balance)
-				var relief: float = balance.patience * balance.relief
-				client.patience = minf(balance.patience, client.patience + relief)
+				var most: float = client.patience_most
+				client.patience = minf(most, client.patience + most * balance.relief)
 		Client.Phase.BATHING:
 			if rooms[client.room].is_working():
 				client.wait = maxf(0.0, client.wait - delta)
@@ -655,7 +602,7 @@ func _blank(list: String, values: Variant) -> Packed:
 	return Client.new()
 
 
-func _add_thing(kind: Thing.Kind) -> Thing:
+func add_thing(kind: Thing.Kind) -> Thing:
 	var thing: Thing = Thing.new(things.size() + 1, kind)
 	things.append(thing)
 	return thing
@@ -672,7 +619,7 @@ func problem() -> String:
 		towels += int(thing.kind == Thing.Kind.TOWEL)
 		if not _has_owner(thing):
 			return "objeto %d sem dono válido" % thing.id
-	if towels != balance.towels + balance.towels_per_room * (rooms.size() - 1):
+	if towels != balance.towels + balance.towels_per_room * (most_rooms - 1):
 		return "%d toalhas" % towels
 	for person: Person in people + helpers:
 		if things_in(Thing.Place.HAND, person.id).size() > 1:

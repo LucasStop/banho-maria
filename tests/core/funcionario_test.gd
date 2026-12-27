@@ -86,7 +86,7 @@ func test_waiting_helpers_never_hold_the_work_back() -> void:
 	var spa: Spa = _with(Spa.HIRABLE)
 	Bench.run(spa, 30.0)
 	for plot: int in Spa.PLOTS:
-		assert_bool(spa._is_occupied(spa.plan.front_of(plot))).is_false()
+		assert_bool(Works.is_occupied(spa, spa.plan.front_of(plot))).is_false()
 
 
 func test_hiring_costs_and_is_one_per_task() -> void:
@@ -114,7 +114,7 @@ func test_helpers_survive_the_packed_state() -> void:
 func test_a_busy_day_with_everyone_can_be_played() -> void:
 	var spa: Spa = _with(Spa.HIRABLE)
 	spa.money = 60
-	spa.start_work(Room.Kind.BATH, 1)
+	Works.start(spa, Room.Kind.BATH, 1)
 	var held: Dictionary[int, float] = {}
 	var worst: Array[float] = [0.0]
 	var watch: Callable = func() -> void:

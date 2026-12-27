@@ -59,13 +59,13 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-02 | Carregar e entregar | `tests/core/objetos_test.gd`, `tests/game/carregar_test.gd` | unitário e integração |
 | US-03 | Banheira quente e toalhas | `tests/core/salas_test.gd` | unitário |
 | US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô | unitário |
-| US-05 | Construir com o spa aberto | `tests/core/obra_test.gd` | unitário |
+| US-05 | Construir com o spa aberto e demolir | `tests/core/obra_test.gd` | unitário |
 | US-06 | Jogar sozinho sem internet | `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
 | US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
 | US-10 | Clientes com manias | `tests/core/cliente_test.gd` | unitário |
-| US-11 | Dívida por parcelas | `tests/core/divida_test.gd` | unitário |
+| US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD | unitário |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd` e revisão manual | componente e manual |
 | US-14 | Spa guardado | `tests/game/save_test.gd` | integração e migração |

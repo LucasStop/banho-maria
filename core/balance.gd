@@ -48,7 +48,8 @@ extends Resource
 
 @export_group("Cliente")
 @export var client_speed: float
-@export var patience: float
+## Do fácil ao difícil.
+@export var level_patience: PackedFloat32Array
 ## Parte da paciência que volta quando a pessoa é atendida.
 @export var relief: float
 @export var tip: float
@@ -67,6 +68,11 @@ extends Resource
 ## Segundos de spa aberto.
 @export var build_seconds: float
 
+@export_group("Dívida")
+## Cada parcela e o primeiro dia antes do qual ela pode ser paga.
+@export var debts: PackedInt32Array
+@export var debt_days: PackedInt32Array
+
 @export_group("Dia")
 @export var minutes: PackedFloat32Array
 @export var clients: PackedInt32Array
@@ -74,6 +80,8 @@ extends Resource
 @export var services: PackedFloat32Array
 ## Na ordem de 1 a 4 pessoas.
 @export var crowd: PackedFloat32Array
+## Quantos chegam, do fácil ao difícil.
+@export var level_clients: PackedFloat32Array
 ## A primeira pessoa entra neste segundo e a última, este tanto antes de fechar.
 @export var first_arrival: float
 @export var last_arrival: float
@@ -81,8 +89,9 @@ extends Resource
 @export var overtime: float
 
 
-func clients_on(day: int, people: int) -> int:
-	return roundi(clients[_index(day)] * crowd[clampi(people, 1, crowd.size()) - 1])
+func clients_on(day: int, people: int, level: int) -> int:
+	var many: float = crowd[clampi(people, 1, crowd.size()) - 1] * level_clients[level]
+	return roundi(clients[_index(day)] * many)
 
 
 func seconds_on(day: int) -> float:

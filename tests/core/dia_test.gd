@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 func test_every_day_can_be_played_to_the_end() -> void:
 	var spa: Spa = Bench.spa()
 	for day: int in range(1, 11):
-		var expected: int = spa.balance.clients_on(day, 1)
+		var expected: int = spa.balance.clients_on(day, 1, Office.MEDIUM)
 		assert_str(Bench.play_day(spa, day)).is_empty()
 		assert_int(spa.served + spa.angry).is_equal(expected)
 		assert_int(spa.served).is_greater(0)

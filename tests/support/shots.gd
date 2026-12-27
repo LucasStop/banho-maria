@@ -29,7 +29,8 @@ func _ready() -> void:
 			_main.arena.spa.start_day(day)
 	if args.size() > 3:
 		_main.arena.spa.money = 80
-		_main.arena.spa.start_work(Room.Kind.SAUNA, args[3].to_int())
+		_main.arena.spa.paid = 1
+		Works.start(_main.arena.spa, Room.Kind.SAUNA, args[3].to_int())
 		# Acaba logo, para a sauna sair na imagem.
 		_main.arena.spa.work_left = 25.0
 	var input: PlayerInput = _main.arena.players[0].input
