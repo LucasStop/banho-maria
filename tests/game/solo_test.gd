@@ -2,9 +2,11 @@ extends GdUnitTestSuite
 
 ## Jogar sozinho, sem internet, sem addon da Epic e sem credencial (US-06).
 
+const MAIN: PackedScene = preload("res://game/main.tscn")
+
 
 func test_the_game_opens_in_a_day_with_a_helper_in_the_laundry() -> void:
-	var main: Main = auto_free(load("res://game/main.tscn").instantiate())
+	var main: Main = auto_free(MAIN.instantiate())
 	add_child(main)
 	var spa: Spa = main.arena.spa
 	assert_int(spa.phase).is_equal(Spa.Phase.OPEN)
@@ -12,6 +14,19 @@ func test_the_game_opens_in_a_day_with_a_helper_in_the_laundry() -> void:
 	assert_int(spa.helpers.size()).is_equal(1)
 	assert_int(spa.helpers[0].task).is_equal(Helper.Task.LAUNDRY)
 	assert_int(main.multiplayer.get_peers().size()).is_equal(0)
+
+
+## Sem chave ou sem internet, pedir uma sala não pode deixar a pessoa presa.
+func test_a_room_that_cannot_open_leaves_you_playing_alone() -> void:
+	var main: Main = auto_free(MAIN.instantiate())
+	add_child(main)
+	main.session = Session.new()
+	main.add_child(main.session)
+	main._answer(EosRoom.Failure.NO_INTERNET)
+	assert_str(main.notice).is_equal("Sem sala: sem internet.")
+	assert_object(main.session).is_null()
+	assert_int(main.arena.spa.phase).is_equal(Spa.Phase.OPEN)
+	assert_int(main.arena.spa.helpers.size()).is_equal(1)
 
 
 func test_every_day_can_be_played_alone_to_the_end() -> void:

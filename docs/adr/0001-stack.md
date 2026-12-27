@@ -27,7 +27,7 @@ Copiados do Palco Abaixo, onde foram lidos antes de instalar.
 | netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Aceita de qualquer um a ordem de acertar o relógio; `net/clock_guard.gd`, a copiar na rede, confere o remetente. Rever ao atualizar |
 | gdUnit4 | 6.2.3 | Plugin do editor desligado e pasta fora dos builds |
 
-O EOSG não está instalado. Só entra na issue do online, e jogar sozinho não depende dele.
+O EOSG 3.1.0 é baixado por `addons/epic-online-services-godot/download.sh`, que confere o SHA-256; só o script fica no git. O código dele já foi lido e usado no Palco Abaixo. Jogar sozinho não depende dele.
 
 ## Alternativas consideradas
 - **Unity:** madura, mas de código fechado e sem o que já está pronto no Templo Torto.

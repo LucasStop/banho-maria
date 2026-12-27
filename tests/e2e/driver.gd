@@ -33,6 +33,7 @@ var _wrong: String = ""
 var _is_alone: bool = false
 var _guest: int = 0
 var _jump_at: int = -1
+var _code: String = ""
 
 
 func _ready() -> void:
@@ -65,12 +66,14 @@ func _on_ended(reason: Session.Reason) -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	if _main.room != null and _main.room.code != _code:
+		_code = _main.room.code
+		print("E2E code ", _code)
 	if _is_done:
 		# Quem hospeda sai por último: quem ficasse sem a sala falharia.
 		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
 		if not multiplayer.is_server() or _alone_for > 1.0:
-			_main.session.leave()
-			get_tree().quit()
+			_main.quit()
 		return
 	if _age > LIMIT:
 		print("E2E FAIL tempo estourado")

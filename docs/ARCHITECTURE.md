@@ -63,6 +63,8 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 
 O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
 
+A sala pela internet (`net/eos.gd`) é achada por um código de 5 letras e números, sem 0, O, 1, I e L. No protótipo, `--online` cria e `--code=` entra. Se a Epic não responder, faltar chave ou o código estiver errado, o jogo diz o motivo e a pessoa segue sozinha. Ao fechar, o jogo espera até 3 s a Epic apagar a sala.
+
 Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
 
 ### Dia (US-01 a US-05)

@@ -48,9 +48,27 @@ jobs:
         timeout-minutes: 4
         run: tests/e2e/two_players.sh report
 
+      # Só agora: a suíte acima prova que o jogo funciona sem a biblioteca.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .export/eosg-*
+          key: eosg-${{ hashFiles('addons/epic-online-services-godot/download.sh') }}
+
+      - name: Baixar o EOSG
+        run: addons/epic-online-services-godot/download.sh
+
       # No mesmo job porque só ele é obrigatório: num job à parte, o auto-merge não esperaria.
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done
+
+      - name: SDK da Epic em cada pacote
+        run: |
+          test -s build/windows/EOSSDK-Win64-Shipping.dll
+          test -s build/windows/libeosg.windows.template_release.x86_64.dll
+          test -s build/linux/libEOSSDK-Linux-Shipping.so
+          test -s build/linux/libeosg.linux.template_release.x86_64.so
+          unzip -l build/banho-maria-macos.zip | grep libEOSSDK-Mac-Shipping.dylib
+          unzip -l build/banho-maria-macos.zip | grep libeosg.macos.template_release
 
       - name: Build de Linux abre
         run: |
