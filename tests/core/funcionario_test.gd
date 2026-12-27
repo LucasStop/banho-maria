@@ -33,10 +33,7 @@ func test_laundry_gets_through_a_pile_on_the_floor() -> void:
 func test_baths_empties_fills_and_closes_without_spilling() -> void:
 	var spa: Spa = _with([BATHS])
 	for plot: int in [2, 5]:
-		spa.rooms.append(Room.new(Room.Kind.BATH, plot))
-		for _count: int in spa.balance.towels_per_room:
-			spa._add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, 2)
-	spa.refresh_grid()
+		Bench.add_room(spa, Room.Kind.BATH, plot)
 	spa.rooms[0].is_used = true
 	spa.rooms[0].water = 6.0
 	assert_str(_watch(spa, 90.0)).is_empty()

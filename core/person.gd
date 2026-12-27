@@ -39,7 +39,9 @@ func step(delta: float, spa: Spa) -> void:
 		dash_for = balance.dash_seconds
 		rest_for = balance.dash_rest
 	was_dashing = dash
-	var goal: Vector2 = want * balance.walk_speed
+	var held: Thing = spa.held_by(id)
+	var is_loaded: bool = held != null and held.is_heavy()
+	var goal: Vector2 = want * (balance.loaded_speed if is_loaded else balance.walk_speed)
 	if dash_for > 0.0:
 		goal = facing * balance.dash_speed
 	var is_wet: bool = spa.wet.has(FloorGrid.cell_at(pos))

@@ -74,10 +74,7 @@ func test_older_state_and_missing_part_are_dropped() -> void:
 func _full_spa() -> Spa:
 	var spa: Spa = Bench.spa(4, 10)
 	for plot: int in range(1, Spa.PLOTS):
-		spa.rooms.append(Room.new(Room.Kind.BATH, plot))
-		for _count: int in spa.balance.towels_per_room:
-			spa._add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, 2)
-	spa.refresh_grid()
+		Bench.add_room(spa, plot % 2, plot)
 	for task: int in Spa.HIRABLE:
 		spa.add_helper(task)
 	# Metade do dia: gente em todo canto, com posições que não se repetem.

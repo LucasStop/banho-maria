@@ -29,7 +29,7 @@ Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100
 | Dia 1 inteiro | terminou, 8 atendidos e 0 irritados, com o mesmo dinheiro e os mesmos objetos nos dois lados |
 | Objeto duplicado ou perdido | nenhum; conferido a cada passo nos dois lados |
 | Pior salto na tela | 0,20 m (0,44 m antes de suavizar) |
-| Maior estado enviado | 515 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
+| Maior estado enviado | 515 bytes; 852 bytes num spa com 6 salas (3 saunas), 4 pessoas e 4 ajudantes |
 | Quem hospeda cai | o convidado vê o aviso em até 5 s |
 
 O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. O teste também leva uma obra e uma contratação pedidas pelo convidado com o dia aberto. Quatro robôs num dia curto também terminam iguais, com pior salto de 0,22 m (`two_players.sh four`).
@@ -48,3 +48,4 @@ Ainda não testado: três ou quatro computadores pela internet, e a retransmiss�
 ## Consequências
 - **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
 - **Negativas:** a maquete fica quadrada; a arte precisa disfarçar a grade.
+- **Previsão com dado de agora:** o andar depende do chão molhado e do que está na mão, e a rede repete passos antigos com o valor atual. Ao pegar lenha ou balde a 100 ms, a diferença é de cerca de 0,1 m, escondida pela suavização.

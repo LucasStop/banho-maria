@@ -31,6 +31,14 @@ static func fetch(spa: Spa, me: Person, thing: Thing) -> Array:
 	return []
 
 
+## O primeiro objeto deste tipo que ninguém está segurando, ou nulo.
+static func loose(spa: Spa, kind: Thing.Kind) -> Thing:
+	for thing: Thing in spa.things:
+		if thing.kind == kind and thing.place != Thing.Place.HAND:
+			return thing
+	return null
+
+
 ## Se já dá para fazer a tarefa daqui.
 static func is_there(spa: Spa, me: Person, job: Array) -> bool:
 	if job[1] < 0 or FloorGrid.cell_at(me.pos) != job[0]:

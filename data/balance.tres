@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 walk_speed = 4.5
+loaded_speed = 3.5
 grip = 60.0
 wet_grip = 5.0
 dash_speed = 8.0
@@ -14,11 +15,15 @@ reach = 1.0
 hand_reach = 1.3
 fill_seconds = 6.0
 drain_seconds = 3.0
-bath_seconds = 10.0
+service_seconds = PackedFloat32Array(10, 12, 10, 12)
 spill_grace = 2.0
 spill_every = 1.5
 spill_cells = 8
 mop_seconds = 1.5
+logs = 4
+wood_seconds = 45.0
+fire_most = 90.0
+sweep_seconds = 3.0
 towels = 4
 towels_per_room = 2
 wash_seconds = 5.0

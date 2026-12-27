@@ -16,9 +16,10 @@ const NOTHING: Vector2i = Vector2i(Target.NONE, 0)
 const SLACK: float = 0.6
 const PLOTS: int = 6
 ## Salas que já existem como regra; as outras entram com as histórias delas.
-const BUILDABLE: Array[int] = [Room.Kind.BATH]
-## Tarefas que já existem como regra. Lenha entra com a sauna.
-const HIRABLE: Array[int] = [Helper.Task.LAUNDRY, Helper.Task.BATHS, Helper.Task.CLEANING]
+const BUILDABLE: Array[int] = [Room.Kind.BATH, Room.Kind.SAUNA]
+const HIRABLE: Array[int] = [
+	Helper.Task.LAUNDRY, Helper.Task.BATHS, Helper.Task.WOOD, Helper.Task.CLEANING
+]
 const LISTS: PackedStringArray = ["people", "helpers", "things", "rooms", "clients"]
 const PLAIN: PackedStringArray = [
 	"day",
@@ -84,7 +85,7 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 	for plot: int in PLOTS:
 		_porches.append(plan.porch_of(plot))
 		_gears.append(plan.gear_of(plot))
-	rooms.append(Room.new(Room.Kind.BATH, 0))
+	rooms.append(Room.make(Room.Kind.BATH, 0))
 	refresh_grid()
 	for _count: int in balance.towels:
 		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
@@ -94,6 +95,9 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 			counters.append(index)
 	_add_thing(Thing.Kind.SALTS).give(Thing.Place.STATION, counters[0])
 	_add_thing(Thing.Kind.MOP).give(Thing.Place.STATION, counters[1])
+	_add_thing(Thing.Kind.BUCKET).give(Thing.Place.STATION, station_of(Station.Kind.WELL))
+	for _count: int in balance.logs:
+		_add_thing(Thing.Kind.WOOD).give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
 
 
 # Planta
@@ -244,7 +248,12 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 	if verb not in Verb.values() or not Reach.has(self, person, verb, target, SLACK):
 		return false
 	if verb == Verb.USE:
-		return rooms[target.y].use(held, balance)
+		if not rooms[target.y].use(held, balance):
+			return false
+		if held != null and held.kind == Thing.Kind.WOOD:
+			# A lenha queimada volta à pilha, que não acaba.
+			held.give(Thing.Place.STATION, station_of(Station.Kind.WOODPILE))
+		return true
 	match target.x:
 		Target.THING:
 			thing_with(target.y).give(Thing.Place.HAND, id)
@@ -290,16 +299,20 @@ func _leave_room(client: Client) -> void:
 	var room: Room = rooms[client.room]
 	client.pos = FloorGrid.middle(entry_of(room))
 	client.room = -1
-	room.client = 0
-	room.wants_towel = false
-	room.is_used = true
+	room.leave(balance)
 
 
 # Ajudantes
 
 
 func can_hire(task: int) -> bool:
-	return task in HIRABLE and _body_with(-1 - task) == null and money >= balance.hire_price
+	if not task in HIRABLE or _body_with(-1 - task) != null or money < balance.hire_price:
+		return false
+	return task != Helper.Task.WOOD or _has_room(Room.Kind.SAUNA)
+
+
+func _has_room(kind: int) -> bool:
+	return rooms.any(func(room: Room) -> bool: return room.kind == kind)
 
 
 func hire(task: int) -> bool:
@@ -353,7 +366,7 @@ func _step_work(delta: float) -> void:
 	work_left = maxf(0.0, work_left - delta)
 	if work_left > 0.0:
 		return
-	rooms.append(Room.new(work_kind, work_plot))
+	rooms.append(Room.make(work_kind, work_plot))
 	for _count: int in balance.towels_per_room:
 		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
 	work_plot = -1
@@ -415,7 +428,7 @@ func step_world(delta: float) -> void:
 	asks.clear()
 	for helper: Helper in helpers:
 		helper.work(delta, self)
-	_step_mops(delta)
+	_step_labor(delta)
 	_step_things(delta)
 	for room: Room in rooms:
 		for _spill: int in room.step(delta, balance):
@@ -447,10 +460,16 @@ func _wet_near(cell: Vector2i) -> void:
 		worst_spill = maxi(worst_spill, wet.size())
 
 
-func _step_mops(delta: float) -> void:
+## Segurar Usar: o pano no chão molhado, ou o trabalho da sala em frente.
+func _step_labor(delta: float) -> void:
 	for person: Person in people + helpers:
-		var cell: Vector2i = Reach.puddle_of(self, person) if person.use else Vector2i(-1, -1)
+		if not person.use:
+			continue
+		var cell: Vector2i = Reach.puddle_of(self, person)
 		if cell.x < 0:
+			var index: int = Reach.labor_of(self, person)
+			if index >= 0:
+				rooms[index].labor(held_by(person.id), delta)
 			continue
 		wet[cell] -= delta
 		if wet[cell] <= 0.0:
@@ -487,7 +506,7 @@ func _order_for(number: int) -> Array[int]:
 
 
 func _step_client(client: Client, delta: float) -> void:
-	if client.is_waiting() and phase == Phase.OPEN:
+	if _is_losing_patience(client) and phase == Phase.OPEN:
 		client.patience = maxf(0.0, client.patience - delta)
 		if client.patience <= 0.0:
 			_storm_out(client)
@@ -504,17 +523,25 @@ func _step_client(client: Client, delta: float) -> void:
 			if _walk_client(client, entry_of(room), delta):
 				client.phase = Client.Phase.BATHING
 				client.pos = FloorGrid.middle(gear_of(room)[1])
-				client.wait = balance.bath_seconds
+				client.wait = room.seconds(balance)
 				var relief: float = balance.patience * balance.relief
 				client.patience = minf(balance.patience, client.patience + relief)
 		Client.Phase.BATHING:
-			client.wait = maxf(0.0, client.wait - delta)
+			if rooms[client.room].is_working():
+				client.wait = maxf(0.0, client.wait - delta)
 			if client.wait <= 0.0:
 				client.phase = Client.Phase.WANTS_TOWEL
 				rooms[client.room].wants_towel = true
 		Client.Phase.LEAVING:
 			if _walk_client(client, door(), delta):
 				clients.erase(client)
+
+
+## Quem espera, e quem está numa sala que parou.
+func _is_losing_patience(client: Client) -> bool:
+	if client.phase == Client.Phase.BATHING:
+		return not rooms[client.room].is_working()
+	return client.is_waiting()
 
 
 func _walk_client(client: Client, to: Vector2i, delta: float) -> bool:
@@ -594,7 +621,7 @@ func unpack(state: Dictionary, has_people: bool = true) -> bool:
 			return false
 		lists[list] = []
 		for values: Variant in state[list]:
-			var one: Packed = _blank(list)
+			var one: Packed = _blank(list, values)
 			if not values is Array or not one.unpack(values):
 				return false
 			lists[list].append(one)
@@ -615,7 +642,7 @@ func unpack(state: Dictionary, has_people: bool = true) -> bool:
 	return true
 
 
-func _blank(list: String) -> Packed:
+func _blank(list: String, values: Variant) -> Packed:
 	match list:
 		"people":
 			return Person.new()
@@ -624,7 +651,7 @@ func _blank(list: String) -> Packed:
 		"things":
 			return Thing.new()
 		"rooms":
-			return Room.new()
+			return Room.blank(values)
 	return Client.new()
 
 

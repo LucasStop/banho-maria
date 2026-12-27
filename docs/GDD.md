@@ -54,6 +54,11 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 | Máscara de lama | Buscar lama, misturar, aplicar, enxaguar | Lavar a bacia |
 
 - **Banheira (proposta):** Usar abre a torneira, que enche sozinha em 6 s; Usar de novo fecha. Fechar antes da hora guarda a água que já entrou. Os sais só entram com a banheira cheia. Depois do banho, Usar abre o ralo, que esvazia sozinho.
+- **Sauna (proposta):**
+  - A lenha vem de uma pilha que não acaba, no meio do spa. O balde fica na bica, no canto da direita, e já volta cheio.
+  - Cada lenha dá 45 s de fogo, e a sauna guarda até 90 s. A água só vale com o fogo aceso, uma vez por cliente.
+  - Se o fogo apaga com alguém dentro, o serviço para onde estava e a paciência volta a correr. Com lenha nova, ele continua.
+  - Depois do uso, varre-se a cinza segurando Usar por 3 s, sem buscar nada. Dá para largar e voltar.
 - Misturar e massagear pedem ficar no lugar por alguns segundos. Dá para largar e voltar, sem perder o que foi feito (proposta).
 - **Toalha:** limpa, usada, lavada, seca. A quantidade é limitada, então faltar toalha é o engarrafamento de todos os dias (proposta).
 - **Lavanderia (proposta):** toalha usada vai ao tanque (2 lugares), depois ao varal (4 lugares); seca, já conta como limpa e pode ir direto para o cliente ou para a prateleira.
@@ -83,9 +88,9 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
    - **Lavanderia:** leva a toalha usada ao tanque, ao varal e à prateleira. Só pega o que já tem lugar para pôr.
    - **Banheiras:** esvazia, abre a torneira e espera ao lado para fechar. Sais e toalha ficam com quem joga.
    - **Limpeza:** pega o pano, seca o chão e devolve o pano. Se o pano está com alguém, espera.
-   - **Lenha:** entra com a sauna.
+   - **Lenha:** leva lenha para a sauna de fogo mais baixo, sempre que cabe. Só pode ser contratado com uma sauna pronta. Água e cinza ficam com quem joga.
 7. Ajudante anda a 3 m/s, não escorrega e ninguém esbarra nele. Parado 5 s com algo na mão, larga no chão (proposta).
-8. No protótipo, 1, 2 e 3 contratam lavanderia, banheiras e limpeza, sem tela.
+8. No protótipo, 1, 2, 3 e 4 contratam lavanderia, banheiras, lenha e limpeza, sem tela.
 
 ### Dívida
 1. São 5 parcelas (proposta). Paga-se quando quiser, entre os dias, sem prazo nem castigo.
@@ -128,6 +133,8 @@ Todos são proposta e moram em um arquivo de dados.
 | Encher banheira | 6 s; transborda 2 s depois de cheia e molha uma casa a cada 1,5 s, até 8 |
 | Esvaziar banheira | 3 s |
 | Banho | 10 s |
+| Sauna | 12 s; uma lenha dá 45 s de fogo, até 90 s |
+| Varrer a cinza | 3 s |
 | Secar uma casa molhada | 1,5 s |
 | Lavar e secar toalha | 5 s e 8 s |
 | Correr | 8 m/s por 0,25 s, uma vez por segundo |

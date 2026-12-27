@@ -3,9 +3,11 @@ extends RefCounted
 
 ## Lugar fixo da planta que guarda objetos. Não tem estado: o dono fica no objeto.
 
-enum Kind { WASHER, LINE, SHELF, COUNTER }
+enum Kind { WASHER, LINE, SHELF, COUNTER, WOODPILE, WELL }
 
-const LETTERS: Dictionary[String, Kind] = {"W": Kind.WASHER, "V": Kind.LINE, "H": Kind.SHELF}
+const LETTERS: Dictionary[String, Kind] = {
+	"W": Kind.WASHER, "V": Kind.LINE, "H": Kind.SHELF, "L": Kind.WOODPILE, "B": Kind.WELL
+}
 
 var kind: Kind
 var cells: Array[Vector2i]
@@ -32,7 +34,7 @@ func room_for(balance: Balance) -> int:
 			return balance.washer_size
 		Kind.LINE:
 			return balance.line_size
-		Kind.SHELF:
+		Kind.SHELF, Kind.WOODPILE:
 			return 99
 	return 1
 
@@ -45,6 +47,10 @@ func takes(thing: Thing) -> bool:
 			return thing.is_towel(Thing.State.WASHED)
 		Kind.SHELF:
 			return thing.is_towel(Thing.State.CLEAN)
+		Kind.WOODPILE:
+			return thing.kind == Thing.Kind.WOOD
+		Kind.WELL:
+			return thing.kind == Thing.Kind.BUCKET
 	return true
 
 

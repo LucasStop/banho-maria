@@ -65,7 +65,9 @@ O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que 
 
 A sala pela internet (`net/eos.gd`) é achada por um código de 5 letras e números, sem 0, O, 1, I e L. No protótipo, `--online` cria e `--code=` entra. Se a Epic não responder, faltar chave ou o código estiver errado, o jogo diz o motivo e a pessoa segue sozinha. Ao fechar, o jogo espera até 3 s a Epic apagar a sala.
 
-Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
+Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão, pilha de lenha, bica) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
+
+Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd`) e responde às mesmas perguntas: o que falta (`need`), se o serviço anda (`is_working`), o que apertar Usar faz (`use`) e o que segurar Usar faz (`labor`). `Spa` não conhece os tipos. Sala nova entra em `Room.make`, que também refaz a sala certa a partir do estado que chega da rede.
 
 ### Dia (US-01 a US-05)
 1. O dia carrega a lista de clientes, a dificuldade e o número de pessoas.
