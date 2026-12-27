@@ -40,3 +40,10 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `design/brand/fonte/Shrikhand-Regular.ttf` | Shrikhand, Google Fonts | SIL OFL 1.1 | não | nenhuma |
 | `addons/netfox`, `addons/netfox.internals` | Gálffy Tamás e colaboradores | MIT, no `LICENSE` de cada pasta | não | nenhuma |
 | `addons/gdUnit4` | Mike Schulze | MIT, no `LICENSE` da pasta; fora dos builds | não | nenhuma |
+| `art/models/`, `assets/models/` | Claude (IA), por `art/generator/` no Blockbench | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `assets/fonts/Nunito.ttf` | Nunito, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Nunito.txt` | não | nenhuma |
+| `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/` | capturas de `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
+
+`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; o estilo espera a aprovação do Lucas.
