@@ -38,7 +38,9 @@ O terceiro é o parente mais perigoso: a ideia de partida é quase a mesma. Por 
 2. Quer de 1 a 2 serviços, um por vez (proposta).
 3. Tem paciência, que só gasta enquanto espera. Ser atendido devolve metade (proposta).
 4. Satisfeito, paga o preço mais uma gorjeta conforme a paciência que sobrou.
-5. Paciência no fim: sai irritado e não paga. É o único castigo. O spa nunca fecha.
+   - Quem espera vai sozinho para a sala assim que ela fica pronta, por ordem de chegada. A toalha é entregue lá, depois do banho (proposta).
+   - Com dois serviços, cada um é pago na hora, e a pessoa volta à recepção entre um e outro (proposta).
+5. Paciência no fim: sai irritado e não paga. Se já estava na sala, a água fica usada e a toalha não (proposta). É o único castigo. O spa nunca fecha.
 6. Ninguém tem nudez nem piada sobre corpo: cliente usa roupão, touca e roupa de banho antiga.
 
 ### Carregar e preparar
@@ -51,8 +53,11 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 | Massagem | Buscar o óleo certo, massagear, entregar toalha | Trocar o lençol |
 | Máscara de lama | Buscar lama, misturar, aplicar, enxaguar | Lavar a bacia |
 
-- Encher, misturar e massagear pedem ficar no lugar por alguns segundos. Dá para largar e voltar, sem perder o que foi feito (proposta).
+- **Banheira (proposta):** Usar abre a torneira, que enche sozinha em 6 s; Usar de novo fecha. Fechar antes da hora guarda a água que já entrou. Os sais só entram com a banheira cheia. Depois do banho, Usar abre o ralo, que esvazia sozinho.
+- Misturar e massagear pedem ficar no lugar por alguns segundos. Dá para largar e voltar, sem perder o que foi feito (proposta).
 - **Toalha:** limpa, usada, lavada, seca. A quantidade é limitada, então faltar toalha é o engarrafamento de todos os dias (proposta).
+- **Lavanderia (proposta):** toalha usada vai ao tanque (2 lugares), depois ao varal (4 lugares); seca, já conta como limpa e pode ir direto para o cliente ou para a prateleira.
+- **Sais e pano (proposta):** há um pote de sais e um pano, que não acabam. Quem usa leva na mão e precisa largar para pegar outra coisa.
 - **Esquecer ligado:** banheira transborda e molha o chão, que escorrega até alguém secar. Ninguém se machuca (proposta).
 
 ### Obra com o spa aberto
@@ -79,7 +84,7 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 4. **10 dias e ritmo próprio (proposta):** cada parcela só pode ser paga a partir de um certo dia. Quem chega ao dia 10 sem quitar ganha dias extras, com clientes do dia 10, até pagar. O final vem com a última parcela.
 
 ### Fim do dia
-A porta fecha quando o tempo acaba. Quem já está dentro pode ser atendido, sem gastar paciência, por até 60 segundos (proposta). O resultado mostra atendidos, irritados, dinheiro e a melhor confusão do dia.
+A porta fecha quando o tempo acaba. Quem já está dentro pode ser atendido, sem gastar paciência, por até 60 segundos (proposta). Quem ainda não foi atendido depois disso sai e conta como irritado (proposta). O resultado mostra atendidos, irritados, dinheiro e a melhor confusão do dia.
 
 ### Dificuldade
 Escolhida ao abrir o spa; dá para mudar entre dias (proposta). Muda só a paciência e quantos chegam.
@@ -110,7 +115,14 @@ Todos são proposta e moram em um arquivo de dados.
 | Número | Valor inicial |
 |---|---|
 | Velocidade | 4,5 m/s; 3,5 carregando balde ou lenha |
-| Encher banheira | 6 s |
+| Encher banheira | 6 s; transborda 2 s depois de cheia e molha uma casa a cada 1,5 s, até 8 |
+| Esvaziar banheira | 3 s |
+| Banho | 10 s |
+| Secar uma casa molhada | 1,5 s |
+| Lavar e secar toalha | 5 s e 8 s |
+| Correr | 8 m/s por 0,25 s, uma vez por segundo |
+| Andar do cliente | 2,5 m/s |
+| Chegada dos clientes | espalhada do segundo 5 até 60 s antes de fechar |
 | Massagear, misturar lama | 5 s |
 | Toalhas no começo | 4; mais 2 por sala nova |
 | Gorjeta | até 50% do preço, conforme a paciência que sobrou |

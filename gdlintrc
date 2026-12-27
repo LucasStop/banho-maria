@@ -1,1 +1,2 @@
 max-public-methods: 30
+max-returns: 10

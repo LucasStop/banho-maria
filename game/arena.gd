@@ -1,0 +1,243 @@
+class_name Arena
+extends Node3D
+
+## O spa na cena: desenha o estado de `Spa` em blocos e liga as regras ao relógio da
+## rede. Só quem hospeda chama `step_world`.
+
+const NEEDS: Dictionary[Room.Need, String] = {
+	Room.Need.OPEN_TAP: "abrir a torneira",
+	Room.Need.FILLING: "enchendo",
+	Room.Need.CLOSE_TAP: "FECHAR a torneira",
+	Room.Need.SALTS: "pôr os sais",
+	Room.Need.READY: "pronta",
+	Room.Need.BUSY: "em uso",
+	Room.Need.TOWEL: "TOALHA",
+	Room.Need.EMPTY: "esvaziar",
+	Room.Need.DRAINING: "esvaziando",
+}
+const SERVICES: PackedStringArray = ["banheira", "sauna", "massagem", "lama"]
+const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", ""]
+const TOWELS: Array[Color] = [Color.WHITE, Color(0.55, 0.42, 0.3), Color(0.45, 0.65, 0.85)]
+const TOOLS: Dictionary[int, Color] = {
+	Thing.Kind.SALTS: Color(0.85, 0.45, 0.65), Thing.Kind.MOP: Color(0.35, 0.7, 0.55)
+}
+const FLOOR_COLOR: Color = Color(0.62, 0.62, 0.62)
+const SOLID_COLOR: Color = Color(0.42, 0.42, 0.42)
+const WET_COLOR: Color = Color(0.45, 0.68, 0.85)
+const TABLE: float = 0.8
+
+var spa: Spa
+var players: Array[Player] = []
+## Onde escrever por cima do spa. Nulo nos testes.
+var notes: Notes
+
+var _tiles: Dictionary[Vector2i, MeshInstance3D] = {}
+var _things: Dictionary[int, MeshInstance3D] = {}
+var _clients: Dictionary[int, Node3D] = {}
+var _waters: Array[MeshInstance3D] = []
+var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color(1, 0.85, 0.2))
+
+
+func _init(in_spa: Spa) -> void:
+	name = "Arena"
+	spa = in_spa
+	_add_floor()
+	_add_stations()
+	for person: Person in spa.people:
+		var player: Player = Player.new(self, person, players.size())
+		players.append(player)
+		add_child(player)
+	add_child(_mark)
+
+
+func _ready() -> void:
+	NetworkTime.on_tick.connect(_on_tick)
+	NetworkTime.after_tick_loop.connect(_note_places)
+	_draw()
+
+
+func _on_tick(delta: float, _tick: int) -> void:
+	if is_multiplayer_authority():
+		spa.step_world(delta)
+
+
+func _note_places() -> void:
+	for player: Player in players:
+		player.note_place()
+
+
+## O toque vira pedido, com o alvo que estava marcado na tela.
+func ask(player: Player, verb: int) -> void:
+	spa.asks.append([player.person.id, verb, spa.target_of(player.person, verb)])
+
+
+func _process(_delta: float) -> void:
+	for player: Player in players:
+		player.show_at(clampf(NetworkTime.tick_factor, 0.0, 1.0))
+	_draw()
+
+
+func _draw() -> void:
+	_draw_floor()
+	_draw_rooms()
+	_draw_things()
+	_draw_clients()
+	_draw_mark()
+	for station: Station in spa.stations:
+		_say(FloorGrid.middle(station.cells[-1]), 0.9, STATIONS[station.kind], 14)
+
+
+func _say(at: Vector2, height: float, text: String, size: int = 18) -> void:
+	if notes != null:
+		notes.say(Blocks.at(at, height), text, size)
+
+
+func _draw_floor() -> void:
+	for cell: Vector2i in _tiles:
+		var tile: MeshInstance3D = _tiles[cell]
+		var is_open: bool = spa.grid.is_open(cell)
+		var color: Color = FLOOR_COLOR if is_open else SOLID_COLOR
+		Blocks.tint(tile, WET_COLOR if spa.wet.has(cell) else color)
+
+
+func _draw_rooms() -> void:
+	for index: int in spa.rooms.size():
+		if index == _waters.size():
+			_add_room(spa.rooms[index])
+		var room: Room = spa.rooms[index]
+		var middle: Vector2 = FloorGrid.middle(spa.gear_of(room)[1])
+		_say(middle, 1.7, NEEDS[room.need(spa.balance)])
+		var full: float = room.water / spa.balance.fill_seconds
+		_waters[index].scale.y = maxf(0.01, full)
+		_waters[index].position.y = 0.4 * full + 0.1
+
+
+func _draw_things() -> void:
+	var piled: Dictionary[int, int] = {}
+	for thing: Thing in spa.things:
+		if not _things.has(thing.id):
+			_things[thing.id] = Blocks.box(Vector3(0.5, 0.18, 0.4), Color.WHITE)
+			add_child(_things[thing.id])
+		var node: MeshInstance3D = _things[thing.id]
+		var is_towel: bool = thing.kind == Thing.Kind.TOWEL
+		Blocks.tint(node, TOWELS[thing.state] if is_towel else TOOLS[thing.kind])
+		node.position = _place_of(thing, piled)
+
+
+func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
+	match thing.place:
+		Thing.Place.HAND:
+			for player: Player in players:
+				if player.person.id == thing.holder:
+					var ahead: Vector2 = player.person.facing * 0.5
+					return player.position + Blocks.at(ahead, 1.0)
+		Thing.Place.STATION:
+			var order: int = piled.get(thing.holder, 0)
+			piled[thing.holder] = order + 1
+			var cell: Vector2i = spa.stations[thing.holder].cells[0]
+			return Blocks.at(FloorGrid.middle(cell), TABLE + 0.1 + 0.2 * order)
+		Thing.Place.ROOM:
+			var room: Room = spa.rooms[thing.holder]
+			return Blocks.at(FloorGrid.middle(spa.gear_of(room)[2]), 1.0)
+	return Blocks.at(thing.pos, 0.1)
+
+
+func _draw_clients() -> void:
+	for id: int in _clients.keys():
+		if spa.client_with(id) == null:
+			_clients[id].queue_free()
+			_clients.erase(id)
+	for client: Client in spa.clients:
+		if not _clients.has(client.id):
+			_clients[client.id] = _new_client(client)
+		var node: Node3D = _clients[client.id]
+		node.position = Blocks.at(client.pos, 0.3 if client.is_waiting() else 0.0)
+		_say(client.pos, 1.9, _wish_of(client))
+
+
+## O pedido em palavra e a paciência em número: a figura vem com a arte.
+func _wish_of(client: Client) -> String:
+	if client.phase == Client.Phase.LEAVING:
+		return "irritado!" if client.is_angry else "feliz"
+	if client.phase == Client.Phase.WANTS_TOWEL:
+		return "toalha %d" % ceili(client.patience)
+	if client.phase == Client.Phase.WAITING:
+		return "%s %d" % [SERVICES[client.wants[0]], ceili(client.patience)]
+	return ""
+
+
+## O que o botão de pegar ou de usar faria agora, para quem joga neste computador.
+func _draw_mark() -> void:
+	var me: Person = _local()
+	_mark.visible = false
+	if me == null:
+		return
+	var parts: PackedStringArray = []
+	for verb: int in [Spa.Verb.GRAB, Spa.Verb.USE]:
+		var target: Vector2i = spa.target_of(me, verb)
+		if target.x in [Spa.Target.NONE, Spa.Target.FLOOR]:
+			continue
+		parts.append("E" if verb == Spa.Verb.GRAB else "Espaço")
+		_mark.visible = true
+		var height: float = 0.05 if target.x == Spa.Target.THING else 1.3
+		_mark.position = Blocks.at(spa.spot_of(target, me), height)
+	if spa.puddle_of(me).x >= 0:
+		parts.append("segurar Espaço")
+	_say(me.pos, 1.8, " / ".join(parts), 16)
+
+
+func _local() -> Person:
+	for player: Player in players:
+		if player.input.is_multiplayer_authority():
+			return player.person
+	return null
+
+
+func _add_floor() -> void:
+	for y: int in spa.plan.size().y:
+		for x: int in spa.plan.size().x:
+			var cell: Vector2i = Vector2i(x, y)
+			var tile: MeshInstance3D = Blocks.box(
+				Vector3(FloorGrid.CELL - 0.04, 0.1, FloorGrid.CELL - 0.04), FLOOR_COLOR
+			)
+			tile.position = Blocks.at(FloorGrid.middle(cell), -0.05)
+			_tiles[cell] = tile
+			add_child(tile)
+
+
+func _add_stations() -> void:
+	for station: Station in spa.stations:
+		for cell: Vector2i in station.cells:
+			var block: MeshInstance3D = Blocks.box(
+				Vector3(1.4, TABLE, 1.4), Color(0.75, 0.75, 0.75)
+			)
+			block.position = Blocks.at(FloorGrid.middle(cell), TABLE / 2.0)
+			add_child(block)
+	for cell: Vector2i in spa.plan.cells_of("R"):
+		var seat: MeshInstance3D = Blocks.box(Vector3(1.4, 0.3, 1.0), Color(0.55, 0.5, 0.62))
+		seat.position = Blocks.at(FloorGrid.middle(cell), 0.15)
+		add_child(seat)
+
+
+func _add_room(room: Room) -> void:
+	var middle: Vector2 = FloorGrid.middle(spa.gear_of(room)[1])
+	var tub: MeshInstance3D = Blocks.box(Vector3(4.3, 0.5, 1.4), Color(0.85, 0.85, 0.85))
+	tub.position = Blocks.at(middle, 0.25)
+	add_child(tub)
+	var water: MeshInstance3D = Blocks.box(Vector3(3.8, 0.8, 1.0), WET_COLOR)
+	water.position = Blocks.at(middle)
+	add_child(water)
+	_waters.append(water)
+
+
+func _new_client(client: Client) -> Node3D:
+	var node: Node3D = Node3D.new()
+	var body: CylinderMesh = CylinderMesh.new()
+	body.top_radius = 0.2
+	body.bottom_radius = 0.35
+	body.height = 1.3
+	var trunk: MeshInstance3D = Blocks.paint(body, Color.from_hsv(client.id * 0.17, 0.25, 0.7))
+	trunk.position.y = 0.65
+	node.add_child(trunk)
+	add_child(node)
+	return node
