@@ -48,20 +48,22 @@ func open(in_arena: Arena) -> void:
 
 
 func ask(verb: int, target: Vector2i) -> void:
+	var id: int = multiplayer.get_unique_id()
+	var held: int = Thing.number_of(arena.spa.held_by(id))
 	if multiplayer.is_server():
-		arena.spa.asks.append([multiplayer.get_unique_id(), verb, target])
+		arena.spa.asks.append([id, verb, target, held])
 	else:
-		_ask.rpc_id(1, verb, target)
+		_ask.rpc_id(1, verb, target, held)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _ask(verb: int, target: Vector2i) -> void:
+func _ask(verb: int, target: Vector2i, held: int) -> void:
 	var id: int = multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or arena == null or arena.spa.person_with(id) == null:
 		return
 	var mine: int = _early.filter(func(one: Array) -> bool: return one[0] == id).size()
 	if mine < MOST_ASKS:
-		_early.append([id, verb, target])
+		_early.append([id, verb, target, held])
 
 
 ## Depois da volta do relógio, quem pediu já andou até onde pediu.

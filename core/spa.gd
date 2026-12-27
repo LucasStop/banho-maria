@@ -69,7 +69,8 @@ var work_is_up: bool = false
 ## Segundos que faltam para cada pessoa entrar, da próxima para a última.
 var arrivals: Array[float] = []
 
-## Pedidos desde o último passo: [pessoa, verbo, alvo]. Só valem em quem hospeda.
+## Pedidos desde o último passo: [pessoa, verbo, alvo] e, vindo de um botão, o número do
+## que ela via na mão. Só valem em quem hospeda.
 var asks: Array[Array] = []
 
 var _porches: Array[Array] = []
@@ -175,6 +176,14 @@ func client_with(id: int) -> Client:
 		if client.id == id:
 			return client
 	return null
+
+
+## Com atraso, quem aperta duas vezes ainda não viu a mão mudar, e o segundo toque
+## devolveria o que o primeiro pegou.
+func _is_stale(ask: Array) -> bool:
+	if ask.size() < 4 or not ask[1] in [Verb.GRAB, Verb.USE]:
+		return false
+	return Thing.number_of(held_by(ask[0])) != ask[3]
 
 
 func held_by(person_id: int) -> Thing:
@@ -401,7 +410,8 @@ func step_person(person: Person, delta: float) -> void:
 
 func step_world(delta: float) -> void:
 	for ask: Array in asks:
-		act(ask[0], ask[1], ask[2])
+		if not _is_stale(ask):
+			act(ask[0], ask[1], ask[2])
 	asks.clear()
 	for helper: Helper in helpers:
 		helper.work(delta, self)

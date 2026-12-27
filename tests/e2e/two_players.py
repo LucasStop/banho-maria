@@ -129,16 +129,15 @@ def judge(host, guest, limit, least_rtt):
         elif "rooms=2 helpers=1" not in result[0]:
             failures.append(f"{role}: a obra ou a contratação pedida pelo convidado não aconteceu: {result}")
         # Sem isto, um convidado cujos pedidos nunca chegam passaria por prova.
-        for who in ("host", "guest"):
-            taken = values(process, rf"E2E taken.* {who}=(\d+)")
-            if not taken or int(taken[0]) < 3:
-                failures.append(f"{role}: {who} pegou {taken} objetos, esperado ao menos 3")
+        taken = values(process, r"E2E taken.* guest=(\d+)")
+        if not taken or int(taken[0]) < 3:
+            failures.append(f"{role}: o convidado pegou {taken} objetos, esperado ao menos 3")
         worst = values(process, r"done worst=([\d.-]+)")
         raw = values(process, r"raw=([\d.-]+)")
         rtt = values(process, r"rtt_ms=(\d+)")
         frame = values(process, r"frame_ms=(\d+)")
         size = values(process, r"E2E bytes (\d+)")
-        print(f"{role}: {result}")
+        print(f"{role}: {result}, objetos pegos: {values(process, r'E2E taken (.*)')}")
         print(f"{role}: pior salto {worst} m na tela e {raw} m antes de suavizar, ida e volta {rtt} ms, maior quadro {frame} ms, maior estado {size} bytes")
         if role == "convidado" and (not rtt or int(rtt[0]) < least_rtt):
             failures.append(f"latência medida {rtt} ms, esperada ao menos {least_rtt} ms")

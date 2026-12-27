@@ -28,8 +28,8 @@ Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100
 |---|---|
 | Dia 1 inteiro | terminou, 8 atendidos e 0 irritados, com o mesmo dinheiro e os mesmos objetos nos dois lados |
 | Objeto duplicado ou perdido | nenhum; conferido a cada passo nos dois lados |
-| Pior salto na tela | 0,17 m (0,43 m antes de suavizar) |
-| Maior estado enviado | 468 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
+| Pior salto na tela | 0,20 m (0,44 m antes de suavizar) |
+| Maior estado enviado | 515 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
 | Quem hospeda cai | o convidado vê o aviso em até 5 s |
 
 O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. O teste também leva uma obra e uma contratação pedidas pelo convidado com o dia aberto. Ainda não testado: três e quatro jogadores, e redes diferentes.

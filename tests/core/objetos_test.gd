@@ -62,6 +62,19 @@ func test_two_people_at_once_the_first_keeps_it() -> void:
 	assert_object(spa.held_by(1)).is_null()
 
 
+## Com atraso, o segundo toque sai antes de a mão mudar na tela.
+func test_pressing_twice_does_not_put_it_back() -> void:
+	var mop: Thing = Bench.thing(spa, Thing.Kind.MOP)
+	var counter: Vector2i = Vector2i(Spa.Target.STATION, mop.holder)
+	Bench.put(spa, 1, spa.stations[mop.holder].cells[0] + Vector2i.UP)
+	spa.asks = [[1, Spa.Verb.GRAB, counter, 0], [1, Spa.Verb.GRAB, counter, 0]]
+	spa.step(Bench.STEP)
+	assert_object(spa.held_by(1)).is_same(mop)
+	spa.asks = [[1, Spa.Verb.GRAB, counter, mop.id]]
+	spa.step(Bench.STEP)
+	assert_object(spa.held_by(1)).is_null()
+
+
 func test_a_counter_holds_one_thing() -> void:
 	var counter: int = Bench.thing(spa, Thing.Kind.MOP).holder
 	Bench.put(spa, 1, Vector2i(6, 5))
