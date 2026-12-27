@@ -1,8 +1,8 @@
 class_name Main
 extends Node
 
-## Cena principal. No protótipo o spa abre direto, sem menu: o dia começa sozinho e
-## Enter abre o seguinte.
+## Cena principal. No protótipo o spa abre direto, sem menu: o dia começa sozinho,
+## Enter abre o seguinte e 1, 2 e 3 contratam.
 
 var arena: Arena
 var view: PixelView = PixelView.new()
@@ -31,6 +31,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key.pressed and key.keycode == KEY_ENTER and arena.spa.phase == Spa.Phase.DONE:
 		arena.spa.start_day(arena.spa.day + 1)
+	var order: int = key.keycode - KEY_1
+	if key.pressed and not key.echo and order >= 0 and order < Spa.HIRABLE.size():
+		arena.hire(Spa.HIRABLE[order])
 
 
 func play_alone() -> void:
@@ -38,6 +41,8 @@ func play_alone() -> void:
 		arena.free()
 	var spa: Spa = Spa.new(load("res://data/balance.tres"), load("res://data/plan.tres"))
 	spa.add_person(1)
+	# Sozinho já começa com um ajudante, na lavanderia (GDD, seção 3).
+	spa.add_helper(Helper.Task.LAUNDRY)
 	spa.start_day(1)
 	arena = Arena.new(spa)
 	arena.notes = _notes

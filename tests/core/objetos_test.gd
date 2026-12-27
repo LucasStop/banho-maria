@@ -18,7 +18,7 @@ func before_test() -> void:
 
 
 func test_grabs_what_is_near() -> void:
-	assert_vector(spa.target_of(spa.people[0], Spa.Verb.GRAB)).is_equal(_jar_target())
+	assert_vector(Reach.target_of(spa, spa.people[0], Spa.Verb.GRAB)).is_equal(_jar_target())
 	assert_bool(spa.act(1, Spa.Verb.GRAB, _jar_target())).is_true()
 	assert_object(spa.held_by(1)).is_same(jar)
 
@@ -45,7 +45,7 @@ func test_hands_over_to_a_colleague_with_a_free_hand() -> void:
 	spa.people[1].pos.x -= 0.6
 	spa.act(1, Spa.Verb.GRAB, _jar_target())
 	var friend: Vector2i = Vector2i(Spa.Target.PERSON, 2)
-	assert_vector(spa.target_of(spa.people[0], Spa.Verb.GRAB)).is_equal(friend)
+	assert_vector(Reach.target_of(spa, spa.people[0], Spa.Verb.GRAB)).is_equal(friend)
 	Bench.thing(spa, Thing.Kind.MOP).give(Thing.Place.HAND, 2)
 	assert_bool(spa.act(1, Spa.Verb.GRAB, friend)).is_false()
 	Bench.thing(spa, Thing.Kind.MOP).drop(FloorGrid.middle(CORRIDOR))

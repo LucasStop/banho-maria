@@ -6,6 +6,8 @@ extends Resource
 ## R recepção, D porta, `.` corredor e `#` parede.
 
 @export var rows: PackedStringArray
+## Onde cada ajudante espera, na ordem de `Helper.Task`. Nunca em frente a um terreno.
+@export var homes: Array[Vector2i]
 
 
 func size() -> Vector2i:
