@@ -574,9 +574,12 @@ func pack() -> Dictionary:
 
 ## Só para estado que veio de `pack`, aqui ou em quem hospeda. Devolve falso, sem
 ## mexer em nada, se algo não tiver a forma esperada.
-func unpack(state: Dictionary) -> bool:
+## `has_people` falso é o estado da rede, onde o andar das pessoas vai à parte.
+func unpack(state: Dictionary, has_people: bool = true) -> bool:
 	var lists: Dictionary[String, Array] = {}
 	for list: String in LISTS:
+		if list == "people" and not has_people:
+			continue
 		if not state.get(list) is Array:
 			return false
 		lists[list] = []

@@ -1,0 +1,180 @@
+extends Node
+
+## Joga uma instância do `two_players.py`: abre `main.gd` com um robô no lugar da
+## pessoa, mede saltos, confere os objetos a cada estado e imprime em linhas `E2E` o
+## que o script compara no fim do dia.
+## `--e2e-seconds=N`, em quem hospeda, troca o dia 1 por um curto.
+## `--e2e-jump`, em quem hospeda, leva o convidado até o balcão de uma vez, 3 m ou
+## mais, para provar que o medidor pega.
+
+## Depois do fim do dia, tempo para o último estado chegar a todos.
+const SETTLE: float = 1.5
+## Um dia inteiro tem 5 minutos, mais 1 de prazo.
+const LIMIT: float = 420.0
+
+var _main: Main
+var _arena: Arena
+var _worker: Worker
+var _meter: JumpMeter = JumpMeter.new()
+## Mede o estado antes da suavização: quanto a rede corrigiu de verdade.
+var _raw: JumpMeter = JumpMeter.new()
+var _age: float = 0.0
+var _over_for: float = 0.0
+var _alone_for: float = 0.0
+var _is_done: bool = false
+## Maior intervalo entre quadros, para saber se um salto veio de travada da máquina.
+var _frame_usec: int = 0
+var _last_usec: int = 0
+var _ticks: int = 0
+## Quantas vezes cada um pegou algo, e quanto passou de mão para o piso.
+var _taken: Dictionary[int, int] = {}
+var _holding: Dictionary[int, int] = {}
+var _wrong: String = ""
+var _is_alone: bool = false
+var _guest: int = 0
+var _jump_at: int = -1
+
+
+func _ready() -> void:
+	_main = load("res://game/main.tscn").instantiate()
+	add_child(_main)
+	# Depois de tudo: a medida é feita no que já foi desenhado.
+	process_priority = 1000
+	Engine.max_fps = 60
+	_raw.drawn = false
+	if _main.session == null:
+		print("E2E FAIL sem sala")
+		get_tree().quit(1)
+		return
+	_main.session.ended.connect(_on_ended)
+	NetworkTime.before_tick_loop.connect(_play)
+	NetworkTime.on_tick.connect(_check)
+	if OS.get_cmdline_user_args().has("--e2e-jump"):
+		NetworkRollback.after_process_tick.connect(_inject_jump)
+	print("E2E up")
+
+
+func _on_ended(reason: Session.Reason) -> void:
+	print("E2E ended ", Session.Reason.keys()[reason])
+	print("E2E notice ", _main.notice)
+	if not _is_done:
+		get_tree().quit(1)
+	# O dia sozinho que começa agora não é o que se mede.
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	if _is_done:
+		# Quem hospeda sai por último: quem ficasse sem a sala falharia.
+		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
+		if not multiplayer.is_server() or _alone_for > 1.0:
+			_main.session.leave()
+			get_tree().quit()
+		return
+	if _age > LIMIT:
+		print("E2E FAIL tempo estourado")
+		get_tree().quit(1)
+		return
+	if _main.arena == null:
+		return
+	if _arena == null:
+		_enter()
+	_watch()
+	if _arena.spa.phase == Spa.Phase.DONE:
+		_over_for += delta
+		if _over_for > SETTLE:
+			_finish()
+
+
+func _enter() -> void:
+	_arena = _main.arena
+	var id: int = multiplayer.get_unique_id()
+	for player: Player in _arena.players:
+		if player.person.id == id:
+			NetworkTime.before_tick_loop.disconnect(player.input.gather)
+	_worker = Worker.new(_arena.spa, id)
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--e2e-seconds="):
+			Bench.short_day(_arena.spa, argument.get_slice("=", 1).to_float())
+	_guest = _arena.spa.people[1].id
+	print("E2E day players=%d" % _arena.players.size())
+
+
+func _watch() -> void:
+	var now: int = Time.get_ticks_usec()
+	if _last_usec > 0:
+		_frame_usec = maxi(_frame_usec, now - _last_usec)
+		var elapsed: float = (now - _last_usec) / 1e6
+		_meter.sample(_arena, elapsed)
+		_raw.sample(_arena, elapsed)
+	_last_usec = now
+	for jump: String in _meter.jumps:
+		print("E2E JUMP aos %.2f s: %s" % [_age, jump])
+	_meter.jumps.clear()
+
+
+func _play() -> void:
+	if _arena == null or _is_done or _arena != _main.arena:
+		return
+	var plan: Array = _worker.think()
+	var me: Player = null
+	for player: Player in _arena.players:
+		if player.person.id == _worker.id:
+			me = player
+	me.input.move = plan[0]
+	me.input.use = plan[3]
+	# Corre de vez em quando, que é quando a previsão mais erra.
+	me.input.dash = _ticks % 90 < 3
+	# Um toque a cada 0,2 s, como gente, enquanto a resposta não chega.
+	if plan[1] >= 0 and _ticks % 6 == 0:
+		_main.link.ask(plan[1], plan[2])
+
+
+## Em todo passo, dos dois lados: nenhum objeto repetido, perdido ou sem dono.
+func _check(_delta: float, _tick: int) -> void:
+	if _arena == null or _arena != _main.arena or _is_done:
+		return
+	_ticks += 1
+	if not _is_alone and _arena.spa.people.size() == 1:
+		_is_alone = true
+		print("E2E alone")
+	var spa: Spa = _arena.spa
+	var wrong: String = spa.problem()
+	if wrong != "" and wrong != _wrong:
+		print("E2E FAIL ", wrong)
+	_wrong = wrong
+	for person: Person in spa.people:
+		var held: Thing = spa.held_by(person.id)
+		var number: int = held.id if held != null else 0
+		if number != 0 and number != _holding.get(person.id, 0):
+			_taken[person.id] = _taken.get(person.id, 0) + 1
+		_holding[person.id] = number
+
+
+## Dentro da repetição da rede, e sempre no mesmo passo: fora dela, o lugar seria
+## desfeito antes de alguém ver.
+func _inject_jump(tick: int) -> void:
+	if _arena == null or _arena != _main.arena or _arena.spa.people.size() < 2:
+		return
+	var guest: Person = _arena.spa.people[1]
+	var desk: Vector2 = FloorGrid.middle(_arena.spa.desk())
+	if _jump_at < 0 and _ticks > 150 and guest.pos.distance_to(desk) > 3.0:
+		_jump_at = tick
+	if tick == _jump_at:
+		guest.pos = desk
+
+
+func _finish() -> void:
+	_is_done = true
+	var spa: Spa = _arena.spa
+	var kept: Array = spa.things.map(
+		func(one: Thing) -> Array: return [one.id, one.kind, one.state, one.place, one.holder]
+	)
+	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
+	var result: Array = [spa.served, spa.angry, spa.money, hash(kept)]
+	print("E2E result served=%d angry=%d money=%d things=%d" % result)
+	print("E2E taken host=%d guest=%d" % [_taken.get(1, 0), _taken.get(_guest, 0)])
+	print("E2E bytes %d" % _main.link.worst_bytes)
+	var facts: Array = [_meter.worst, _raw.worst, rtt, floori(_frame_usec / 1000.0)]
+	print("E2E done worst=%.3f raw=%.3f rtt_ms=%d frame_ms=%d" % facts)

@@ -56,10 +56,12 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 | Dado | Quem calcula | O que trafega |
 |---|---|---|
 | Movimento do próprio primo | Cada um prevê o seu; quem hospeda corrige | Comandos e posição |
-| Pegar, largar, entregar, usar | Quem hospeda, em ordem de chegada | Pedido e resultado; a mão mostra o objeto na hora e devolve se for negado |
-| Clientes, funcionários, salas, obra | Quem hospeda, com `core/` | Estado, 10 vezes por segundo, e mudança importante em mensagem confiável |
-| Dinheiro, dia, parcelas | Quem hospeda, com `core/` | Mensagem confiável |
+| Pegar, largar, entregar, usar | Quem hospeda, em ordem de chegada | Pedido em mensagem confiável, com verbo e alvo; o resultado volta no estado seguinte |
+| Clientes, funcionários, salas, obra | Quem hospeda, com `core/` | Estado inteiro, comprimido, 10 vezes por segundo |
+| Dinheiro, dia, parcelas | Quem hospeda, com `core/` | No mesmo estado |
 | Vapor, poeira, som | Cada computador | Nada |
+
+O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
 
 Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
 

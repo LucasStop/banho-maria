@@ -58,9 +58,12 @@ func simulate(delta: float) -> void:
 	arena.spa.step_person(person, delta)
 
 
-func note_place() -> void:
+func note_place(seconds: float) -> void:
 	_before = _now
-	_now = person.pos
+	var speed: float = arena.spa.balance.walk_speed
+	if person.dash_for > 0.0 or person.speed.length() > speed:
+		speed = arena.spa.balance.dash_speed
+	_now = Arena.ease_to(_now, person.pos, speed * seconds)
 
 
 func show_at(fraction: float) -> void:

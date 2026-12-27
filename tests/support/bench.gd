@@ -21,6 +21,7 @@ static func short_day(spa_in: Spa, seconds: float) -> void:
 	spa_in.balance.minutes = [seconds / 60.0]
 	spa_in.balance.clients = [2]
 	spa_in.balance.last_arrival = seconds * 0.6
+	spa_in.balance.overtime = seconds * 0.6
 	spa_in.start_day(1)
 
 
