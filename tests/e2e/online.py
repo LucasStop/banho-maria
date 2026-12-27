@@ -97,7 +97,7 @@ def cross(first, second, limit, relay, *extra):
     two_players.STARTED.append(host)
     guest = second(f"--code={code_of(host)}", *relay)
     two_players.STARTED.append(guest)
-    failures, jumps = judge(host, guest, limit, 0)
+    failures, jumps = judge(host, [guest], limit, 0)
     for line in jumps:
         print("SALTO:", line)
     return failures
