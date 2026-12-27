@@ -42,6 +42,12 @@ extends Resource
 ## Na ordem de `Room.Kind`.
 @export var prices: PackedInt32Array
 
+@export_group("Ajudante")
+@export var hire_price: int
+@export var helper_speed: float
+## Parado com algo na mão por este tempo, larga.
+@export var helper_hold: float
+
 @export_group("Obra")
 ## Na ordem de `Room.Kind`.
 @export var build_prices: PackedInt32Array

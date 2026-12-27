@@ -6,19 +6,20 @@ extends RefCounted
 ## em quem hospeda.
 
 enum Phase { OPEN, CLOSING, DONE }
-## `BUILD` leva no alvo o tipo da sala e o terreno.
-enum Verb { GRAB, USE, BUILD }
+## `BUILD` leva no alvo o tipo da sala e o terreno; `HIRE`, a tarefa.
+enum Verb { GRAB, USE, BUILD, HIRE }
 ## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala ou da pessoa.
 enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR }
 
 const NOTHING: Vector2i = Vector2i(Target.NONE, 0)
-## Quanto olhar para um alvo vale, em metros, na escolha do mais perto.
-const LOOK: float = 0.6
 ## Folga do alcance para pedido que veio pela rede, onde a posição já é outra.
 const SLACK: float = 0.6
 const PLOTS: int = 6
 ## Salas que já existem como regra; as outras entram com as histórias delas.
 const BUILDABLE: Array[int] = [Room.Kind.BATH]
+## Tarefas que já existem como regra. Lenha entra com a sauna.
+const HIRABLE: Array[int] = [Helper.Task.LAUNDRY, Helper.Task.BATHS, Helper.Task.CLEANING]
+const LISTS: PackedStringArray = ["people", "helpers", "things", "rooms", "clients"]
 const PLAIN: PackedStringArray = [
 	"day",
 	"phase",
@@ -42,6 +43,7 @@ var grid: FloorGrid
 var stations: Array[Station] = []
 
 var people: Array[Person] = []
+var helpers: Array[Helper] = []
 var things: Array[Thing] = []
 var rooms: Array[Room] = []
 var clients: Array[Client] = []
@@ -84,7 +86,7 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 	rooms.append(Room.new(Room.Kind.BATH, 0))
 	refresh_grid()
 	for _count: int in balance.towels:
-		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, _station_of(Station.Kind.SHELF))
+		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
 	var counters: Array[int] = []
 	for index: int in stations.size():
 		if stations[index].kind == Station.Kind.COUNTER:
@@ -153,6 +155,14 @@ func person_with(id: int) -> Person:
 	return null
 
 
+## Pessoa ou ajudante.
+func _body_with(id: int) -> Person:
+	for helper: Helper in helpers:
+		if helper.id == id:
+			return helper
+	return person_with(id)
+
+
 func thing_with(id: int) -> Thing:
 	for thing: Thing in things:
 		if thing.id == id:
@@ -168,121 +178,38 @@ func client_with(id: int) -> Client:
 
 
 func held_by(person_id: int) -> Thing:
-	return _first_in(Thing.Place.HAND, person_id)
+	return first_in(Thing.Place.HAND, person_id)
 
 
 func things_in(place: Thing.Place, holder: int) -> Array[Thing]:
 	return things.filter(func(thing: Thing) -> bool: return thing.is_in(place, holder))
 
 
-func _first_in(place: Thing.Place, holder: int) -> Thing:
+func first_in(place: Thing.Place, holder: int) -> Thing:
 	for thing: Thing in things:
 		if thing.is_in(place, holder):
 			return thing
 	return null
 
 
-# Alvos
-
-
-## O alvo que o botão usaria agora, ou `NOTHING`.
-func target_of(person: Person, verb: Verb) -> Vector2i:
-	var best: Vector2i = NOTHING
-	var best_score: float = INF
-	for target: Vector2i in _targets(person, verb, 0.0):
-		var way: Vector2 = spot_of(target, person) - person.pos
-		var score: float = way.length() - LOOK * person.facing.dot(way.normalized())
-		if score < best_score:
-			best = target
-			best_score = score
-	if best == NOTHING and verb == Verb.GRAB and held_by(person.id) != null:
-		return Vector2i(Target.FLOOR, 0)
-	return best
-
-
-## Onde desenhar o destaque de um alvo.
-func spot_of(target: Vector2i, person: Person) -> Vector2:
-	match target.x:
-		Target.THING:
-			return thing_with(target.y).pos
-		Target.PERSON:
-			return person_with(target.y).pos
-		Target.STATION:
-			return _closest(person.pos, stations[target.y].cells)
-		Target.ROOM:
-			return _closest(person.pos, gear_of(rooms[target.y]))
-	return person.pos
-
-
-func _closest(at: Vector2, cells: Array) -> Vector2:
-	var best: Vector2i = cells[0]
-	for cell: Vector2i in cells:
-		if FloorGrid.gap(at, cell) < FloorGrid.gap(at, best):
-			best = cell
-	return FloorGrid.middle(best)
-
-
-func _is_by(at: Vector2, cells: Array, slack: float) -> bool:
-	return cells.any(
-		func(cell: Vector2i) -> bool: return FloorGrid.gap(at, cell) <= balance.reach + slack
-	)
-
-
-func _targets(person: Person, verb: Verb, slack: float) -> Array[Vector2i]:
-	var found: Array[Vector2i] = []
-	var held: Thing = held_by(person.id)
-	for index: int in rooms.size():
-		if not _is_by(person.pos, gear_of(rooms[index]), slack):
-			continue
-		if _room_answers(index, held, verb):
-			found.append(Vector2i(Target.ROOM, index))
-	if verb == Verb.USE:
-		return found
-	for index: int in stations.size():
-		if not _is_by(person.pos, stations[index].cells, slack):
-			continue
-		if _ready_at(index) != null if held == null else _has_place(index, held):
-			found.append(Vector2i(Target.STATION, index))
-	var arm: float = balance.hand_reach + slack
-	if held == null:
-		for thing: Thing in things_in(Thing.Place.FLOOR, 0):
-			if thing.pos.distance_to(person.pos) <= arm:
-				found.append(Vector2i(Target.THING, thing.id))
-		return found
-	for other: Person in people:
-		var is_near: bool = other.pos.distance_to(person.pos) <= arm
-		if other != person and is_near and held_by(other.id) == null:
-			found.append(Vector2i(Target.PERSON, other.id))
-	return found
-
-
-func _room_answers(index: int, held: Thing, verb: Verb) -> bool:
-	var room: Room = rooms[index]
-	if verb == Verb.USE:
-		# Uma cópia responde, sem mexer na sala.
-		var trial: Room = Room.new()
-		trial.unpack(room.pack())
-		return trial.use(held, balance)
-	if held == null:
-		return _first_in(Thing.Place.ROOM, index) != null
-	return room.wants_towel and held.is_towel(Thing.State.CLEAN)
+# Postos
 
 
 ## O que dá para tirar de um posto agora.
-func _ready_at(index: int) -> Thing:
+func ready_at(index: int) -> Thing:
 	for thing: Thing in things_in(Thing.Place.STATION, index):
 		if thing.wait <= 0.0:
 			return thing
 	return null
 
 
-func _has_place(index: int, thing: Thing) -> bool:
+func has_place(index: int, thing: Thing) -> bool:
 	var station: Station = stations[index]
 	var count: int = things_in(Thing.Place.STATION, index).size()
 	return station.takes(thing) and count < station.room_for(balance)
 
 
-func _station_of(kind: Station.Kind) -> int:
+func station_of(kind: Station.Kind) -> int:
 	return stations.find_custom(func(one: Station) -> bool: return one.kind == kind)
 
 
@@ -291,11 +218,13 @@ func _station_of(kind: Station.Kind) -> int:
 
 ## Faz o pedido se ainda valer: quem chegou primeiro fica com o objeto.
 func act(id: int, verb: int, target: Vector2i) -> bool:
-	var person: Person = person_with(id)
+	var person: Person = _body_with(id)
 	if person == null:
 		return false
 	if verb == Verb.BUILD:
 		return start_work(target.x, target.y)
+	if verb == Verb.HIRE:
+		return hire(target.y)
 	var held: Thing = held_by(id)
 	if verb == Verb.GRAB and target.x == Target.FLOOR:
 		if held == null:
@@ -303,7 +232,7 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 		var ahead: Vector2 = person.pos + person.facing * 0.5
 		held.drop(ahead if grid.is_open(FloorGrid.cell_at(ahead)) else person.pos)
 		return true
-	if verb not in Verb.values() or not target in _targets(person, verb, SLACK):
+	if verb not in Verb.values() or not Reach.has(self, person, verb, target, SLACK):
 		return false
 	if verb == Verb.USE:
 		return rooms[target.y].use(held, balance)
@@ -316,7 +245,7 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 			_trade_with_station(id, held, target.y)
 		Target.ROOM:
 			if held == null:
-				_first_in(Thing.Place.ROOM, target.y).give(Thing.Place.HAND, id)
+				first_in(Thing.Place.ROOM, target.y).give(Thing.Place.HAND, id)
 			else:
 				_deliver_towel(held, target.y)
 	return true
@@ -324,7 +253,7 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 
 func _trade_with_station(id: int, held: Thing, index: int) -> void:
 	if held == null:
-		_ready_at(index).give(Thing.Place.HAND, id)
+		ready_at(index).give(Thing.Place.HAND, id)
 		return
 	held.give(Thing.Place.STATION, index)
 	held.wait = stations[index].time_for(balance)
@@ -357,6 +286,27 @@ func _leave_room(client: Client) -> void:
 	room.is_used = true
 
 
+# Ajudantes
+
+
+func can_hire(task: int) -> bool:
+	return task in HIRABLE and _body_with(-1 - task) == null and money >= balance.hire_price
+
+
+func hire(task: int) -> bool:
+	if not can_hire(task):
+		return false
+	money -= balance.hire_price
+	add_helper(task)
+	return true
+
+
+func add_helper(task: int) -> void:
+	var helper: Helper = Helper.new(task)
+	helper.pos = FloorGrid.middle(plan.homes[task])
+	helpers.append(helper)
+
+
 # Obra
 
 
@@ -384,18 +334,6 @@ func start_work(kind: int, plot: int) -> bool:
 	return true
 
 
-## O terreno vazio mais perto da pessoa, ou -1.
-func plot_near(person: Person) -> int:
-	var best: int = -1
-	var best_gap: float = INF
-	for plot: int in PLOTS:
-		var gap: float = person.pos.distance_to(FloorGrid.middle(plan.front_of(plot)))
-		if is_free(plot) and gap < best_gap:
-			best = plot
-			best_gap = gap
-	return best
-
-
 func _step_work(delta: float) -> void:
 	if work_plot < 0 or phase != Phase.OPEN:
 		return
@@ -408,14 +346,14 @@ func _step_work(delta: float) -> void:
 		return
 	rooms.append(Room.new(work_kind, work_plot))
 	for _count: int in balance.towels_per_room:
-		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, _station_of(Station.Kind.SHELF))
+		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, station_of(Station.Kind.SHELF))
 	work_plot = -1
 	work_is_up = false
 	refresh_grid()
 
 
 func _is_occupied(cell: Vector2i) -> bool:
-	for one: Packed in people + clients:
+	for one: Packed in people + clients + helpers:
 		if FloorGrid.gap(one.get("pos"), cell) < Person.HALF:
 			return true
 	return false
@@ -465,6 +403,8 @@ func step_world(delta: float) -> void:
 	for ask: Array in asks:
 		act(ask[0], ask[1], ask[2])
 	asks.clear()
+	for helper: Helper in helpers:
+		helper.work(delta, self)
 	_step_mops(delta)
 	_step_things(delta)
 	for room: Room in rooms:
@@ -497,22 +437,9 @@ func _wet_near(cell: Vector2i) -> void:
 		worst_spill = maxi(worst_spill, wet.size())
 
 
-## A casa molhada que a pessoa secaria agora, ou (-1, -1).
-func puddle_of(person: Person) -> Vector2i:
-	var held: Thing = held_by(person.id)
-	var best: Vector2i = Vector2i(-1, -1)
-	if held == null or held.kind != Thing.Kind.MOP:
-		return best
-	for cell: Vector2i in wet:
-		var gap: float = FloorGrid.gap(person.pos, cell)
-		if gap <= balance.reach and (best.x < 0 or gap < FloorGrid.gap(person.pos, best)):
-			best = cell
-	return best
-
-
 func _step_mops(delta: float) -> void:
-	for person: Person in people:
-		var cell: Vector2i = puddle_of(person) if person.use else Vector2i(-1, -1)
+	for person: Person in people + helpers:
+		var cell: Vector2i = Reach.puddle_of(self, person) if person.use else Vector2i(-1, -1)
 		if cell.x < 0:
 			continue
 		wet[cell] -= delta
@@ -640,7 +567,7 @@ func pack() -> Dictionary:
 	for field: String in PLAIN:
 		var value: Variant = get(field)
 		state[field] = value.duplicate() if value is Array else value
-	for list: String in ["people", "things", "rooms", "clients"]:
+	for list: String in LISTS:
 		state[list] = get(list).map(func(one: Packed) -> Array: return one.pack())
 	return state
 
@@ -649,7 +576,7 @@ func pack() -> Dictionary:
 ## mexer em nada, se algo não tiver a forma esperada.
 func unpack(state: Dictionary) -> bool:
 	var lists: Dictionary[String, Array] = {}
-	for list: String in ["people", "things", "rooms", "clients"]:
+	for list: String in LISTS:
 		if not state.get(list) is Array:
 			return false
 		lists[list] = []
@@ -679,6 +606,8 @@ func _blank(list: String) -> Packed:
 	match list:
 		"people":
 			return Person.new()
+		"helpers":
+			return Helper.new()
 		"things":
 			return Thing.new()
 		"rooms":
@@ -705,7 +634,7 @@ func problem() -> String:
 			return "objeto %d sem dono válido" % thing.id
 	if towels != balance.towels + balance.towels_per_room * (rooms.size() - 1):
 		return "%d toalhas" % towels
-	for person: Person in people:
+	for person: Person in people + helpers:
 		if things_in(Thing.Place.HAND, person.id).size() > 1:
 			return "pessoa %d com duas coisas" % person.id
 	for index: int in stations.size():
@@ -718,7 +647,7 @@ func problem() -> String:
 func _has_owner(thing: Thing) -> bool:
 	match thing.place:
 		Thing.Place.HAND:
-			return person_with(thing.holder) != null
+			return _body_with(thing.holder) != null
 		Thing.Place.STATION:
 			return thing.holder < stations.size()
 		Thing.Place.ROOM:

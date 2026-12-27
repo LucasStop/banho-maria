@@ -79,6 +79,13 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 3. Contrata-se uma vez, sem salário por dia (proposta). No máximo um por tarefa.
 4. Sozinho, já há um ajudante no começo, na lavanderia (a tarefa é proposta), e chegam menos clientes.
 5. Se mais gente entra, o ajudante inicial fica (proposta).
+6. O que cada um faz (proposta):
+   - **Lavanderia:** leva a toalha usada ao tanque, ao varal e à prateleira. Só pega o que já tem lugar para pôr.
+   - **Banheiras:** esvazia, abre a torneira e espera ao lado para fechar. Sais e toalha ficam com quem joga.
+   - **Limpeza:** pega o pano, seca o chão e devolve o pano. Se o pano está com alguém, espera.
+   - **Lenha:** entra com a sauna.
+7. Ajudante anda a 3 m/s, não escorrega e ninguém esbarra nele. Parado 5 s com algo na mão, larga no chão (proposta).
+8. No protótipo, 1, 2 e 3 contratam lavanderia, banheiras e limpeza, sem tela.
 
 ### Dívida
 1. São 5 parcelas (proposta). Paga-se quando quiser, entre os dias, sem prazo nem castigo.

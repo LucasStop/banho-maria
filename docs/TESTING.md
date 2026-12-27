@@ -60,7 +60,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-03 | Banheira quente e toalhas | `tests/core/salas_test.gd` | unitário |
 | US-04 | Dia com começo e fim | `tests/core/dia_test.gd`: os 10 dias jogados pelo robô | unitário |
 | US-05 | Construir com o spa aberto | `tests/core/obra_test.gd` | unitário |
-| US-06 | Jogar sozinho sem internet | `tests/game/solo_test.gd` | integração |
+| US-06 | Jogar sozinho sem internet | `tests/game/solo_test.gd`, os 10 dias pelo robô nas regras, e um dia curto até o fim em janela com a rede bloqueada pelo sistema | integração |
 | US-07 | Jogar com amigos pela internet | `tests/e2e/two_players.sh` e roteiro manual | E2E e manual |
 | US-08 | Sauna | `tests/core/salas_test.gd` | unitário |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |

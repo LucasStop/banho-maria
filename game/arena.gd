@@ -14,6 +14,8 @@ const NEEDS: Dictionary[Room.Need, String] = {
 	Room.Need.EMPTY: "esvaziar",
 	Room.Need.DRAINING: "esvaziando",
 }
+const TASKS: PackedStringArray = ["lavanderia", "banheiras", "lenha", "limpeza"]
+const HELPER_COLOR: Color = Color(0.4, 0.55, 0.8)
 const SERVICES: PackedStringArray = ["banheira", "sauna", "massagem", "lama"]
 const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", ""]
 const TOWELS: Array[Color] = [Color.WHITE, Color(0.55, 0.42, 0.3), Color(0.45, 0.65, 0.85)]
@@ -33,6 +35,7 @@ var notes: Notes
 
 var _tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var _things: Dictionary[int, MeshInstance3D] = {}
+var _helpers: Dictionary[int, Node3D] = {}
 var _clients: Dictionary[int, Node3D] = {}
 var _waters: Array[MeshInstance3D] = []
 var _fence: MeshInstance3D = Blocks.box(Vector3(4.3, 1.0, 2.8), WORK_COLOR)
@@ -72,11 +75,15 @@ func _note_places() -> void:
 
 ## O toque vira pedido, com o alvo que estava marcado na tela.
 func ask(player: Player, verb: int) -> void:
-	var target: Vector2i = spa.target_of(player.person, verb)
+	var target: Vector2i = Reach.target_of(spa, player.person, verb)
 	if verb == Spa.Verb.BUILD:
 		# Tecla de depuração: outra banheira no terreno vazio mais perto. A tela vem depois.
-		target = Vector2i(Room.Kind.BATH, spa.plot_near(player.person))
+		target = Vector2i(Room.Kind.BATH, Reach.plot_near(spa, player.person))
 	spa.asks.append([player.person.id, verb, target])
+
+
+func hire(task: int) -> void:
+	spa.asks.append([_local().id, Spa.Verb.HIRE, Vector2i(0, task)])
 
 
 func _process(_delta: float) -> void:
@@ -89,6 +96,7 @@ func _draw() -> void:
 	_draw_floor()
 	_draw_rooms()
 	_draw_work()
+	_draw_helpers()
 	_draw_things()
 	_draw_clients()
 	_draw_mark()
@@ -158,6 +166,9 @@ func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
 				if player.person.id == thing.holder:
 					var ahead: Vector2 = player.person.facing * 0.5
 					return player.position + Blocks.at(ahead, 1.0)
+			for helper: Helper in spa.helpers:
+				if helper.id == thing.holder:
+					return Blocks.at(helper.pos + helper.facing * 0.5, 0.8)
 		Thing.Place.STATION:
 			var order: int = piled.get(thing.holder, 0)
 			piled[thing.holder] = order + 1
@@ -169,6 +180,14 @@ func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
 	return Blocks.at(thing.pos, 0.1)
 
 
+func _draw_helpers() -> void:
+	for helper: Helper in spa.helpers:
+		if not _helpers.has(helper.id):
+			_helpers[helper.id] = _new_body(HELPER_COLOR, 0.3, 1.1)
+		_helpers[helper.id].position = Blocks.at(helper.pos)
+		_say(helper.pos, 1.4, TASKS[helper.task], 14)
+
+
 func _draw_clients() -> void:
 	for id: int in _clients.keys():
 		if spa.client_with(id) == null:
@@ -176,7 +195,7 @@ func _draw_clients() -> void:
 			_clients.erase(id)
 	for client: Client in spa.clients:
 		if not _clients.has(client.id):
-			_clients[client.id] = _new_client(client)
+			_clients[client.id] = _new_body(Color.from_hsv(client.id * 0.17, 0.25, 0.7), 0.2, 1.3)
 		var node: Node3D = _clients[client.id]
 		node.position = Blocks.at(client.pos, 0.3 if client.is_waiting() else 0.0)
 		_say(client.pos, 1.9, _wish_of(client))
@@ -201,14 +220,14 @@ func _draw_mark() -> void:
 		return
 	var parts: PackedStringArray = []
 	for verb: int in [Spa.Verb.GRAB, Spa.Verb.USE]:
-		var target: Vector2i = spa.target_of(me, verb)
+		var target: Vector2i = Reach.target_of(spa, me, verb)
 		if target.x in [Spa.Target.NONE, Spa.Target.FLOOR]:
 			continue
 		parts.append("E" if verb == Spa.Verb.GRAB else "Espaço")
 		_mark.visible = true
 		var height: float = 0.05 if target.x == Spa.Target.THING else 1.3
-		_mark.position = Blocks.at(spa.spot_of(target, me), height)
-	if spa.puddle_of(me).x >= 0:
+		_mark.position = Blocks.at(Reach.spot_of(spa, target, me), height)
+	if Reach.puddle_of(spa, me).x >= 0:
 		parts.append("segurar Espaço")
 	_say(me.pos, 1.8, " / ".join(parts), 16)
 
@@ -257,14 +276,14 @@ func _add_room(room: Room) -> void:
 	_waters.append(water)
 
 
-func _new_client(client: Client) -> Node3D:
+func _new_body(color: Color, top: float, height: float) -> Node3D:
 	var node: Node3D = Node3D.new()
 	var body: CylinderMesh = CylinderMesh.new()
-	body.top_radius = 0.2
+	body.top_radius = top
 	body.bottom_radius = 0.35
-	body.height = 1.3
-	var trunk: MeshInstance3D = Blocks.paint(body, Color.from_hsv(client.id * 0.17, 0.25, 0.7))
-	trunk.position.y = 0.65
+	body.height = height
+	var trunk: MeshInstance3D = Blocks.paint(body, color)
+	trunk.position.y = height / 2.0
 	node.add_child(trunk)
 	add_child(node)
 	return node

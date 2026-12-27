@@ -2,7 +2,7 @@ extends Node
 
 ## Abre o jogo numa janela com o robô atendendo, grava imagens e mede os quadros:
 ## `godot --path . res://tests/support/shots.tscn -- <pasta> [segundos] [dia] [terreno]`.
-## Com terreno, começa uma obra nele.
+## Com terreno, começa uma obra nele. Dia 0 é um dia curto, jogado até o fim.
 
 ## Quadro que passa disto é atraso visível, a 60 por segundo.
 const LATE: float = 0.025
@@ -22,7 +22,11 @@ func _ready() -> void:
 	_main = load("res://game/main.tscn").instantiate()
 	add_child(_main)
 	if args.size() > 2:
-		_main.arena.spa.start_day(args[2].to_int())
+		var day: int = args[2].to_int()
+		if day == 0:
+			Bench.short_day(_main.arena.spa, _left - 25.0)
+		else:
+			_main.arena.spa.start_day(day)
 	if args.size() > 3:
 		_main.arena.spa.money = 60
 		_main.arena.spa.start_work(Room.Kind.BATH, args[3].to_int())
@@ -68,4 +72,7 @@ func _report() -> void:
 	for frame: float in _frames:
 		total += frame
 		late += int(frame > LATE)
+	var spa: Spa = _main.arena.spa
+	var end: Array = [Spa.Phase.find_key(spa.phase), spa.served, spa.angry, spa.problem()]
+	print("dia %s, %d atendidos, %d irritados, problema: '%s'" % end)
 	print("%.1f quadros por segundo, %d atrasados" % [_frames.size() / total, late])

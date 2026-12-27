@@ -106,7 +106,7 @@ func test_the_washer_has_two_places() -> void:
 
 ## O mesmo botão põe e tira.
 func _put_in(kind: Station.Kind) -> bool:
-	var index: int = spa._station_of(kind)
+	var index: int = spa.station_of(kind)
 	Bench.put(spa, 1, spa.stations[index].cells[0] + Vector2i.UP)
 	return spa.act(1, Spa.Verb.GRAB, Vector2i(Spa.Target.STATION, index))
 
