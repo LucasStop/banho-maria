@@ -4,6 +4,9 @@ extends Node3D
 ## O spa na cena: desenha o estado de `Spa` em blocos e liga as regras ao relógio da
 ## rede. Só quem hospeda chama `step_world`.
 
+## Alguém deste computador apertou um botão que pede algo ao spa.
+signal asked(verb: int, target: Vector2i)
+
 const NEEDS: Dictionary[Room.Need, String] = {
 	Room.Need.OPEN_TAP: "abrir a torneira",
 	Room.Need.FILLING: "enchendo",
@@ -26,6 +29,12 @@ const FLOOR_COLOR: Color = Color(0.62, 0.62, 0.62)
 const SOLID_COLOR: Color = Color(0.42, 0.42, 0.42)
 const WET_COLOR: Color = Color(0.45, 0.68, 0.85)
 const WORK_COLOR: Color = Color(0.88, 0.62, 0.3)
+## Parte do que falta que se anda por passo, quando a rede corrige o lugar.
+const CATCH_UP: float = 0.2
+## Cliente e ajudante chegam 10 vezes por segundo; o desenho vai atrás nesta taxa.
+const FOLLOW: float = 12.0
+## Mais longe que isto é troca de lugar de propósito, como sentar.
+const LEAP: float = 2.0
 const TABLE: float = 0.8
 
 var spa: Spa
@@ -40,6 +49,8 @@ var _clients: Dictionary[int, Node3D] = {}
 var _waters: Array[MeshInstance3D] = []
 var _fence: MeshInstance3D = Blocks.box(Vector3(4.3, 1.0, 2.8), WORK_COLOR)
 var _material: MeshInstance3D = Blocks.box(Vector3(1.3, 0.9, 1.3), WORK_COLOR)
+var _noted_tick: int = 0
+var _follow: float = 1.0
 var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color(1, 0.85, 0.2))
 
 
@@ -69,8 +80,27 @@ func _on_tick(delta: float, _tick: int) -> void:
 
 
 func _note_places() -> void:
+	# Um quadro lento roda vários passos de uma vez.
+	var seconds: float = maxi(1, NetworkTime.tick - _noted_tick) * NetworkTime.ticktime
+	_noted_tick = NetworkTime.tick
 	for player: Player in players:
-		player.note_place()
+		player.note_place(seconds)
+
+
+## Do lugar desenhado até o verdadeiro. O que passar da velocidade possível é correção
+## da rede, e aparece aos poucos em vez de saltar. O estado já está certo.
+static func ease_to(from: Vector2, to: Vector2, reach: float) -> Vector2:
+	var far: float = from.distance_to(to)
+	return from.move_toward(to, minf(far, reach + maxf(0.0, far - reach) * CATCH_UP))
+
+
+## Quem caiu da rede sai na hora, e o que carregava fica no chão.
+func remove_player(id: int) -> void:
+	for player: Player in players.duplicate():
+		if player.person.id == id:
+			spa.remove_person(id)
+			players.erase(player)
+			player.queue_free()
 
 
 ## O toque vira pedido, com o alvo que estava marcado na tela.
@@ -79,14 +109,15 @@ func ask(player: Player, verb: int) -> void:
 	if verb == Spa.Verb.BUILD:
 		# Tecla de depuração: outra banheira no terreno vazio mais perto. A tela vem depois.
 		target = Vector2i(Room.Kind.BATH, Reach.plot_near(spa, player.person))
-	spa.asks.append([player.person.id, verb, target])
+	asked.emit(verb, target)
 
 
 func hire(task: int) -> void:
-	spa.asks.append([_local().id, Spa.Verb.HIRE, Vector2i(0, task)])
+	asked.emit(Spa.Verb.HIRE, Vector2i(0, task))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_follow = 1.0 - exp(-FOLLOW * delta)
 	for player: Player in players:
 		player.show_at(clampf(NetworkTime.tick_factor, 0.0, 1.0))
 	_draw()
@@ -168,7 +199,8 @@ func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
 					return player.position + Blocks.at(ahead, 1.0)
 			for helper: Helper in spa.helpers:
 				if helper.id == thing.holder:
-					return Blocks.at(helper.pos + helper.facing * 0.5, 0.8)
+					var at: Vector3 = _helpers[helper.id].position
+					return at + Blocks.at(helper.facing * 0.5, 0.8)
 		Thing.Place.STATION:
 			var order: int = piled.get(thing.holder, 0)
 			piled[thing.holder] = order + 1
@@ -180,12 +212,19 @@ func _place_of(thing: Thing, piled: Dictionary[int, int]) -> Vector3:
 	return Blocks.at(thing.pos, 0.1)
 
 
+func _follow_to(node: Node3D, to: Vector2, height: float) -> Vector2:
+	var from: Vector2 = Vector2(node.position.x, node.position.z)
+	var at: Vector2 = to if from.distance_to(to) > LEAP else from.lerp(to, _follow)
+	node.position = Blocks.at(at, height)
+	return at
+
+
 func _draw_helpers() -> void:
 	for helper: Helper in spa.helpers:
 		if not _helpers.has(helper.id):
 			_helpers[helper.id] = _new_body(HELPER_COLOR, 0.3, 1.1)
-		_helpers[helper.id].position = Blocks.at(helper.pos)
-		_say(helper.pos, 1.4, TASKS[helper.task], 14)
+		var at: Vector2 = _follow_to(_helpers[helper.id], helper.pos, 0.0)
+		_say(at, 1.4, TASKS[helper.task], 14)
 
 
 func _draw_clients() -> void:
@@ -197,8 +236,8 @@ func _draw_clients() -> void:
 		if not _clients.has(client.id):
 			_clients[client.id] = _new_body(Color.from_hsv(client.id * 0.17, 0.25, 0.7), 0.2, 1.3)
 		var node: Node3D = _clients[client.id]
-		node.position = Blocks.at(client.pos, 0.3 if client.is_waiting() else 0.0)
-		_say(client.pos, 1.9, _wish_of(client))
+		var at: Vector2 = _follow_to(node, client.pos, 0.3 if client.is_waiting() else 0.0)
+		_say(at, 1.9, _wish_of(client))
 
 
 ## O pedido em palavra e a paciência em número: a figura vem com a arte.
@@ -285,5 +324,7 @@ func _new_body(color: Color, top: float, height: float) -> Node3D:
 	var trunk: MeshInstance3D = Blocks.paint(body, color)
 	trunk.position.y = height / 2.0
 	node.add_child(trunk)
+	# Longe de tudo, para aparecer já no lugar em vez de vir da origem.
+	node.position = Vector3.ONE * -100.0
 	add_child(node)
 	return node

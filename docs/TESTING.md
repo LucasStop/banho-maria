@@ -17,7 +17,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Regras (`core/`) | Pagamento, paciência, objeto ou dia errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados do spa (`data/`) | Obra que tranca o caminho; dívida impossível | unitário | gdUnit4: `obra_test.gd` procura caminho em toda combinação de salas e obra nos 6 terrenos; `divida_test.gd` simula os 10 dias nas 3 dificuldades | local, PR | Confere que dá para pagar; se é divertido, o playtest diz |
 | Cenas, personagens e funcionários (`game/`) | Objeto inalcançável, funcionário travado | componente, integração | gdUnit4 scene runner; roteiro automático joga um dia sozinho em cada dificuldade | PR | Sensação de correria fica com o playtest |
-| Rede e salas (`net/`) | Objeto duplicado, dessincronia, sala que não abre | integração, E2E | duas e quatro instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`) | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Rede e salas (`net/`) | Objeto duplicado, dessincronia, sala que não abre | integração, E2E | duas instâncias da Godot com 100 ms simulados (`tests/e2e/two_players.sh`); quatro, a criar com a sala; `tests/net/` confere sala, estado e pacote ruim | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
@@ -85,7 +85,10 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 godot --path . res://tests/support/shots.tscn -- <pasta> 40 1   # robô em janela real, com imagens e quadros por segundo
-tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
+tests/e2e/two_players.sh    # dois robôs a 100 ms num dia curto; objeto, resultado igual e salto (1 min)
+tests/e2e/two_players.sh day      # o dia 1 inteiro (6 min); rodar ao mudar regra ou rede
+tests/e2e/two_players.sh jump     # prova que o medidor pega um salto proposital
+tests/e2e/two_players.sh drops    # cai o convidado, depois cai quem hospeda
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```

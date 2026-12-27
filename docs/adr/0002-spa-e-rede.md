@@ -22,6 +22,18 @@ Dezenas de coisas mudam ao mesmo tempo: clientes, toalhas, salas, funcionários 
 ## Como confirmar
 Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100 ms. Aprovado quando um dia inteiro termina sem objeto duplicado ou perdido e o próprio andar não salta mais de 0,5 m.
 
+**Resultado em 2026-12-27: aprovado no mesmo Mac.** Dois robôs, um em cada instância da Godot, com 100 ms de ida e volta somados no caminho (`tests/e2e/two_players.sh day`):
+
+| Medida | Resultado |
+|---|---|
+| Dia 1 inteiro | terminou, 8 atendidos e 0 irritados, com o mesmo dinheiro e os mesmos objetos nos dois lados |
+| Objeto duplicado ou perdido | nenhum; conferido a cada passo nos dois lados |
+| Pior salto na tela | 0,17 m (0,43 m antes de suavizar) |
+| Maior estado enviado | 468 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
+| Quem hospeda cai | o convidado vê o aviso em até 5 s |
+
+O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. Ainda não testado: obra feita durante a partida a dois, três e quatro jogadores, e redes diferentes.
+
 ## Consequências
 - **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
 - **Negativas:** a maquete fica quadrada; a arte precisa disfarçar a grade.
