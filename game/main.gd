@@ -6,6 +6,9 @@ extends Node
 ##
 ## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
 ## `-- --join=ENDEREÇO` nos outros. `--port=N` é opcional.
+##
+## Pela internet, com as chaves da Epic: `-- --online --players=2` cria a sala e
+## mostra o código, e `-- --code=CÓDIGO` entra nela. `--relay` esconde o IP.
 
 const NOTICES: Dictionary[Session.Reason, String] = {
 	Session.Reason.HOST_LEFT: "Quem hospeda saiu.",
@@ -14,7 +17,25 @@ const NOTICES: Dictionary[Session.Reason, String] = {
 	Session.Reason.REFUSED: "A sala está cheia ou o dia já começou.",
 }
 
+const FAILURES: Dictionary[EosRoom.Failure, String] = {
+	EosRoom.Failure.NO_ADDON: "falta a biblioteca da Epic",
+	EosRoom.Failure.NO_CREDENTIALS: "faltam as chaves da Epic",
+	EosRoom.Failure.NO_INTERNET: "sem internet",
+	EosRoom.Failure.WRONG_CODE: "nenhuma sala com esse código",
+	EosRoom.Failure.ROOM_FULL: "sala cheia",
+	EosRoom.Failure.OLD_VERSION: "as versões do jogo são diferentes",
+	EosRoom.Failure.SAME_PLAYER: "essa sala é deste mesmo computador",
+	EosRoom.Failure.BUSY: "já existe uma sala aberta",
+	EosRoom.Failure.CANCELED: "cancelado",
+	EosRoom.Failure.SERVICE: "a Epic não respondeu como esperado",
+}
+const ROOM_OPTIONS: Array[String] = ["--host", "--join", "--online", "--code"]
+## Quanto esperar a Epic apagar a sala antes de fechar assim mesmo.
+const CLOSE_SECONDS: float = 3.0
+
 var arena: Arena
+## Só na sala pela internet.
+var room: EosRoom
 var session: Session
 var link: Link = Link.new()
 var view: PixelView = PixelView.new()
@@ -22,6 +43,7 @@ var view: PixelView = PixelView.new()
 var notice: String = ""
 
 var _players: int = 2
+var _quitting: bool = false
 var _notes: Notes = Notes.new(view)
 var _status: Label = Label.new()
 
@@ -40,7 +62,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
 		options[key] = argument.substr(key.length() + 1)
-	if options.has("--host") or options.has("--join"):
+	if ROOM_OPTIONS.any(func(option: String) -> bool: return options.has(option)):
 		_open_room(options)
 	else:
 		NetworkTime.start()
@@ -49,6 +71,29 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	NetworkTime.stop()
+
+
+func _notification(what: int) -> void:
+	# Até abrir uma sala da Epic, a Godot fecha sozinha.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and not get_tree().auto_accept_quit:
+		quit()
+
+
+## Fecha o jogo. Sair direto deixaria na Epic uma sala sem ninguém, que o código
+## ainda acha: o login sai da árvore antes de a sala conseguir se apagar.
+func quit(code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	var finish: Callable = get_tree().quit.bind(code)
+	if room == null or (room.code == "" and not room.is_busy()):
+		if session != null:
+			session.leave()
+		finish.call()
+		return
+	room.closed.connect(finish, CONNECT_ONE_SHOT)
+	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(finish)
+	room.leave()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -92,8 +137,16 @@ func _begin(crew: Array[int], number: int) -> void:
 func _open_room(options: Dictionary[String, String]) -> void:
 	session = Session.new()
 	add_child(session)
+	if options.has("--online") or options.has("--code"):
+		# Antes dos sinais abaixo: a sala precisa saber do fim enquanto a sessão existe.
+		room = EosRoom.new(session)
+		add_child(room)
+		get_tree().auto_accept_quit = false
 	session.ended.connect(_on_ended)
 	session.peer_left.connect(_on_left)
+	if options.has("--code"):
+		_answer(await room.join(options["--code"], options.has("--relay")))
+		return
 	var port: int = options.get("--port", str(Session.PORT)).to_int()
 	if options.has("--join"):
 		session.join(options["--join"], port)
@@ -101,9 +154,18 @@ func _open_room(options: Dictionary[String, String]) -> void:
 	_players = clampi(options.get("--players", "2").to_int(), 2, Session.MAX_PLAYERS)
 	session.capacity = _players
 	NetworkTime.after_client_sync.connect(func(_id: int) -> void: _gather())
+	if room != null:
+		_answer(await room.host(options.has("--relay")))
+		return
 	if session.host(port) != OK:
 		push_error("porta %d ocupada" % port)
 		get_tree().quit(1)
+
+
+## O que a Epic respondeu ao criar ou entrar. Sem sala, a pessoa segue sozinha.
+func _answer(failure: EosRoom.Failure) -> void:
+	if failure != EosRoom.Failure.NONE and not _quitting:
+		_go_alone("Sem sala: %s." % FAILURES[failure])
 
 
 ## Quem hospeda começa quando a sala enche e todos acertaram o relógio.
@@ -126,7 +188,11 @@ func _on_ended(reason: Session.Reason) -> void:
 	# Fechar o jogo também encerra a sala, com a árvore já sendo desmontada.
 	if reason == Session.Reason.LEFT:
 		return
-	notice = NOTICES[reason]
+	_go_alone(NOTICES[reason])
+
+
+func _go_alone(why: String) -> void:
+	notice = why
 	session.queue_free()
 	session = null
 	# O netfox só notaria o fim da sala no quadro seguinte, e pararia o relógio
@@ -139,6 +205,10 @@ func _on_ended(reason: Session.Reason) -> void:
 func _process(_delta: float) -> void:
 	if arena == null:
 		_status.text = "Esperando a sala encher."
+		if room != null:
+			_status.text = (
+				"Código da sala: %s" % room.code if room.code != "" else "Falando com a Epic."
+			)
 		return
 	var spa: Spa = arena.spa
 	var text: String = "Dia %d   %s   R$ %d" % [spa.day, _clock(spa), spa.money]

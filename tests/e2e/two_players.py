@@ -97,8 +97,11 @@ def open_room(*extra):
 
 
 def play(limit, *extra):
-    """Joga o dia e devolve as falhas e as linhas de salto de cada lado."""
-    host, guest = open_room(*extra)
+    return judge(*open_room(*extra), limit, 2 * DELAY_MS)
+
+
+def judge(host, guest, limit, least_rtt):
+    """Espera o fim do dia e devolve as falhas e as linhas de salto de cada lado."""
     failures, jumps, results = [], [], []
     end = time.monotonic() + limit
     for role, process in (("host", host), ("convidado", guest)):
@@ -123,9 +126,11 @@ def play(limit, *extra):
         results.append(result)
         if not result or "served=0" in result[0]:
             failures.append(f"{role}: o dia não terminou com gente atendida: {result}")
+        elif "rooms=2 helpers=1" not in result[0]:
+            failures.append(f"{role}: a obra ou a contratação pedida pelo convidado não aconteceu: {result}")
         # Sem isto, um convidado cujos pedidos nunca chegam passaria por prova.
         for who in ("host", "guest"):
-            taken = values(process, rf"E2E taken.* {who}=(\d+)") or values(process, rf"E2E taken {who}=(\d+)")
+            taken = values(process, rf"E2E taken.* {who}=(\d+)")
             if not taken or int(taken[0]) < 3:
                 failures.append(f"{role}: {who} pegou {taken} objetos, esperado ao menos 3")
         worst = values(process, r"done worst=([\d.-]+)")
@@ -135,8 +140,8 @@ def play(limit, *extra):
         size = values(process, r"E2E bytes (\d+)")
         print(f"{role}: {result}")
         print(f"{role}: pior salto {worst} m na tela e {raw} m antes de suavizar, ida e volta {rtt} ms, maior quadro {frame} ms, maior estado {size} bytes")
-        if role == "convidado" and (not rtt or int(rtt[0]) < 2 * DELAY_MS):
-            failures.append(f"latência medida {rtt} ms, configurada {2 * DELAY_MS} ms")
+        if role == "convidado" and (not rtt or int(rtt[0]) < least_rtt):
+            failures.append(f"latência medida {rtt} ms, esperada ao menos {least_rtt} ms")
     if results[0] != results[1]:
         failures.append(f"os dois lados terminaram diferentes: {results}")
     return failures, jumps

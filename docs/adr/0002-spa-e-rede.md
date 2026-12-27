@@ -32,7 +32,7 @@ Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100
 | Maior estado enviado | 468 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
 | Quem hospeda cai | o convidado vê o aviso em até 5 s |
 
-O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. Ainda não testado: obra feita durante a partida a dois, três e quatro jogadores, e redes diferentes.
+O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. O teste também leva uma obra e uma contratação pedidas pelo convidado com o dia aberto. Ainda não testado: três e quatro jogadores, e redes diferentes.
 
 ## Consequências
 - **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
