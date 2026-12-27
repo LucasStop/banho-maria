@@ -6,12 +6,25 @@ extends RefCounted
 ## na rede.
 
 ## `PAID` traz o preço e a gorjeta; `STORMED_OUT`, a mania; `WORK_DONE`, o tipo da sala.
-enum Kind { PAID, STORMED_OUT, IMPATIENT, SINGING, SPILLING, WORK_DONE, LAST_MINUTE, CLOSED }
+enum Kind {
+	PAID,
+	STORMED_OUT,
+	IMPATIENT,
+	SINGING,
+	SPILLING,
+	WORK_DONE,
+	LAST_MINUTE,
+	CLOSED,
+	BATH_FULL,
+	FIRE_LOW
+}
 
 ## Segundos em que o dia está acabando.
 const LAST: float = 60.0
 ## Com esta paciência, ou menos, a pessoa está quase indo embora.
 const LOW: float = 10.0
+## Com estes segundos de fogo, ou menos, a sauna pede lenha.
+const EMBERS: float = 12.0
 
 var _day: int = -1
 var _earned: int = 0
@@ -46,7 +59,9 @@ func look(spa: Spa) -> Array[Array]:
 	for client: Client in spa.clients:
 		if client.phase == Client.Phase.WANTS_TOWEL:
 			_due[client.id] = spa.rooms[client.room].kind
-	return [] if is_new else found
+	if is_new:
+		found.clear()
+	return found
 
 
 static func is_last_minute(spa: Spa) -> bool:
@@ -59,6 +74,21 @@ static func is_spilling(spa: Spa) -> bool:
 		if bath != null and bath.tap and bath.over >= spa.balance.spill_grace:
 			return true
 	return false
+
+
+## A torneira está aberta e a banheira já encheu, ainda sem molhar o chão.
+static func is_brimming(spa: Spa, room: Room) -> bool:
+	var bath: Bath = room as Bath
+	return bath != null and bath.tap and bath.is_full(spa.balance)
+
+
+## O fogo acaba antes do banho de quem está na sauna.
+static func is_fire_low(spa: Spa, room: Room) -> bool:
+	var sauna: Sauna = room as Sauna
+	var client: Client = null if sauna == null else spa.client_with(sauna.client)
+	if client == null or client.phase != Client.Phase.BATHING:
+		return false
+	return sauna.fire > 0.0 and sauna.fire <= EMBERS and client.wait > sauna.fire
 
 
 ## Se a pessoa perde a paciência agora, sentada ou numa sala que parou.
@@ -77,6 +107,11 @@ func _facts(spa: Spa) -> Dictionary[Array, bool]:
 			now[[Kind.IMPATIENT, client.id]] = true
 		if Habits.is_singing(spa, client):
 			now[[Kind.SINGING, client.id]] = true
+	for index: int in spa.rooms.size():
+		if is_brimming(spa, spa.rooms[index]):
+			now[[Kind.BATH_FULL, index]] = true
+		if is_fire_low(spa, spa.rooms[index]):
+			now[[Kind.FIRE_LOW, index]] = true
 	if is_spilling(spa):
 		now[[Kind.SPILLING]] = true
 	if is_last_minute(spa):

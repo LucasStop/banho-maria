@@ -22,7 +22,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
 | Suporte | Dado pessoal no endereço, formulário fora do ar | componente, manual | gdUnit4 confere o endereço montado; envio real em janela anônima | PR, manual antes do lançamento | O serviço externo não entra no PR |
-| Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | carga de todos os arquivos; `tests/visual/capturas.sh` gera os momentos principais, comparados à mão | PR, manual | Gosto fica com gente |
+| Arte e áudio | Licença ausente, arquivo quebrado, som que falta, repete ou corta a emenda | estático, integração, visual | carga de todos os arquivos; `tests/game/som_test.gd` confere cada som, o par na imagem e um dia inteiro sem repetição; `tests/visual/capturas.sh` gera os momentos principais, comparados à mão | PR, manual | Gosto fica com gente |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual | CI não tem placa de vídeo |
 | CI e exportação | Build não abre em um dos sistemas | smoke | `tests/export.sh` gera e confere os arquivos; o CI abre o de Linux sem janela | PR (exporta), lançamento (abre em máquina real) | |
 | Diversão | Jogo correto e chato | aceitação, exploratório | playtest com roteiro | fim de cada marco | Não automatizável |
@@ -64,7 +64,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-07 | Jogar com amigos pela internet | `tests/e2e/rooms.sh` (criar, código errado e certo, primo, chegar com o dia aberto, obra pedida pelo convidado, resultado, escritório e dia 2, sair e abrir outra sala, só com teclado e só com controle), `tests/game/lobby_test.gd`, `tests/ui/telas_test.gd`, `tests/e2e/two_players.sh`, `tests/game/pings_test.gd` (apontar), `tests/net/eos_test.gd` e, entre dois computadores, `tests/e2e/online.py` | E2E e manual |
 | US-08 | Sauna | `tests/core/sauna_test.gd`, com dias inteiros jogados pelo robô; `two_players.sh` constrói uma pela rede | unitário e E2E |
 | US-09 | Funcionários com uma tarefa | `tests/core/funcionario_test.gd`, `tests/game/funcionario_test.gd` | unitário e integração |
-| US-10 | Clientes com manias | `tests/core/manias_test.gd` | unitário |
+| US-10 | Clientes com manias | `tests/core/manias_test.gd`; som na porta e quando pesa em `tests/game/som_test.gd`; nome no balão em `tests/ui/hud_test.gd` | unitário, integração e componente |
 | US-11 | Dívida por parcelas | `tests/core/divida_test.gd`, que também faz a conta do GDD; `tests/ui/escritorio_test.gd` (pagar, guardar, sair e voltar) | unitário e componente |
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd`, `tests/game/lobby_test.gd` (dois nunca ficam com o mesmo) e revisão manual | componente e manual |

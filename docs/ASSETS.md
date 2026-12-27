@@ -12,7 +12,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Ícones da interface | Desenhados em texto; `node art/generator/icons.mjs` exporta | `design/prototypes/icones.js` | `assets/ui/icons/*.png` |
 | Tema da interface | Godot | `ui/theme.tres` | o mesmo arquivo |
 | Montagem da maquete | Código, a partir da planta `data/plan.tres` | `game/house.gd`, `game/room_view.gd`, `game/work_view.gd` | o mesmo arquivo |
-| Efeitos sonoros | A decidir na issue de áudio; o Templo Torto usa Earshot | `art/audio/` | `assets/audio/sfx/` |
+| Efeitos sonoros | Earshot 1.0.0; voz e assobio somados no próprio script | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
 | Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
 
@@ -49,8 +49,10 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `assets/ui/icons/*.png` | Claude (IA), desenhados em `design/prototypes/icones.js` | reservada, ver `LICENSE-ASSETS.md` | sim | exportados em PNG por `art/generator/icons.mjs` |
 | `assets/ui/icons/{key,xbox,ps,switch,pad}_*.png`, `mouse_middle.png` | Claude (IA), copiados do Templo Torto, do mesmo autor | reservada, ver `LICENSE-ASSETS.md` | sim | contorno trocado para a cor `outline` deste jogo |
 | `assets/ui/check.svg` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
-| `assets/audio/sfx/ui_*.wav` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT), copiado do Palco Abaixo, do mesmo autor | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | nenhuma |
+| `assets/audio/sfx/*.wav`, `art/audio/generate.py` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT). As falas e o assobio (`hello_singer`, `hello_fickle`, `fickle`, `sing_loop`, `whistle_loop`) são ondas somadas pelo script, com melodias próprias | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | corte, volume e emenda pelo script |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
+
+`python3 art/audio/generate.py [nome ...]` refaz os sons; o que termina em `_loop` precisa de `edit/loop_mode=2` no `.import`.
 
 `art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Estilo aprovado em 2026-12-27 (Lucas) no teste de arte (#12). `tests/visual/art_test.tscn` mostra o spa do jogo num instante montado de propósito, com todas as manias, a sauna e a obra; com `-- PASTA` grava a imagem. `tests/visual/people_test.tscn` mostra todas as pessoas lado a lado, de frente e de costas; com `-- PASTA` grava parado, carregando e no banho.

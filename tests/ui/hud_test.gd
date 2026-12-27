@@ -178,3 +178,32 @@ func test_nothing_in_the_hud_takes_the_mouse() -> void:
 		assert_int(control.mouse_filter).override_failure_message(str(control)).is_equal(
 			Control.MOUSE_FILTER_IGNORE
 		)
+
+
+func test_the_habit_is_written_from_the_door_to_the_seat() -> void:
+	var client: Client = _seat(40.0)
+	client.phase = Client.Phase.ARRIVING
+	client.habit = Client.Habit.SLEEPY
+	_hud._process(0.0)
+	assert_str(_hud.signs.balloons["client:50"].label.key).is_equal("HABIT_SLEEPY")
+	client.phase = Client.Phase.WAITING
+	_hud._process(0.0)
+	assert_bool(_hud.signs.balloons["client:50"].label.visible).is_false()
+
+
+func test_a_dying_fire_asks_for_wood_before_the_sauna_stops() -> void:
+	var sauna: Sauna = Bench.add_room(_spa, Room.Kind.SAUNA, 1)
+	var client: Client = _seat(40.0)
+	client.habit = Client.Habit.SINGER
+	client.phase = Client.Phase.BATHING
+	client.room = 1
+	client.wait = 30.0
+	sauna.client = client.id
+	sauna.fire = News.EMBERS
+	_hud._process(0.0)
+	assert_str(_hud.signs.balloons["room:1"].label.key).is_equal("STEP_WOOD")
+	assert_str(_hud.signs.balloons["client:50"].label.key).is_equal("SIGN_SINGING")
+	assert_str(_hud.caption_text.text).contains("Fogo")
+	sauna.fire = client.wait
+	_hud._process(0.0)
+	assert_bool(_hud.signs.balloons.has("room:1")).is_false()

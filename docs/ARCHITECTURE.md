@@ -59,7 +59,7 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 | Pegar, largar, entregar, usar | Quem hospeda, em ordem de chegada | Pedido em mensagem confiável, com verbo e alvo; o resultado volta no estado seguinte |
 | Clientes, funcionários, salas, obra | Quem hospeda, com `core/` | Estado inteiro, comprimido, 10 vezes por segundo |
 | Dinheiro, dia, parcelas | Quem hospeda, com `core/` | No mesmo estado |
-| Vapor, poeira, som | Cada computador | Nada |
+| Vapor, poeira, som | Cada computador (`game/spa_effects.gd`), pela diferença entre dois estados | Nada |
 
 O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Leva também o que a pessoa via na mão: se já mudou, é um toque repetido e não vale, senão devolveria o que o primeiro pegou. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
 

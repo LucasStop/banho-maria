@@ -133,6 +133,14 @@ CAPTION_IMPATIENT,Cliente batendo o pé
 CAPTION_SINGING,Seresteiro cantando
 CAPTION_SPILLING,Água caindo no chão
 CAPTION_LAST_MINUTE,Música acelerando
+CAPTION_BATH_FULL,Alerta de banheira cheia
+CAPTION_FIRE_LOW,Fogo estalando fraco
+HABIT_SINGER,Seresteiro
+HABIT_HASTY,Apressada
+HABIT_CHILLY,Friorento
+HABIT_FICKLE,Indecisa
+HABIT_THRIFTY,Economista
+HABIT_SLEEPY,Dorminhoco
 STEP_OPEN_TAP,Abrir a torneira
 STEP_FILLING,Enchendo
 STEP_CLOSE_TAP,Feche a torneira
@@ -147,6 +155,7 @@ STEP_HEAT,Mais um balde
 STEP_WAKE,Acordar
 SIGN_STOPPED,Parada
 SIGN_TAKING,Levando a toalha
+SIGN_SINGING,Cantando
 ACT_GRAB,Pegar {0}
 ACT_HAND,Passar adiante
 ACT_TAKE_BACK,Pegar a toalha de volta

@@ -87,7 +87,7 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Cartão de primo | livre, ocupado, escolhido | T02 |
 | Seletor de dificuldade | fácil, médio, difícil | T02 |
 | Campo de código | vazio, preenchido, erro | T03 |
-| Balão (`Balloon`) | serviço, passo que falta, paciência em forma e número, obra, lugar apontado, o que os botões fazem agora | T04 |
+| Balão (`Balloon`) | serviço, nome da mania na porta, passo que falta, paciência em forma e número, obra, lugar apontado, o que os botões fazem agora | T04 |
 | Aviso do HUD | passageiro (5 s), enquanto durar, dica com botão, legenda de som | T04, T11 |
 | Botão desenhado (`Prompt`) | tecla, mouse, Xbox, PlayStation, Switch, genérico | T04 |
 | Relógio do dia | aberto, último minuto, fechado | T04 |

@@ -38,6 +38,8 @@ const CAPTIONS: Dictionary[int, String] = {
 	News.Kind.SINGING: "CAPTION_SINGING",
 	News.Kind.SPILLING: "CAPTION_SPILLING",
 	News.Kind.LAST_MINUTE: "CAPTION_LAST_MINUTE",
+	News.Kind.BATH_FULL: "CAPTION_BATH_FULL",
+	News.Kind.FIRE_LOW: "CAPTION_FIRE_LOW",
 }
 
 ## O que a pessoa já fez desde que abriu o jogo: a dica não volta.

@@ -86,6 +86,7 @@ func _show(id: int, at: Vector2) -> void:
 	_rings[id] = _ring()
 	_main.arena.add_child(_rings[id])
 	_rings[id].position = Blocks.at(at, RING_LIFT)
+	_main.arena.effects.ring(&"ping")
 	pinged.emit(id)
 
 

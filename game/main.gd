@@ -15,6 +15,7 @@ extends Node
 const ROOM_OPTIONS: Array[String] = ["--host", "--join", "--online", "--code"]
 ## Quanto esperar a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 3.0
+const HUSH_SECONDS: float = 0.15
 ## Código da sala do menu quando ela é na rede local.
 const ENET_CODE: String = "TESTE"
 
@@ -94,7 +95,7 @@ func quit(code: int = 0) -> void:
 	if _quitting:
 		return
 	_quitting = true
-	var finish: Callable = get_tree().quit.bind(code)
+	var finish: Callable = _finish_quit.bind(code)
 	var last: EosRoom = room
 	if last == null and is_instance_valid(_closing):
 		last = _closing
@@ -107,6 +108,16 @@ func quit(code: int = 0) -> void:
 	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(finish)
 	if last == room:
 		room.leave()
+
+
+func _finish_quit(code: int) -> void:
+	# A thread de áudio leva um instante para soltar o que tocava; sair antes deixa
+	# recurso preso, e a Godot acusa erro.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
+	await get_tree().create_timer(HUSH_SECONDS).timeout
+	get_tree().quit(code)
 
 
 ## Abre o spa guardado ou, sem nenhum, um novo na dificuldade pedida.
