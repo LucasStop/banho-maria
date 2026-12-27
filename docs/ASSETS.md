@@ -20,9 +20,9 @@ Status: aprovado em 2026-12-25 (Lucas).
 
 | ID | Nome | Tipo | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Quatro primos | personagem | fatia | a fazer |
-| A02 | Seis clientes | personagem | fatia | a fazer |
-| A03 | Funcionários e pedreiros | personagem | fatia | a fazer |
+| A01 | Quatro primos | personagem | fatia | modelos prontos, fora do jogo |
+| A02 | Seis clientes | personagem | fatia | modelos prontos, fora do jogo |
+| A03 | Funcionários e pedreiros | personagem | fatia | modelos prontos, fora do jogo |
 | A04 | Maquete, recepção e lavanderia | cenário | fatia | a fazer |
 | A05 | Banheira quente | sala | fatia | a fazer |
 | A06 | Sauna | sala | fatia | a fazer |
@@ -44,6 +44,6 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/fonts/Nunito.ttf` | Nunito, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Nunito.txt` | não | nenhuma |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
-| `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/` | capturas de `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
+| `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 
-`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; estilo aprovado em 2026-12-27 (Lucas).
+`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; estilo aprovado em 2026-12-27 (Lucas). `tests/visual/people_test.tscn` mostra todas as pessoas lado a lado, de frente e de costas; com `-- PASTA` grava parado, carregando e no banho.
