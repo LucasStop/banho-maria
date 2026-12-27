@@ -167,13 +167,23 @@ func _watch() -> void:
 func _play() -> void:
 	if _arena == null or _is_done or _arena != _main.arena:
 		return
-	if multiplayer.is_server() and _ticks < HOST_WAITS:
-		return
-	var plan: Array = _worker.think()
 	var me: Player = null
 	for player: Player in _arena.players:
 		if player.person.id == _worker.id:
 			me = player
+	# O jogo ainda aceita pedidos com o dia fechado. Sem parar tudo, cada lado anotaria
+	# o resultado num instante diferente, e um objeto pego no meio pareceria erro de rede.
+	var is_over: bool = _arena.spa.phase == Spa.Phase.DONE
+	if multiplayer.is_server():
+		_arena.halted = is_over
+	if is_over:
+		me.input.move = Vector2.ZERO
+		me.input.use = false
+		me.input.dash = false
+		return
+	if multiplayer.is_server() and _ticks < HOST_WAITS:
+		return
+	var plan: Array = _worker.think()
 	me.input.move = plan[0]
 	me.input.use = plan[3]
 	# Corre de vez em quando, que é quando a previsão mais erra.
