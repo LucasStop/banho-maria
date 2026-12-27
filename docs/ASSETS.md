@@ -13,7 +13,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Tema da interface | Godot | `ui/theme.tres` | o mesmo arquivo |
 | Montagem da maquete | Código, a partir da planta `data/plan.tres` | `game/house.gd`, `game/room_view.gd`, `game/work_view.gd` | o mesmo arquivo |
 | Efeitos sonoros | Earshot 1.0.0; voz e assobio somados no próprio script | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
-| Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
+| Música | ACE-Step 1.5 | `art/music/generate.py` | `assets/audio/music/*.ogg` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
 
 ## Lista de produção
@@ -50,6 +50,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `assets/ui/icons/{key,xbox,ps,switch,pad}_*.png`, `mouse_middle.png` | Claude (IA), copiados do Templo Torto, do mesmo autor | reservada, ver `LICENSE-ASSETS.md` | sim | contorno trocado para a cor `outline` deste jogo |
 | `assets/ui/check.svg` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/audio/sfx/*.wav`, `art/audio/generate.py` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT). As falas e o assobio (`hello_singer`, `hello_fickle`, `fickle`, `sing_loop`, `whistle_loop`) são ondas somadas pelo script, com melodias próprias | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | corte, volume e emenda pelo script |
+| `assets/audio/music/*.ogg`, `art/music/*.py` | Projeto, gerado com o ACE-Step 1.5 | reservada, ver `LICENSE-ASSETS.md`; programa e modelos com licença MIT | sim: a música é gerada por modelo; pedidos escritos pelo Claude, sementes em `art/music/README.md` | corte em repetição, volume e emenda por `art/music/loop.py` |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 | `design/store/*.png` | capturas do jogo 1.0.0 (estados `loja-*`, `t05`, `t06` e `t07` de `tests/visual/capturas.gd`); capa e banner montados pelo Claude (IA) com o logo sobre `tests/visual/art_test.tscn` | reservada, ver `LICENSE-ASSETS.md` | sim | capa e banner: recorte com o logo |

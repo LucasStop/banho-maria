@@ -80,7 +80,7 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 >
 > **Uso de IA**
 >
-> O código, os modelos 3D, as texturas, os ícones, os efeitos sonoros e os textos foram feitos com o Claude, um modelo de IA, sob a direção do autor. As fontes são Shrikhand e Nunito, feitas por pessoas.
+> O código, os modelos 3D, as texturas, os ícones, os efeitos sonoros e os textos foram feitos com o Claude, um modelo de IA, sob a direção do autor. A música foi gerada com o ACE-Step 1.5. As fontes são Shrikhand e Nunito, feitas por pessoas.
 >
 > Este jogo usa o Epic Online Services, mas não é feito, patrocinado nem apoiado pela Epic Games.
 >
@@ -89,9 +89,8 @@ Textos da página para a versão 1.0.0. **Nada foi publicado.** Antes de mudar u
 > Um jogo do estúdio Draft Take. Achou um problema ou quer contar como foi o dia no spa? Use o botão "Fale com a gente" dentro do jogo ou comente aqui na página.
 
 ## Falta para a página
-- **Música:** a 1.0.0 ainda não tem. Quando entrar, dizer em "Uso de IA" como foi feita.
 - **GIFs:** prontos em `design/store/gifs/`, na ordem do nome: a obra que vira massagem, um cliente entrando na banheira e as salas funcionando.
-- **Trailer:** seguir o roteiro de publicação do estúdio. Espera a música.
+- **Trailer:** seguir o roteiro de publicação do estúdio.
 
 ## Antes de publicar
 1. Lucas aprovar a página em rascunho.
