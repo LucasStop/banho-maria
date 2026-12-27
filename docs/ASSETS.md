@@ -10,7 +10,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 |---|---|---|---|
 | Personagens, objetos e salas | Blockbench | `art/models/*.bbmodel` | `assets/models/*.glb` |
 | Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
-| Montagem da maquete | Editor da Godot | `game/spa/*.tscn` | o mesmo arquivo |
+| Montagem da maquete | Código, a partir da planta `data/plan.tres` | `game/house.gd`, `game/room_view.gd`, `game/work_view.gd` | o mesmo arquivo |
 | Efeitos sonoros | A decidir na issue de áudio; o Templo Torto usa Earshot | `art/audio/` | `assets/audio/sfx/` |
 | Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
@@ -20,14 +20,14 @@ Status: aprovado em 2026-12-25 (Lucas).
 
 | ID | Nome | Tipo | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Quatro primos | personagem | fatia | modelos prontos, fora do jogo |
-| A02 | Seis clientes | personagem | fatia | modelos prontos, fora do jogo |
-| A03 | Funcionários e pedreiros | personagem | fatia | modelos prontos, fora do jogo |
-| A04 | Maquete, recepção e lavanderia | cenário | fatia | a fazer |
-| A05 | Banheira quente | sala | fatia | a fazer |
-| A06 | Sauna | sala | fatia | a fazer |
-| A07 | Tapume e material de obra | objeto | fatia | a fazer |
-| A08 | Toalhas, baldes, sais e lenha | objeto | fatia | a fazer |
+| A01 | Quatro primos | personagem | fatia | no jogo |
+| A02 | Seis clientes | personagem | fatia | no jogo |
+| A03 | Funcionários e pedreiros | personagem | fatia | no jogo |
+| A04 | Maquete, recepção e lavanderia | cenário | fatia | no jogo |
+| A05 | Banheira quente | sala | fatia | no jogo |
+| A06 | Sauna | sala | fatia | no jogo |
+| A07 | Tapume e material de obra | objeto | fatia | no jogo |
+| A08 | Toalhas, baldes, sais e lenha | objeto | fatia | no jogo |
 | A09 | Massagem e óleos | sala | lançamento | a fazer |
 | A10 | Máscara de lama | sala | lançamento | a fazer |
 | A11 | Cenas da história | ilustração | lançamento | a fazer |
@@ -46,4 +46,4 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/cena*.png`, `design/screenshots/teste-de-arte/`, `design/screenshots/pessoas/` | capturas de `tests/visual/` | reservada, ver `LICENSE-ASSETS.md` | sim | as de `prototypes/` reduzidas ao tamanho interno |
 
-`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Teste de arte (#12): uma prima, um cliente, a banheira, os balcões, os objetos e a obra; estilo aprovado em 2026-12-27 (Lucas). `tests/visual/people_test.tscn` mostra todas as pessoas lado a lado, de frente e de costas; com `-- PASTA` grava parado, carregando e no banho.
+`art/generator/generate.sh` refaz os modelos com o Blockbench aberto por script. Estilo aprovado em 2026-12-27 (Lucas) no teste de arte (#12). `tests/visual/art_test.tscn` mostra o spa do jogo num instante montado de propósito, com todas as manias, a sauna e a obra; com `-- PASTA` grava a imagem. `tests/visual/people_test.tscn` mostra todas as pessoas lado a lado, de frente e de costas; com `-- PASTA` grava parado, carregando e no banho.

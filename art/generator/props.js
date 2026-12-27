@@ -54,3 +54,25 @@ await prop('tapume', (g,cs) => { for(let i=0;i<4;i++){ const h=16+Math.floor(rnd
 await prop('material', (g,cs) => { cs.push(cube(g,'palete',[-10.5,0,-9],[21,2,18],planks(P.crua2))); for(let i=0;i<3;i++) cs.push(cube(g,'tabua'+i,[-10,2+i*1.8,-8+i*.8],[20,1.6,7],planks(i%2?P.crua:mul(P.crua,.93)),[0,i*4-4,0]));
   const brick=(f,x,y,w,h)=>f==='down'?P.tinta:y%3===2||(x+(Math.floor(y/3)%2)*3)%6===5?P.creme2:P.tijolo; cs.push(cube(g,'tijolos',[-9,2,1],[10,7.5,7],brick), cube(g,'saco',[2.4,2,1],[7.6,5.6,6.6],weave(P.creme2),[0,-8,0]), cube(g,'saco_boca',[3.6,7,2.4],[5,1.6,3.6],()=>P.azul,[0,-8,0])); });
 await prop('caixote', (g,cs) => { const x=(f,i,j,w,h)=>f==='down'?P.crua2:i<2||j<2||i>=w-2||j>=h-2?P.crua2:f!=='up'&&Math.abs(i-j)<=1?P.crua2:P.crua; cs.push(cube(g,'caixa',[-7,0,-7],[14,12,14],x), cube(g,'cano',[-3,12,-9],[2.4,2.4,18],()=>P.latao,[0,24,0]), cube(g,'balde',[1,12,-2],[5,5,5],(f,x,y)=>f==='up'?P.creme2:y===0?P.tinta:P.azul)); });
+
+// Sauna: forno de pedra com boca para a câmera, banco encostado num painel e o cabide da toalha. Ocupa 3 por 1 casas.
+const stone = (f,x,y,w,h)=>{ const row=Math.floor(y/3), n=rnd(Math.floor((x+(row%2)*2)/4),row,5); return f==='down'?'#4A4F57':y%3===2||(x+(row%2)*2)%4===3?'#6F7681':n>.66?'#A9B1BC':n>.33?'#969EA9':'#878F9B'; };
+const bark = (f,x,y,w,h)=> f==='up'||f==='down'||w<=4&&h<=4?(x>0&&x<w-1&&y>0&&y<h-1?P.crua2:P.crua):rnd(x,y,3)>.75?mul(P.barro,.8):P.barro;
+await prop('sauna', (g,cs) => { cs.push(cube(g,'estrado',[-35.5,0,-11.5],[71,2,23],planks(P.madeira)));
+  cs.push(cube(g,'forno',[-33,2,-9],[19,13,17],(f,x,y,w,h)=>f==='south'&&x>4&&x<14&&y>4&&y<12?P.tinta:stone(f,x,y,w,h)), cube(g,'soleira',[-29.5,2,7.6],[12,1.6,3],()=>'#6F7681'), cube(g,'tampo',[-34,15,-10],[21,1.6,19],()=>'#6F7681'), cube(g,'chamine',[-31.5,16.6,-9],[4.5,11,4.5],()=>P.latao));
+  for(let i=0;i<8;i++) cs.push(cube(g,'pedra'+i,[-31.5+(i%4)*4.2,16.4,-3+Math.floor(i/4)*5.4],[4+rnd(i,1),2.6+rnd(i,2)*1.6,4.4],()=>i%3?'#878F9B':'#A9B1BC',[0,rnd(i,4)*40,0]));
+  for(let i=0;i<3;i++) cs.push(cube(g,'encosto'+i,[-10.5,7+i*4.4,-10],[33,3.8,1.6],planks(P.madeira)));
+  for(let i=0;i<3;i++) cs.push(cube(g,'assento'+i,[-10.5,5.6,-7.6+i*4.4],[33,1.4,4],planks(P.crua2)));
+  cs.push(cube(g,'pe_l',[-9,2,-7],[2,3.6,11.6],()=>P.madeira2), cube(g,'pe_r',[19,2,-7],[2,3.6,11.6],()=>P.madeira2),
+    cube(g,'mastro',[29,2,-5],[1.6,19,1.6],()=>P.madeira2), cube(g,'gancho',[25.5,19,-5],[8.6,1.6,1.6],()=>P.madeira2), cube(g,'banquinho',[25.5,6,2],[9,1.6,7],planks(P.madeira)), cube(g,'banquinho_l',[26,2,3],[1.6,4,5],()=>P.madeira2), cube(g,'banquinho_r',[32.4,2,3],[1.6,4,5],()=>P.madeira2)); });
+// O fogo cresce com a lenha que resta; a origem é a base da chama, na boca do forno.
+await prop('fogo', (g,cs) => { for(const [i,x,w,h] of [[0,-4,2.8,4.4],[1,-1.6,3.4,6.8],[2,1.4,2.8,5]]) cs.push(cube(g,'chama'+i,[x,0,0],[w,h,1.6],(f,a,y,ww,hh)=>y<hh*.4?P.tijolo:y<hh*.75?P.latao:P.amarelo)); });
+await prop('cinza', (g,cs) => { for(const [i,x,z,w,h,d] of [[0,-7,-4,14,1,8],[1,-4.4,-2.6,8,2,5],[2,5,1,5,.8,4]]) cs.push(cube(g,'monte'+i,[x,0,z],[w,h,d],(f,a,b)=>rnd(a,b,i)>.72?P.tinta:rnd(a,b,i)>.4?'#8D8790':'#A8A2A8',[0,i*13,0])); });
+await prop('lenha', (g,cs) => { for(const [i,y,z] of [[0,0,-3.8],[1,0,.2],[2,3.4,-1.8]]) cs.push(cube(g,'tora'+i,[-6.5,y,z],[13,3.6,3.6],bark)); cs.push(cube(g,'corda',[-1,-.2,-4],[2,7.4,8.2],()=>P.rosa2)); });
+await prop('balde', (g,cs) => { octagon(cs,g,'corpo',4.4,0,6.6,(f,x,y,w,h)=>f==='up'?P.banho:y===1||y===h-2?P.metal:shade(P.madeira)(f,x,y,w,h)); cs.push(cube(g,'alca_l',[-4.8,6.4,-.7],[1.2,3.4,1.4],()=>P.tinta), cube(g,'alca_r',[3.6,6.4,-.7],[1.2,3.4,1.4],()=>P.tinta), cube(g,'alca',[-4.8,9.4,-.7],[9.6,1.2,1.4],()=>P.tinta)); });
+// Pilha de lenha de 1 por 2 casas, com tampo baixo para as toras soltas.
+await prop('pilha', (g,cs) => { for(let r=0;r<3;r++) for(let i=0;i<9;i++) cs.push(cube(g,'tora'+r+'_'+i,[-10+rnd(i,r),r*3.8,-22+i*4.9],[20,3.6,4.6],bark));
+  for(const [i,z] of [[0,-23.4],[1,21.6]]) cs.push(cube(g,'estaca'+i,[-10.5,0,z],[2,14,1.8],()=>P.madeira2), cube(g,'estaca_r'+i,[8.5,0,z],[2,14,1.8],()=>P.madeira2)); });
+// Bica do balde: uma casa, com a pia no alcance da mão.
+await prop('bica', (g,cs) => { cs.push(cube(g,'base',[-9,0,-9],[18,10,18],tile(P.agua,P.agua2)), cube(g,'borda',[-10,10,-10],[20,2.6,20],(f,x,y,w,h)=>f==='up'&&x>2&&x<w-3&&y>5&&y<h-3?P.banho:P.creme), cube(g,'cano',[-1.4,12.6,-8.6],[2.8,9,2.8],()=>P.latao), cube(g,'bico',[-1.4,19,-6],[2.8,2.6,7],()=>P.latao), cube(g,'registro',[-3.4,21.6,-8.4],[6.8,1.4,2.4],()=>P.rosa2)); });
+await prop('poca', (g,cs) => { for(const [i,x,z,w,d] of [[0,-9,-6,18,12],[1,-6,-9,11,18],[2,3,3,8,6]]) cs.push(cube(g,'agua'+i,[x,0,z],[w,.5+i*.06,d],(f,a,b)=>(a+b*3)%17<2?P.espuma:P.banho)); });

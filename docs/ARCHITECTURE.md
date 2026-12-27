@@ -77,6 +77,9 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
    A obra e a demolição ficam em `core/works.gd`; as manias, em `core/habits.gd`; parcela, dificuldade e abrir o dia, em `core/office.gd`.
 4. O resultado é mostrado, o spa é gravado no computador de quem hospeda, e vem a escolha de parcela, contratação e obra.
 
+### Desenho
+`Arena` lê o estado de `Spa` a cada quadro e o repassa: `House` é a maquete parada, montada da planta; `RoomView` é uma sala, com água ou fogo; `WorkView` é a obra; `Body` é uma pessoa, com pose e direção. Nenhum deles guarda regra. Os modelos ficam na memória desde o começo do dia, porque ler do disco no meio dele atrasa o quadro.
+
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 
