@@ -20,6 +20,16 @@ const STEPS: Dictionary[int, Array] = {
 	Room.Need.HEAT: ["balde", "STEP_HEAT"],
 	Room.Need.WAKE: ["relogio", "STEP_WAKE"],
 }
+## Nome da mania, na ordem de `Client.Habit`. Aparece da porta até a pessoa se sentar.
+const HABITS: PackedStringArray = [
+	"",
+	"HABIT_SINGER",
+	"HABIT_HASTY",
+	"HABIT_CHILLY",
+	"HABIT_FICKLE",
+	"HABIT_THRIFTY",
+	"HABIT_SLEEPY"
+]
 ## O que Usar faz em cada passo, sem nada na mão que mude isso.
 const USES: Dictionary[int, String] = {
 	Room.Need.OPEN_TAP: "ACT_OPEN_TAP",
@@ -116,6 +126,8 @@ func _show_room(spa: Spa, index: int) -> void:
 			balloon.tell_wait(step[0], ceili(client.patience), step[1])
 		else:
 			balloon.tell(step[0], step[1], "", need == Room.Need.CLOSE_TAP)
+	elif News.is_fire_low(spa, room):
+		_balloon("room:%d" % index, at, 0.0).tell("lenha", "STEP_WOOD", "", true)
 
 
 func _show_work(spa: Spa) -> void:
@@ -138,10 +150,14 @@ func _show_client(spa: Spa, client: Client) -> void:
 			var height: float = OVER_SEAT if is_seated else OVER_HEAD
 			var balloon: Balloon = _balloon(id, client.pos, height)
 			var service: String = SERVICES[client.wants[0]]
+			var habit: String = "" if is_seated else HABITS[client.habit]
 			if Habits.is_in_doubt(client):
-				balloon.tell(service, "", "?")
+				balloon.tell(service, habit, "?")
 			else:
-				balloon.tell_wait(service, ceili(client.patience))
+				balloon.tell_wait(service, ceili(client.patience), habit)
+		Client.Phase.BATHING:
+			if Habits.is_singing(spa, client):
+				_balloon(id, client.pos, OVER_SEAT).tell("feliz", "SIGN_SINGING")
 		Client.Phase.LEAVING:
 			# Ainda dá para pegar a toalha de volta.
 			if spa.first_in(Thing.Place.CLIENT, client.id) != null:

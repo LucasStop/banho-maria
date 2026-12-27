@@ -215,7 +215,7 @@ Pessoas comuns exageradas, com manias engraçadas. A mania muda um pouco o atend
 
 Regras das manias (proposta):
 - Começam no dia 2, para o primeiro dia ensinar só o básico. Cerca de metade dos clientes tem uma, numa ordem fixa.
-- O nome da mania aparece desde a porta, antes de ela pesar.
+- A mania se anuncia na porta, antes de pesar: o nome aparece no balão até a pessoa se sentar, com um som próprio (o seresteiro afina a voz, a apressada aciona o cronômetro, o friorento bate os dentes, a indecisa faz "hum", o economista deixa cair uma moeda, o dorminhoco boceja).
 - Mania que não cabe no spa não vem: sem sauna não há seresteiro, e com um só tipo de sala não há indecisa.
 - Ajudante não cuida de mania. Acordar, levar o balde e parar o economista é com os primos.
 - Toalha levada nunca se perde de vez: cliente irritado continua sendo o único castigo.
@@ -248,6 +248,8 @@ Uma atualização para cada data comemorativa (Halloween, Natal, Ano-Novo, Dia d
 ## 9. Som e música (proposta)
 - Água, vapor e madeira avisam antes de transbordar ou esfriar, junto com sinal na imagem.
 - Obra aparece em poeira e movimento, sem barulho: a piada é o pedreiro na ponta dos pés.
+- A banheira cheia com a torneira aberta toca um alerta antes de transbordar. O fogo que vai acabar antes do banho estala fraco nos últimos 12 s, com um balão pedindo lenha.
+- Aviso toca igual em qualquer lugar do spa. Passo e trabalho ficam mais baixos com a distância.
 - Música de rádio antigo, que acelera no último minuto do dia.
 - Toda ação importante responde em som e imagem, sem mudar o estado do jogo.
 

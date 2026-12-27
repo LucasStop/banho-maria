@@ -39,6 +39,7 @@ var spa: Spa
 var players: Array[Player] = []
 ## Parado: atrás do menu, ou na pausa de quem joga sozinho.
 var halted: bool = false
+var effects: SpaEffects
 
 ## Segura os modelos na memória: ler do disco no meio do dia atrasa o quadro.
 var _kept: Array[Resource] = []
@@ -69,6 +70,8 @@ func _init(in_spa: Spa, cousins: Dictionary[int, int] = {}) -> void:
 	add_child(_mark)
 	for person: Person in spa.people:
 		_add_body(person, cousins.get(person.id, free_cousin()))
+	effects = SpaEffects.new(self)
+	add_child(effects)
 
 
 func _ready() -> void:

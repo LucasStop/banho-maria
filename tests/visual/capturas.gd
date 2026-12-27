@@ -192,6 +192,7 @@ func _day_states() -> Dictionary[String, Callable]:
 			bath.over = 5.0
 			for cell: Vector2i in _spa().plan.porch_of(bath.plot):
 				_spa().wet[cell] = 1.0,
+		"t04-manias": _habits,
 		"t04-obra-sem-lugar":
 		func() -> void:
 			_day()
@@ -407,6 +408,26 @@ func _day(friend: int = -1) -> void:
 	# O HUD já nasce olhando para este dia: o que mudar depois é notícia.
 	_main.ui.go(&"hud")
 	_main.arena.halted = true
+
+
+## As seis manias na porta, um seresteiro cantando e o fogo dele no fim.
+func _habits() -> void:
+	_day()
+	var spa: Spa = _spa()
+	var sauna: Sauna = Bench.add_room(spa, Room.Kind.SAUNA, spa.work_plot)
+	spa.work_plot = -1
+	sauna.fire = News.EMBERS
+	sauna.is_steamy = true
+	_add_client(Client.Phase.BATHING, FloorGrid.middle(spa.gear_of(sauna)[1]), 30.0)
+	spa.clients[-1].room = 1
+	spa.clients[-1].wait = 30.0
+	spa.clients[-1].habit = Client.Habit.SINGER
+	sauna.client = spa.clients[-1].id
+	var door: Vector2 = FloorGrid.middle(spa.plan.cells_of("D")[0])
+	for habit: int in range(1, Client.Habit.size()):
+		var at: Vector2 = door - Vector2(1.5 * ((habit - 1) % 3), 1.5 * floori((habit - 1) / 3.0))
+		_add_client(Client.Phase.ARRIVING, at, 50.0)
+		spa.clients[-1].habit = habit
 
 
 ## Escolher obra, com uma sauna pronta no terreno 5 e a banheira em uso.
