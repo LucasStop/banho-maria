@@ -12,6 +12,9 @@ extends Node
 const SETTLE: float = 1.5
 ## Um dia inteiro tem 5 minutos, mais 1 de prazo.
 const LIMIT: float = 420.0
+## Os dois robôs disputam as mesmas tarefas e quem hospeda, sem atraso, chega antes.
+## Ele começa estes passos depois, para o convidado ter trabalho em qualquer máquina.
+const HOST_WAITS: int = 600
 ## Passos em que o convidado pede a obra e a contratação.
 const BUILD_AT: int = 60
 const HIRE_AT: int = 120
@@ -128,6 +131,8 @@ func _watch() -> void:
 
 func _play() -> void:
 	if _arena == null or _is_done or _arena != _main.arena:
+		return
+	if multiplayer.is_server() and _ticks < HOST_WAITS:
 		return
 	var plan: Array = _worker.think()
 	var me: Player = null

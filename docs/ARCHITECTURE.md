@@ -61,7 +61,7 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 | Dinheiro, dia, parcelas | Quem hospeda, com `core/` | No mesmo estado |
 | Vapor, poeira, som | Cada computador | Nada |
 
-O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
+O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Leva também o que a pessoa via na mão: se já mudou, é um toque repetido e não vale, senão devolveria o que o primeiro pegou. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
 
 A sala pela internet (`net/eos.gd`) é achada por um código de 5 letras e números, sem 0, O, 1, I e L. No protótipo, `--online` cria e `--code=` entra. Se a Epic não responder, faltar chave ou o código estiver errado, o jogo diz o motivo e a pessoa segue sozinha. Ao fechar, o jogo espera até 3 s a Epic apagar a sala.
 

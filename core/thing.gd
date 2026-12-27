@@ -48,3 +48,8 @@ func drop(at: Vector2) -> void:
 
 func is_towel(in_state: State) -> bool:
 	return kind == Kind.TOWEL and state == in_state
+
+
+## Número do objeto, ou 0 se não houver.
+static func number_of(thing: Thing) -> int:
+	return thing.id if thing != null else 0
