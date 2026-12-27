@@ -42,6 +42,12 @@ extends Resource
 ## Na ordem de `Room.Kind`.
 @export var prices: PackedInt32Array
 
+@export_group("Obra")
+## Na ordem de `Room.Kind`.
+@export var build_prices: PackedInt32Array
+## Segundos de spa aberto.
+@export var build_seconds: float
+
 @export_group("Dia")
 @export var minutes: PackedFloat32Array
 @export var clients: PackedInt32Array

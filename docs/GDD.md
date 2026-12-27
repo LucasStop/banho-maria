@@ -66,6 +66,9 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 3. Obra não faz barulho nem incomoda os clientes.
 4. São 6 terrenos na maquete. O spa começa com uma banheira quente em um deles (proposta).
 5. Uma obra por vez, com 4 minutos de spa aberto. O que faltar continua no dia seguinte (proposta).
+   - Paga-se ao escolher. O material só desce quando não há ninguém na casa em frente; objeto caído ali vai para a casa ao lado (proposta).
+   - Sala pronta traz 2 toalhas limpas na prateleira e recebe cliente na hora (proposta).
+   - No protótipo, Tab começa outra banheira no terreno vazio mais perto, sem tela.
 6. Sala repetida é permitida; cada uma vale por si (proposta).
 7. **Nenhum caminho sem saída (proposta):** com qualquer obra em qualquer terreno, toda sala, a recepção e a lavanderia continuam alcançáveis, com passagem de pelo menos 1,5 m. Um teste confere todas as combinações.
 8. Não dá para demolir sala com cliente dentro. Demolir devolve metade do preço (proposta).

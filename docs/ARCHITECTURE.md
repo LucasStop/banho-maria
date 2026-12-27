@@ -71,7 +71,7 @@ Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (t
 4. O resultado é mostrado, o spa é gravado no computador de quem hospeda, e vem a escolha de parcela, contratação e obra.
 
 ### Caminho livre (US-05)
-A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. Antes de aceitar uma obra, `core/` procura caminho da porta até cada sala e a lavanderia. Clientes e funcionários usam a mesma grade para andar.
+A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.
 
 ### Suporte (US-20)
 1. O botão "Fale com a gente" fica no menu e na pausa.

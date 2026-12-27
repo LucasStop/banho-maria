@@ -11,7 +11,6 @@ const NEEDS: Dictionary[Room.Need, String] = {
 	Room.Need.SALTS: "pôr os sais",
 	Room.Need.READY: "pronta",
 	Room.Need.BUSY: "em uso",
-	Room.Need.TOWEL: "TOALHA",
 	Room.Need.EMPTY: "esvaziar",
 	Room.Need.DRAINING: "esvaziando",
 }
@@ -24,6 +23,7 @@ const TOOLS: Dictionary[int, Color] = {
 const FLOOR_COLOR: Color = Color(0.62, 0.62, 0.62)
 const SOLID_COLOR: Color = Color(0.42, 0.42, 0.42)
 const WET_COLOR: Color = Color(0.45, 0.68, 0.85)
+const WORK_COLOR: Color = Color(0.88, 0.62, 0.3)
 const TABLE: float = 0.8
 
 var spa: Spa
@@ -35,6 +35,8 @@ var _tiles: Dictionary[Vector2i, MeshInstance3D] = {}
 var _things: Dictionary[int, MeshInstance3D] = {}
 var _clients: Dictionary[int, Node3D] = {}
 var _waters: Array[MeshInstance3D] = []
+var _fence: MeshInstance3D = Blocks.box(Vector3(4.3, 1.0, 2.8), WORK_COLOR)
+var _material: MeshInstance3D = Blocks.box(Vector3(1.3, 0.9, 1.3), WORK_COLOR)
 var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color(1, 0.85, 0.2))
 
 
@@ -48,6 +50,8 @@ func _init(in_spa: Spa) -> void:
 		players.append(player)
 		add_child(player)
 	add_child(_mark)
+	add_child(_fence)
+	add_child(_material)
 
 
 func _ready() -> void:
@@ -68,7 +72,11 @@ func _note_places() -> void:
 
 ## O toque vira pedido, com o alvo que estava marcado na tela.
 func ask(player: Player, verb: int) -> void:
-	spa.asks.append([player.person.id, verb, spa.target_of(player.person, verb)])
+	var target: Vector2i = spa.target_of(player.person, verb)
+	if verb == Spa.Verb.BUILD:
+		# Tecla de depuração: outra banheira no terreno vazio mais perto. A tela vem depois.
+		target = Vector2i(Room.Kind.BATH, spa.plot_near(player.person))
+	spa.asks.append([player.person.id, verb, target])
 
 
 func _process(_delta: float) -> void:
@@ -80,6 +88,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	_draw_floor()
 	_draw_rooms()
+	_draw_work()
 	_draw_things()
 	_draw_clients()
 	_draw_mark()
@@ -106,10 +115,28 @@ func _draw_rooms() -> void:
 			_add_room(spa.rooms[index])
 		var room: Room = spa.rooms[index]
 		var middle: Vector2 = FloorGrid.middle(spa.gear_of(room)[1])
-		_say(middle, 1.7, NEEDS[room.need(spa.balance)])
+		# A toalha quem pede é a pessoa, com a paciência ao lado.
+		if not room.wants_towel:
+			_say(middle, 1.7, NEEDS[room.need(spa.balance)])
 		var full: float = room.water / spa.balance.fill_seconds
 		_waters[index].scale.y = maxf(0.01, full)
 		_waters[index].position.y = 0.4 * full + 0.1
+
+
+## Tapume no terreno e material no corredor.
+func _draw_work() -> void:
+	_fence.visible = spa.work_plot >= 0
+	_material.visible = spa.work_is_up
+	if spa.work_plot < 0:
+		return
+	var cells: Array = spa.plan.plot_cells(spa.work_plot)
+	var middle: Vector2 = (FloorGrid.middle(cells[0]) + FloorGrid.middle(cells[-1])) / 2.0
+	var front: Vector2 = FloorGrid.middle(spa.plan.front_of(spa.work_plot))
+	_fence.position = Blocks.at(middle, 0.5)
+	_material.position = Blocks.at(front, 0.45)
+	_say(middle, 1.3, "obra %d s" % ceili(spa.work_left))
+	if not spa.work_is_up:
+		_say(front, 0.3, "libere aqui para a obra", 14)
 
 
 func _draw_things() -> void:

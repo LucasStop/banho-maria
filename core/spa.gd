@@ -6,7 +6,8 @@ extends RefCounted
 ## em quem hospeda.
 
 enum Phase { OPEN, CLOSING, DONE }
-enum Verb { GRAB, USE }
+## `BUILD` leva no alvo o tipo da sala e o terreno.
+enum Verb { GRAB, USE, BUILD }
 ## Tipo do alvo; o número que vem junto é o do objeto, do posto, da sala ou da pessoa.
 enum Target { NONE, THING, STATION, ROOM, PERSON, FLOOR }
 
@@ -15,6 +16,9 @@ const NOTHING: Vector2i = Vector2i(Target.NONE, 0)
 const LOOK: float = 0.6
 ## Folga do alcance para pedido que veio pela rede, onde a posição já é outra.
 const SLACK: float = 0.6
+const PLOTS: int = 6
+## Salas que já existem como regra; as outras entram com as histórias delas.
+const BUILDABLE: Array[int] = [Room.Kind.BATH]
 const PLAIN: PackedStringArray = [
 	"day",
 	"phase",
@@ -25,6 +29,10 @@ const PLAIN: PackedStringArray = [
 	"angry",
 	"worst_spill",
 	"next_client",
+	"work_kind",
+	"work_plot",
+	"work_left",
+	"work_is_up",
 	"arrivals"
 ]
 
@@ -50,6 +58,12 @@ var served: int = 0
 var angry: int = 0
 var worst_spill: int = 0
 var next_client: int = 1
+## A obra em andamento: terreno, ou -1 sem obra, e segundos de spa aberto que faltam.
+var work_kind: int = 0
+var work_plot: int = -1
+var work_left: float = 0.0
+## Falso enquanto há gente no lugar do material: a obra espera a casa vagar.
+var work_is_up: bool = false
 ## Segundos que faltam para cada pessoa entrar, da próxima para a última.
 var arrivals: Array[float] = []
 
@@ -64,7 +78,7 @@ func _init(in_balance: Balance, in_plan: Plan) -> void:
 	balance = in_balance
 	plan = in_plan
 	stations = Station.all_in(plan)
-	for plot: int in 6:
+	for plot: int in PLOTS:
 		_porches.append(plan.porch_of(plot))
 		_gears.append(plan.gear_of(plot))
 	rooms.append(Room.new(Room.Kind.BATH, 0))
@@ -90,6 +104,8 @@ func refresh_grid() -> void:
 	for room: Room in rooms:
 		for cell: Vector2i in _porches[room.plot]:
 			grid.open(cell)
+	if work_is_up:
+		grid.open(plan.front_of(work_plot), false)
 
 
 func door() -> Vector2i:
@@ -278,6 +294,8 @@ func act(id: int, verb: int, target: Vector2i) -> bool:
 	var person: Person = person_with(id)
 	if person == null:
 		return false
+	if verb == Verb.BUILD:
+		return start_work(target.x, target.y)
 	var held: Thing = held_by(id)
 	if verb == Verb.GRAB and target.x == Target.FLOOR:
 		if held == null:
@@ -339,6 +357,81 @@ func _leave_room(client: Client) -> void:
 	room.is_used = true
 
 
+# Obra
+
+
+func is_free(plot: int) -> bool:
+	if plot < 0 or plot >= PLOTS or plot == work_plot:
+		return false
+	return not rooms.any(func(room: Room) -> bool: return room.plot == plot)
+
+
+func can_build(kind: int, plot: int) -> bool:
+	if work_plot >= 0 or not kind in BUILDABLE or not is_free(plot):
+		return false
+	return money >= balance.build_prices[kind]
+
+
+## Paga na hora. O material só desce quando a casa em frente estiver vazia.
+func start_work(kind: int, plot: int) -> bool:
+	if not can_build(kind, plot):
+		return false
+	money -= balance.build_prices[kind]
+	work_kind = kind
+	work_plot = plot
+	work_left = balance.build_seconds
+	work_is_up = false
+	return true
+
+
+## O terreno vazio mais perto da pessoa, ou -1.
+func plot_near(person: Person) -> int:
+	var best: int = -1
+	var best_gap: float = INF
+	for plot: int in PLOTS:
+		var gap: float = person.pos.distance_to(FloorGrid.middle(plan.front_of(plot)))
+		if is_free(plot) and gap < best_gap:
+			best = plot
+			best_gap = gap
+	return best
+
+
+func _step_work(delta: float) -> void:
+	if work_plot < 0 or phase != Phase.OPEN:
+		return
+	if not work_is_up:
+		if _is_occupied(plan.front_of(work_plot)):
+			return
+		_drop_material(plan.front_of(work_plot))
+	work_left = maxf(0.0, work_left - delta)
+	if work_left > 0.0:
+		return
+	rooms.append(Room.new(work_kind, work_plot))
+	for _count: int in balance.towels_per_room:
+		_add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, _station_of(Station.Kind.SHELF))
+	work_plot = -1
+	work_is_up = false
+	refresh_grid()
+
+
+func _is_occupied(cell: Vector2i) -> bool:
+	for one: Packed in people + clients:
+		if FloorGrid.gap(one.get("pos"), cell) < Person.HALF:
+			return true
+	return false
+
+
+## Fecha a casa. O que estava no chão dela vai para a casa livre ao lado.
+func _drop_material(cell: Vector2i) -> void:
+	work_is_up = true
+	wet.erase(cell)
+	refresh_grid()
+	for thing: Thing in things_in(Thing.Place.FLOOR, 0):
+		if FloorGrid.cell_at(thing.pos) == cell:
+			var beside: Vector2i = grid.nearest(cell, func(_at: Vector2i) -> bool: return true)
+			thing.drop(FloorGrid.middle(beside))
+
+
 # Dia
 
 
@@ -380,6 +473,7 @@ func step_world(delta: float) -> void:
 	if phase == Phase.DONE:
 		return
 	_step_door(delta)
+	_step_work(delta)
 	for client: Client in clients.duplicate():
 		_step_client(client, delta)
 	_step_clock(delta)
