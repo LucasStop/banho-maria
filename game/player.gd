@@ -4,10 +4,10 @@ extends Node3D
 ## Uma pessoa na cena: junta as regras de `Person`, os comandos e o netfox. O andar só
 ## muda em `simulate`, que a rede pode repetir; o resto é desenho.
 
-const COLORS: Array[Color] = [
-	Color(0.9, 0.9, 0.9), Color(0.68, 0.68, 0.68), Color(0.46, 0.46, 0.46), Color(0.28, 0.28, 0.28)
-]
-const HEIGHT: float = 1.5
+## Na ordem em que entraram, até existir a escolha (#26).
+const COUSINS: PackedStringArray = ["prancheta", "bermuda", "galocha", "gravata"]
+## Mais devagar que isto, em metros por segundo, é estar parado.
+const STILL: float = 0.3
 
 var person: Person
 var input: PlayerInput = PlayerInput.new()
@@ -20,6 +20,7 @@ var state: Array:
 	set(value):
 		person.unpack(value)
 
+var _body: Body
 var _before: Vector2
 var _now: Vector2
 
@@ -32,7 +33,8 @@ func _init(in_arena: Arena, in_person: Person, order: int) -> void:
 	input.set_multiplayer_authority(person.id)
 	input.tapped.connect(func(verb: int) -> void: arena.ask(self, verb))
 	add_child(input)
-	_add_body(COLORS[order % COLORS.size()])
+	_body = Body.new(COUSINS[order % COUSINS.size()])
+	add_child(_body)
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	# Cada um prevê só o próprio (ADR 0002): os outros chegam prontos de quem hospeda.
@@ -68,16 +70,15 @@ func note_place(seconds: float) -> void:
 
 func show_at(fraction: float) -> void:
 	position = Blocks.at(_before.lerp(_now, fraction))
-	rotation.y = -person.facing.angle()
+	_body.look(person.facing)
+	_body.pose(_pose())
 
 
-func _add_body(color: Color) -> void:
-	var body: CapsuleMesh = CapsuleMesh.new()
-	body.radius = Person.HALF
-	body.height = HEIGHT
-	var trunk: MeshInstance3D = Blocks.paint(body, color)
-	trunk.position.y = HEIGHT / 2.0
-	add_child(trunk)
-	var nose: MeshInstance3D = Blocks.box(Vector3(0.25, 0.15, 0.3), Color.BLACK)
-	nose.position = Vector3(Person.HALF, 1.1, 0)
-	add_child(nose)
+func _pose() -> String:
+	var spa: Spa = arena.spa
+	var is_moving: bool = person.speed.length() > STILL
+	if person.use and (Reach.puddle_of(spa, person).x >= 0 or Reach.labor_of(spa, person) >= 0):
+		return "use"
+	if spa.held_by(person.id) != null:
+		return "carry" if is_moving else "hold"
+	return "walk" if is_moving else "idle"
