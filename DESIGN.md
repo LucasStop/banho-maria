@@ -24,7 +24,7 @@ Status do design system: aprovado em 2026-12-25 (Lucas).
 | Item | Regra |
 |---|---|
 | Altura interna | 360 linhas, ampliadas por número inteiro com `nearest` |
-| Janela fora de 16:9 | O fator continua inteiro e a câmera mostra mais cenário; nunca estica nem corta o spa: cabem sempre 600 colunas |
+| Janela fora de 16:9 | O fator continua inteiro e a câmera mostra mais cenário; nunca estica nem corta o spa: cabem sempre 640 colunas, o spa e a coluna do HUD |
 | Câmera | Ortográfica, oblíqua, fixa, com o spa inteiro na tela. O protótipo confirma se dá para ler os pedidos |
 | Contorno | 1 pixel externo na cor `outline` |
 | Luz | Manhã, tarde e fim de tarde ao longo do dia, em 4 níveis, sombra de borda dura |
@@ -91,6 +91,8 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 | Relógio do dia | aberto, último minuto, fechado | T04 |
 | Dinheiro | normal, ganhou, gastou | T04, T05, T06 |
 | Cartão de sala | disponível, sem dinheiro, bloqueada, em obra | T05 |
+| Terreno do mapa | livre, com sala, em obra, escolhido | T05 |
+| Nas mãos | vazio, com objeto | T04 |
 | Linha de resultado | atendidos, irritados, dinheiro | T06 |
 | Parcela da dívida | bloqueada, disponível, paga | T06 |
 | Cartão de funcionário | disponível, sem dinheiro, contratado | T06 |
@@ -104,7 +106,7 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 - O HUD do dia fica numa coluna à direita, fora do chão jogável; por isso o spa aparece um pouco à esquerda do centro.
 - Painel tem uma faixa de azulejo rosa e verde-água em cima.
 - Espera de rede mostra texto depois de 300 ms, sempre com opção de cancelar.
-- Só sair no meio do dia e demolir sala pedem confirmação.
+- Só sair no meio do dia, demolir sala e apagar o spa guardado pedem confirmação.
 
 ## 7. Acessibilidade
 - Contraste mínimo de 4,5:1 em texto e 3:1 em ícone.
@@ -122,4 +124,4 @@ Nenhuma tela é prototipada antes da B00 aprovada, nem implementada sem protóti
 
 ## Histórico
 - 2026-12-25: marca escolhida pelo Lucas; primeira versão deste documento.
-- 2026-12-27: largura mínima de 600 colunas na imagem do jogo; HUD em coluna à direita; faixa de azulejo nos painéis.
+- 2026-12-27: largura mínima de 640 colunas na imagem do jogo; HUD em coluna à direita; faixa de azulejo nos painéis.

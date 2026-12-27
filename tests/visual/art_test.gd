@@ -124,7 +124,10 @@ func _bath(plot: int) -> void:
 	_model("agua", middle + Vector3.UP * 0.74)
 	_model("espuma", middle + Vector3.UP * 0.74)
 	for puff: Vector3 in [Vector3(-1.0, 1.7, 0.2), Vector3(0.9, 2.0, 0), Vector3(1.25, 1.3, 0.3)]:
-		_model("vapor", middle + puff)
+		var steam: Node3D = _model("vapor", middle + puff)
+		for mesh: MeshInstance3D in steam.find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = _steam()
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var guest: Node3D = _person("cliente", middle + Vector3(0.1, 0.12, -0.05), 180, "bathe")
 	for robe: Node in guest.find_children("robe*", "Node3D", true, false):
 		(robe as Node3D).visible = false
@@ -188,6 +191,15 @@ func _block(top: Vector3, size: Vector3, over: String, side: String) -> void:
 		load(TEXTURES + over + ".png"), load(TEXTURES + side + ".png")
 	)
 	_view.world.add_child(block)
+
+
+## Transparente não escreve profundidade: o vapor fica sem contorno.
+func _steam() -> StandardMaterial3D:
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.albedo_color = Color(1, 1, 1, 0.55)
+	return paint
 
 
 func _model(

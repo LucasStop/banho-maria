@@ -5,8 +5,8 @@ extends SubViewportContainer
 ## cenário; nunca estica (DESIGN.md §3).
 
 const LINES: int = 360
-## O spa inteiro, com as paredes, cabe nesta largura.
-const COLUMNS: int = 600
+## O spa inteiro, com as paredes, e a coluna do HUD cabem nesta largura.
+const COLUMNS: int = 640
 const HEIGHT_IN_METERS: float = 11.5
 const ANGLE: Vector3 = Vector3(-50, 0, 0)
 const FAR: float = 160.0
