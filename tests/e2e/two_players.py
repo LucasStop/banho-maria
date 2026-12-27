@@ -126,6 +126,8 @@ def judge(host, guest, limit, least_rtt):
         results.append(result)
         if not result or "served=0" in result[0]:
             failures.append(f"{role}: o dia não terminou com gente atendida: {result}")
+        elif "rooms=2 helpers=1" not in result[0]:
+            failures.append(f"{role}: a obra ou a contratação pedida pelo convidado não aconteceu: {result}")
         # Sem isto, um convidado cujos pedidos nunca chegam passaria por prova.
         for who in ("host", "guest"):
             taken = values(process, rf"E2E taken.* {who}=(\d+)")

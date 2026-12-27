@@ -4,6 +4,7 @@ extends Node
 ## pessoa, mede saltos, confere os objetos a cada estado e imprime em linhas `E2E` o
 ## que o script compara no fim do dia.
 ## `--e2e-seconds=N`, em quem hospeda, troca o dia 1 por um curto.
+## O convidado pede uma obra e uma contratação no meio do dia, e quem hospeda decide.
 ## `--e2e-jump`, em quem hospeda, leva o convidado até o balcão de uma vez, 3 m ou
 ## mais, para provar que o medidor pega.
 
@@ -11,6 +12,13 @@ extends Node
 const SETTLE: float = 1.5
 ## Um dia inteiro tem 5 minutos, mais 1 de prazo.
 const LIMIT: float = 420.0
+## Passos em que o convidado pede a obra e a contratação.
+const BUILD_AT: int = 60
+const HIRE_AT: int = 120
+## O bastante para as duas.
+const PURSE: int = 140
+## Obra curta, para a sala nova abrir ainda no dia curto.
+const WORK_SECONDS: float = 8.0
 
 var _main: Main
 var _arena: Arena
@@ -101,6 +109,7 @@ func _enter() -> void:
 		if argument.begins_with("--e2e-seconds="):
 			Bench.short_day(_arena.spa, argument.get_slice("=", 1).to_float())
 	_guest = _arena.spa.people[1].id
+	_arena.spa.money = PURSE
 	print("E2E day players=%d" % _arena.players.size())
 
 
@@ -139,6 +148,7 @@ func _check(_delta: float, _tick: int) -> void:
 	if _arena == null or _arena != _main.arena or _is_done:
 		return
 	_ticks += 1
+	_grow()
 	if not _is_alone and _arena.spa.people.size() == 1:
 		_is_alone = true
 		print("E2E alone")
@@ -155,6 +165,16 @@ func _check(_delta: float, _tick: int) -> void:
 		_holding[person.id] = number
 
 
+func _grow() -> void:
+	var spa: Spa = _arena.spa
+	if multiplayer.is_server():
+		spa.work_left = minf(spa.work_left, WORK_SECONDS)
+	elif _ticks == BUILD_AT:
+		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.BATH, 2))
+	elif _ticks == HIRE_AT:
+		_main.link.ask(Spa.Verb.HIRE, Vector2i(0, Helper.Task.LAUNDRY))
+
+
 ## Dentro da repetição da rede, e sempre no mesmo passo: fora dela, o lugar seria
 ## desfeito antes de alguém ver.
 func _inject_jump(tick: int) -> void:
@@ -168,6 +188,10 @@ func _inject_jump(tick: int) -> void:
 		guest.pos = desk
 
 
+func _spa_size() -> String:
+	return " rooms=%d helpers=%d" % [_arena.spa.rooms.size(), _arena.spa.helpers.size()]
+
+
 func _finish() -> void:
 	_is_done = true
 	var spa: Spa = _arena.spa
@@ -176,7 +200,7 @@ func _finish() -> void:
 	)
 	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
 	var result: Array = [spa.served, spa.angry, spa.money, hash(kept)]
-	print("E2E result served=%d angry=%d money=%d things=%d" % result)
+	print("E2E result served=%d angry=%d money=%d things=%d" % result, _spa_size())
 	print("E2E taken host=%d guest=%d" % [_taken.get(1, 0), _taken.get(_guest, 0)])
 	print("E2E bytes %d" % _main.link.worst_bytes)
 	var facts: Array = [_meter.worst, _raw.worst, rtt, floori(_frame_usec / 1000.0)]
