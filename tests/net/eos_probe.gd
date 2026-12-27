@@ -45,7 +45,6 @@ func _run() -> void:
 		if slots > 0:
 			_room.max_players = slots
 		failure = await _room.host(relay)
-		_session.locked = args.has("lock")
 		if failure == EosRoom.Failure.NONE:
 			print("código ", _room.code)
 	else:

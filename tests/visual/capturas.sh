@@ -4,6 +4,11 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 out="$(mkdir -p "$1" && cd "$1" && pwd)"
+# Script que não compila deixaria as seis janelas abertas até o tempo acabar.
+if timeout 30 godot --headless --path . --quit res://tests/visual/capturas.tscn 2>&1 </dev/null |
+	grep -A1 "Parse Error"; then
+	exit 1
+fi
 failed=0
 pids=()
 for size in 1920x1080 1440x1080 1280x800; do

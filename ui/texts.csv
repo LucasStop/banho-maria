@@ -1,9 +1,11 @@
 keys,pt_BR
 COMMON_BACK,Voltar
+COMMON_CANCEL,Cancelar
 MENU_ALONE,Jogar sozinho
 MENU_CONTINUE,Continuar o spa
 MENU_SAVED,"Dia {0} · {1} · {2} de {3} parcelas"
 MENU_RESTART,Começar outro spa
+MENU_FRIENDS,Jogar com amigos
 MENU_QUIT,Sair do jogo
 MENU_VERSION,Versão {0}
 RESTART_TITLE,Começar outro spa?
@@ -15,13 +17,24 @@ PICK_SAME,Só a aparência muda. Todo mundo faz tudo.
 PICK_CHOSEN,Escolhido
 PICK_LEVEL,Dificuldade
 PICK_START,Começar a história
+PICK_OPEN,Abrir o spa
+PICK_TAKEN,Ocupado
+PICK_LEVEL_BY,Dificuldade escolhida por quem criou a sala
+PICK_WAIT,Esperando o spa abrir
+PICK_CONFIRM,Confirme o seu primo
+PICK_STILL,Alguém ainda está escolhendo.
+PICK_MISSED,Outra pessoa pegou {0} antes. Escolha outro primo.
 COUSIN_BERENICE,Berenice
+COUSIN_BERENICE_CALLED,a Berenice
 COUSIN_BERENICE_TEXT,A prima de prancheta. Tem uma lista para tudo.
 COUSIN_JUCA,Juca
+COUSIN_JUCA_CALLED,o Juca
 COUSIN_JUCA_TEXT,O primo de bermuda. Veio passar o feriado.
 COUSIN_DALVA,Dalva
+COUSIN_DALVA_CALLED,a Dalva
 COUSIN_DALVA_TEXT,A prima de galocha. Já sabia que ia molhar.
 COUSIN_OTAVIO,Otávio
+COUSIN_OTAVIO_CALLED,o Otávio
 COUSIN_OTAVIO_TEXT,O primo de terno emprestado. Precisa devolver.
 LEVEL_EASY,Fácil
 LEVEL_EASY_TEXT,"Menos clientes, e eles esperam mais."
@@ -29,10 +42,59 @@ LEVEL_MEDIUM,Médio
 LEVEL_MEDIUM_TEXT,Clientes e espera no ponto.
 LEVEL_HARD,Difícil
 LEVEL_HARD_TEXT,"Mais clientes, e eles esperam menos."
-PAUSE_TITLE,Pausa
-PAUSE_BODY,O jogo está parado.
+PAUSE_TITLE_ALONE,Pausa
+PAUSE_TITLE_ONLINE,Menu
+PAUSE_BODY_ALONE,O jogo está parado.
+PAUSE_BODY_ONLINE,O spa continua aberto enquanto você está aqui.
 PAUSE_RESUME,Voltar ao spa
 PAUSE_LEAVE,Sair do dia
 LEAVE_TITLE,Sair no meio do dia?
 LEAVE_ALONE,"Este dia não vale, e o spa volta ao começo dele."
+LEAVE_GUEST,A turma continua sem você. O que você carrega cai no chão.
+LEAVE_HOST,"Você criou a sala: o dia acaba para todo mundo. Este dia não vale, e o spa volta ao começo dele."
 LEAVE_STAY,Continuar no spa
+ROOM_CREATE,Criar
+ROOM_CREATE_TEXT,"Você recebe um código de 5 letras e números para mandar aos amigos. Cabem 4 pessoas, e o spa é o seu."
+ROOM_CREATE_BUTTON,Criar sala
+ROOM_JOIN,Entrar
+ROOM_JOIN_BUTTON,Entrar na sala
+ROOM_JOIN_TEXT,Você ajuda no spa de quem criou. O seu fica como está.
+ROOM_CODE_LABEL,Código da sala
+ROOM_CODE_ERASE,Apagar
+ROOM_CREATING_TITLE,Criando a sala
+ROOM_JOINING_TITLE,Procurando a sala
+ROOM_WAIT_TEXT,"Isso costuma levar poucos segundos. No Mac, o sistema pode pedir acesso às Chaves."
+ROOM_MINE,"Seu spa, sua sala"
+ROOM_OF,Spa de {0}
+ROOM_CODE,Código
+ROOM_COPY,Copiar código
+ROOM_COPIED,Código copiado
+ROOM_MIDDLE,O spa está aberto. Você entra pela porta daqui a pouco.
+ROOM_FREE,Vaga livre
+ROOM_FREE_TEXT,Mande o código
+ROOM_YOU,Você
+ROOM_OWNER,Criou a sala
+ROOM_IN,Na sala
+ROOM_ENTERING,Entrando
+ROOM_GONE,Caiu da sala
+ROOM_ALONE,"Espere alguém entrar, ou abra e jogue sozinho."
+ROOM_READY,Já dá para abrir. Quem chegar depois entra no meio do dia.
+ROOM_WAIT_HOST,Esperando {0} abrir o spa.
+ROOM_PICK,Trocar de primo
+ROOM_PICK_HOST,Escolher primo e abrir
+ROOM_CLOSE,Fechar a sala
+ROOM_LEAVE,Sair da sala
+ROOM_ERROR_CODE,Sala não encontrada. Confira o código com quem criou.
+ROOM_ERROR_FULL,A sala está cheia. Peça uma vaga a quem criou.
+ROOM_ERROR_INTERNET,Sem internet. Confira a conexão e tente de novo.
+ROOM_ERROR_VERSION,As versões do jogo são diferentes. Atualizem o jogo nos dois computadores.
+ROOM_ERROR_SAME,Essa sala é deste computador. Entre por outro computador.
+ROOM_ERROR_BUSY,Já existe uma sala aberta neste jogo. Saia dela e tente de novo.
+ROOM_ERROR_SERVICE,A Epic não respondeu. Espere um pouco e tente de novo.
+ROOM_ERROR_ADDON,Esta cópia veio sem a parte online. Baixe o jogo de novo pela página oficial. Jogar sozinho funciona.
+ROOM_ERROR_TIMEOUT,Não deu para conectar. Confira a internet e o código e tente de novo.
+ENDED_HOST_TITLE,Quem criou a sala saiu
+ENDED_HOST_TEXT,O dia acabou para todos. O seu spa continua como estava.
+ENDED_DROP_TITLE,Você perdeu a conexão
+ENDED_DROP_TEXT,Confira a internet. O seu spa continua como estava.
+ENDED_MENU,Voltar ao menu

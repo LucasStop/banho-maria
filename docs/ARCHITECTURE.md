@@ -63,7 +63,7 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 
 O estado (`net/link.gd`) não tem garantia de entrega: o próximo corrige o que se perdeu, e o que chega fora de ordem é descartado pelo número do passo. Vai em partes de até 1000 bytes, porque a Epic aceita 1170 por pacote. O pedido do convidado espera a volta do relógio, para quem hospeda já saber onde ele está. Leva também o que a pessoa via na mão: se já mudou, é um toque repetido e não vale, senão devolveria o que o primeiro pegou. Quem pediu vê o objeto na mão depois de uma ida e volta; se o playtest achar lento, a mão passa a mostrar na hora.
 
-A sala pela internet (`net/eos.gd`) é achada por um código de 5 letras e números, sem 0, O, 1, I e L. No protótipo, `--online` cria e `--code=` entra. Se a Epic não responder, faltar chave ou o código estiver errado, o jogo diz o motivo e a pessoa segue sozinha. Ao fechar, o jogo espera até 3 s a Epic apagar a sala.
+A sala pela internet (`net/eos.gd`) é achada por um código de 5 letras e números, sem 0, O, 1, I e L. Se a Epic não responder, faltar chave ou o código estiver errado, o formulário diz o motivo e o jogo sozinho continua à mão. Ao fechar, o jogo espera até 3 s a Epic apagar a sala.
 
 Todo objeto tem um número e um só dono por vez: o chão, uma mão, um posto (tanque, varal, prateleira, balcão, pilha de lenha, bica) ou uma sala. O dono fica só no objeto; o que a pessoa carrega é uma pergunta a `Spa`, nunca um segundo registro. `Spa.problem()` confere isso, e os testes perguntam a cada passo. É o que impede toalha duplicada. Motivos no [ADR 0002](adr/0002-spa-e-rede.md).
 
@@ -81,10 +81,12 @@ Cada tipo de sala é um arquivo que estende `core/room.gd` (`bath.gd`, `sauna.gd
 `Arena` lê o estado de `Spa` a cada quadro e o repassa: `House` é a maquete parada, montada da planta; `RoomView` é uma sala, com água ou fogo; `WorkView` é a obra; `Body` é uma pessoa, com pose e direção. Nenhum deles guarda regra. Os modelos ficam na memória desde o começo do dia, porque ler do disco no meio dele atrasa o quadro.
 
 ### Entrar no meio do dia (US-07)
+`GameLobby` (`game/lobby.gd`) guarda quem está na sala, o primo de cada um, a dificuldade e em que tela quem hospeda está. Quem hospeda é o dono da lista e a manda inteira a cada mudança; o convidado só pede o próprio primo, e o pedido de um primo já confirmado por outra pessoa é recusado. Quem chega recebe o primeiro primo livre como sugestão, e ela cede a quem o escolher antes.
+
 A sala nunca fecha a porta: até a quarta pessoa, quem chega entra na hora. Quando o relógio dela acerta, quem hospeda manda o spa inteiro com as pessoas no lugar, em partes e com garantia de entrega (`Link.send_first`), e só depois o aviso de começo. Os outros recebem só "entrou fulano". O começo do dia usa o mesmo caminho.
 
 ### Telas
-`Interface` (`ui/interface.gd`) é a única dona de qual tela e qual diálogo estão abertos. Cada tela é um arquivo em `ui/screens/`, desenhado para 1080 linhas e escalado inteiro. Com menu ou diálogo por cima, `PlayerInput.blocked` para o personagem; sozinho, `Main.hold` para o jogo também. O botão que fecha um diálogo só volta a agir no spa depois de solto. Atrás do menu fica o spa guardado, parado e sem ninguém. `--host`, `--join`, `--online` e `--code` abrem a sala direto, sem menu, para os testes.
+`Interface` (`ui/interface.gd`) é a única dona de qual tela e qual diálogo estão abertos. Cada tela é um arquivo em `ui/screens/`, desenhado para 1080 linhas e escalado inteiro. Com menu ou diálogo por cima, `PlayerInput.blocked` para o personagem; sozinho, `Main.hold` para o jogo também. O botão que fecha um diálogo só volta a agir no spa depois de solto. Atrás do menu fica o spa guardado, parado e sem ninguém. `--host`, `--join`, `--online` e `--code` abrem a sala direto, sem menu, para os testes, pelo mesmo caminho dos botões (`Main.create_room` e `Main.join_room`). `--enet` mantém o menu e abre a sala dele na rede local, com o código `TESTE`.
 
 ### Caminho livre (US-05)
 A maquete é uma grade de casas de 1,5 m (`data/plan.tres`): um corredor em anel, os 6 terrenos por fora e lavanderia, balcões e recepção no meio. Como só se anda em quatro direções entre casas, toda passagem tem a largura mínima. O material de uma obra fecha só a casa do meio em frente ao terreno, e o anel deixa dar a volta. `obra_test.gd` prova isso nas 256 combinações de salas e obra, então o jogo não precisa conferir na hora. Clientes e funcionários usam a mesma grade para andar.

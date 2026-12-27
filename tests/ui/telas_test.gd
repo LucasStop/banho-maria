@@ -219,6 +219,74 @@ func test_the_button_that_closes_a_menu_does_not_act() -> void:
 	Input.action_release(&"use")
 
 
+## US-07: o código entra só pelo teclado, sem mouse e sem as letras da tela.
+func test_a_room_code_is_typed_with_the_keyboard_alone() -> void:
+	_open(false)
+	_main._enet = "127.0.0.1"
+	_main.ui.go(&"friends")
+	var form: FriendsScreen = _main.ui.screen as FriendsScreen
+	await _right()
+	await _press(KEY_UP, JOY_BUTTON_DPAD_UP)
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(form.field)
+	for letter: String in "k7m2q":
+		await _type(letter)
+	assert_str(form.field.text).is_equal("K7M2Q")
+	await _accept()
+	assert_bool(form.waiting).is_true()
+	await _back()
+	assert_bool(form.waiting).is_false()
+
+
+## US-07: toda falha da Epic tem uma frase, no próprio formulário.
+func test_every_room_failure_has_a_text() -> void:
+	_open(false)
+	for failure: EosRoom.Failure in EosRoom.Failure.values():
+		if failure == EosRoom.Failure.NONE:
+			continue
+		_main.ui.go(&"friends")
+		var form: FriendsScreen = _main.ui.screen as FriendsScreen
+		form._wait(true)
+		_main.ui.room_ended(failure, Session.Reason.CONNECT_FAILED)
+		assert_str(tr(form.error_key)).is_not_equal(form.error_key)
+		assert_object(_main.ui.dialog).is_null()
+
+
+## US-07: a sala acabou. Volta ao menu, com o motivo, e dá para jogar sozinho.
+func test_the_end_of_a_room_goes_back_to_the_menu(
+	reason: Session.Reason,
+	title: String,
+	_test_parameters: Array = [
+		[Session.Reason.HOST_LEFT, "ENDED_HOST_TITLE"], [Session.Reason.DROPPED, "ENDED_DROP_TITLE"]
+	]
+) -> void:
+	_save_spa()
+	_open(false)
+	_main.play_alone()
+	_main.session = Session.new()
+	_main.add_child(_main.session)
+	_main._on_ended(reason)
+	assert_str(_id()).is_equal("menu")
+	assert_str(_main.ui.dialog.title.key).is_equal(title)
+	assert_bool(_main.arena.players.is_empty()).is_true()
+	assert_bool(_main.arena.halted).is_true()
+	await _accept()
+	assert_object(_main.ui.dialog).is_null()
+	await _accept()
+	assert_str(_id()).is_equal("hud")
+	assert_int(_main.arena.spa.day).is_equal(4)
+
+
+func _type(letter: String) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper())
+		event.physical_keycode = event.keycode
+		event.unicode = letter.unicode_at(0)
+		event.pressed = pressed
+		get_viewport().push_input(event)
+		await get_tree().process_frame
+
+
 ## Toda chave usada nas telas tem texto.
 func test_every_text_exists() -> void:
 	var used: RegEx = RegEx.create_from_string('"([A-Z]+(?:_[A-Z]+)+)"')

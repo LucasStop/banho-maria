@@ -13,6 +13,8 @@ const DESIGN_WIDTH: float = 1440.0
 ## Uma linha por tela.
 const SCREENS: Dictionary[StringName, String] = {
 	&"menu": "res://ui/screens/menu_screen.gd",
+	&"friends": "res://ui/screens/friends_screen.gd",
+	&"room": "res://ui/screens/room_screen.gd",
 	&"pick": "res://ui/screens/pick_screen.gd",
 	&"hud": "res://ui/screens/hud_screen.gd",
 }
@@ -130,6 +132,18 @@ func close_dialog() -> void:
 		_return_focus.grab_focus()
 	else:
 		_focus_main()
+
+
+## T11: a sala acabou ou não abriu. O formulário mostra o próprio erro; de qualquer
+## outra tela, volta ao menu com o aviso.
+func room_ended(failure: EosRoom.Failure, reason: Session.Reason) -> void:
+	if screen != null and screen.handle_end(failure, reason):
+		return
+	go(&"menu")
+	var kind: String = "HOST" if reason == Session.Reason.HOST_LEFT else "DROP"
+	var box: UiDialog = UiDialog.new("ENDED_%s_TITLE" % kind, "ENDED_%s_TEXT" % kind)
+	box.add_action("ENDED_MENU", Callable(), &"PrimaryButton")
+	show_dialog(box)
 
 
 ## Com tela ou diálogo por cima, o personagem para. Sozinho, o jogo para junto.

@@ -1,11 +1,12 @@
 class_name PauseDialog
 extends UiDialog
 
-## T09: pausa e confirmação da saída, sozinho: o jogo para.
+## T09: pausa e confirmação da saída. Sozinho o jogo para; em grupo ele segue.
 
 
-func _init() -> void:
-	super("PAUSE_TITLE", "PAUSE_BODY", [], Notice.Kind.INFO)
+func _init(online: bool) -> void:
+	var kind: String = "ONLINE" if online else "ALONE"
+	super("PAUSE_TITLE_" + kind, "PAUSE_BODY_" + kind, [], Notice.Kind.INFO)
 
 
 ## Estreito, sem ícone e com os botões um embaixo do outro.
@@ -20,7 +21,7 @@ func _build(title_key: String, body_key: String, args: Array, _kind: Notice.Kind
 
 
 static func open(ui: Interface) -> void:
-	var box: PauseDialog = PauseDialog.new()
+	var box: PauseDialog = PauseDialog.new(ui.main.session != null)
 	box.add_action("PAUSE_RESUME", Callable(), &"PrimaryButton")
 	box.add_action("PAUSE_LEAVE", ask_leave.bind(ui), &"DangerButton")
 	ui.show_dialog(box)
@@ -31,7 +32,10 @@ static func ask_leave(ui: Interface) -> void:
 	if ui.main.arena.spa.phase == Spa.Phase.DONE:
 		ui.main.leave_day()
 		return
-	var box: UiDialog = UiDialog.new("LEAVE_TITLE", "LEAVE_ALONE", [], Notice.Kind.WARNING)
+	var body_key: String = "LEAVE_ALONE"
+	if ui.main.session != null:
+		body_key = "LEAVE_HOST" if ui.multiplayer.is_server() else "LEAVE_GUEST"
+	var box: UiDialog = UiDialog.new("LEAVE_TITLE", body_key, [], Notice.Kind.WARNING)
 	box.add_action("LEAVE_STAY", Callable(), &"PrimaryButton")
 	box.add_action("PAUSE_LEAVE", ui.main.leave_day, &"DangerButton")
 	ui.show_dialog(box)

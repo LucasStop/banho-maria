@@ -18,17 +18,20 @@ func test_playing_alone_opens_a_day_with_a_helper_in_the_laundry() -> void:
 
 
 ## Sem chave ou sem internet, pedir uma sala não pode deixar a pessoa presa.
-func test_a_room_that_cannot_open_leaves_you_playing_alone() -> void:
+func test_a_room_that_cannot_open_leaves_you_free_to_play_alone() -> void:
 	var main: Main = auto_free(MAIN.instantiate())
 	add_child(main)
-	main.play_alone()
+	main.ui.go(&"friends")
+	var form: FriendsScreen = main.ui.screen as FriendsScreen
+	form._wait(false)
 	main.session = Session.new()
 	main.add_child(main.session)
-	main._answer(EosRoom.Failure.NO_INTERNET)
-	assert_str(main.notice).is_equal("Sem sala: sem internet.")
+	main._give_up_room(EosRoom.Failure.NO_INTERNET)
+	assert_str(form.error_key).is_equal("ROOM_ERROR_INTERNET")
 	assert_object(main.session).is_null()
+	main.play_alone()
 	assert_int(main.arena.spa.phase).is_equal(Spa.Phase.OPEN)
-	assert_int(main.arena.spa.helpers.size()).is_equal(1)
+	assert_bool(main.arena.halted).is_false()
 
 
 func test_every_day_can_be_played_alone_to_the_end() -> void:

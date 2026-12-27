@@ -156,30 +156,6 @@ func test_leaving_while_connecting_is_leaving() -> void:
 	assert_array(_log[guest]).is_equal([["ended", Session.Reason.LEFT]])
 
 
-func test_locked_room_refuses_and_unlocked_room_accepts() -> void:
-	var host: Session = _host()
-	host.locked = true
-	var late: Session = _guest()
-	await _saw(late, ["ended", Session.Reason.REFUSED])
-	assert_array(_log[late]).is_equal([["ended", Session.Reason.REFUSED]])
-	assert_array(_log[host]).is_empty()
-	host.locked = false
-	assert_int(late.join("127.0.0.1", _port)).is_equal(OK)
-	await _saw(host, ["joined", _id(late)])
-
-
-## A partida pode começar com alguém no meio da entrada.
-func test_locking_during_the_handshake_refuses() -> void:
-	var host: Session = _host()
-	(host.multiplayer as SceneMultiplayer).peer_authenticating.connect(
-		func(_new_id: int) -> void: host.locked = true
-	)
-	var late: Session = _guest()
-	await _saw(late, ["ended", Session.Reason.REFUSED])
-	assert_array(_log[late]).is_equal([["ended", Session.Reason.REFUSED]])
-	assert_array(_log[host]).is_empty()
-
-
 func test_fifth_player_is_refused_and_the_four_stay() -> void:
 	var host: Session = _host()
 	var guests: Array[Session] = [_guest(), _guest(), _guest()]
@@ -228,14 +204,6 @@ func test_ending_stops_the_connect_timer() -> void:
 	guest.leave()
 	assert_int(guest.host(_port)).is_equal(OK)
 	assert_bool(guest._connect_timer.is_stopped()).is_true()
-
-
-func test_a_reopened_room_is_unlocked() -> void:
-	var host: Session = _host()
-	host.locked = true
-	host.leave()
-	assert_int(host.host(_port)).is_equal(OK)
-	assert_bool(host.locked).is_false()
 
 
 func test_rehosting_a_full_room_frees_the_seats() -> void:
@@ -317,7 +285,7 @@ func test_another_transport_uses_the_same_door() -> void:
 	guest.host_gone()
 	await _saw(guest, ["ended", Session.Reason.HOST_LEFT])
 	assert_bool(guest.is_open()).is_false()
-	host.locked = true
+	host.capacity = 1
 	var late: WebSocketMultiplayerPeer = WebSocketMultiplayerPeer.new()
 	assert_int(late.create_client("ws://127.0.0.1:%d" % port)).is_equal(OK)
 	assert_int(guest.join_peer(late)).is_equal(OK)

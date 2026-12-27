@@ -53,6 +53,7 @@ var _code: String = ""
 var _days: int = 1
 var _seconds: float = 0.0
 var _is_told: bool = false
+var _is_up: bool = false
 var _crowd: int = 0
 
 
@@ -65,29 +66,24 @@ func _ready() -> void:
 	process_priority = 1000
 	Engine.max_fps = 60
 	_raw.drawn = false
-	if _main.session == null:
-		print("E2E FAIL sem sala")
-		get_tree().quit(1)
-		return
-	_main.session.ended.connect(_on_ended)
 	NetworkTime.before_tick_loop.connect(_play)
 	NetworkTime.on_tick.connect(_check)
 	if OS.get_cmdline_user_args().has("--e2e-jump"):
 		NetworkRollback.after_process_tick.connect(_inject_jump)
-	print("E2E up")
-
-
-func _on_ended(reason: Session.Reason) -> void:
-	print("E2E ended ", Session.Reason.keys()[reason])
-	print("E2E notice ", _main.notice)
-	if not _is_done:
-		get_tree().quit(1)
-	# O dia sozinho que começa agora não é o que se mede.
-	set_process(false)
 
 
 func _process(delta: float) -> void:
 	_age += delta
+	if not _is_up and _main.session != null and _main.session.is_open():
+		_is_up = true
+		print("E2E up")
+	# A sala acabou, ou nem abriu: o jogo voltou ao menu com o motivo.
+	if _main.ui.dialog != null:
+		print("E2E notice ", _main.ui.dialog.title.text)
+		set_process(false)
+		if not _is_done:
+			get_tree().quit(1)
+		return
 	if _main.room != null and _main.room.code != _code:
 		_code = _main.room.code
 		print("E2E code ", _code)
@@ -101,7 +97,7 @@ func _process(delta: float) -> void:
 		print("E2E FAIL tempo estourado")
 		get_tree().quit(1)
 		return
-	if _main.arena == null:
+	if _arena == null and _main.arena.players.is_empty():
 		return
 	if _arena == null:
 		_enter()

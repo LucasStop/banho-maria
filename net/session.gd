@@ -33,8 +33,6 @@ const SILENCE_SECONDS: float = 5.0
 const WELCOME: int = 1
 const FULL: int = 0
 
-## Com a porta trancada (partida em andamento) quem chega é recusado.
-var locked: bool = false
 ## Lugares na sala, contando o host.
 var capacity: int = MAX_PLAYERS
 
@@ -179,7 +177,6 @@ func _open(peer: MultiplayerPeer) -> Error:
 	if peer == null:
 		return ERR_CANT_CREATE
 	_peer = peer
-	locked = false
 	_admitted.clear()
 	_quiet.clear()
 	(multiplayer as SceneMultiplayer).auth_callback = _on_auth
@@ -209,7 +206,7 @@ func _on_authenticating(id: int) -> void:
 		return
 	_limit_silence(id)
 	var api: SceneMultiplayer = multiplayer as SceneMultiplayer
-	if locked or _admitted.size() >= capacity - 1:
+	if _admitted.size() >= capacity - 1:
 		_refuse(id)
 		return
 	_admitted[id] = true
@@ -222,20 +219,13 @@ func _refuse(id: int) -> void:
 	(multiplayer as SceneMultiplayer).send_auth(id, PackedByteArray([FULL]))
 
 
-## O host oferece a vaga, o convidado confirma e só então o host o deixa entrar:
-## a porta pode ter sido trancada no meio do caminho. Risco aceito: um cliente
-## modificado, que atrase o próprio `complete_auth`, entra mesmo trancada.
+## O host oferece a vaga, o convidado confirma e só então o host o deixa entrar.
 func _on_auth(id: int, data: PackedByteArray) -> void:
 	var api: SceneMultiplayer = multiplayer as SceneMultiplayer
 	var welcome: bool = data.size() == 1 and data[0] == WELCOME
 	if multiplayer.is_server():
 		# Recusado que responde mesmo assim não está em `_admitted`.
-		if not _admitted.has(id):
-			return
-		if locked:
-			_admitted.erase(id)
-			_refuse(id)
-		else:
+		if _admitted.has(id):
 			api.complete_auth(id)
 	elif id == 1 and welcome:
 		api.send_auth(id, data)
