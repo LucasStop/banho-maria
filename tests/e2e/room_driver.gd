@@ -51,8 +51,15 @@ func _host() -> void:
 	await _accept()
 	await _go_to(_pick().start_button)
 	await _accept()
-	await _at(&"hud")
+	await _at(&"story")
 	_check("dois no spa", _main.arena.players.size() == 2)
+	var before: float = _main.arena.spa.clock
+	await _back()
+	await _wait(1.0)
+	_check("um voto não acaba a cena", _ui.screen_id == &"story")
+	_check("o dia espera a cena", _main.arena.spa.clock == before)
+	print("SALA cena")
+	await _at(&"hud")
 	_check("a dificuldade escolhida", _main.arena.spa.level == 2)
 	print("SALA dia")
 	await _until("a terceira pessoa", func() -> bool: return _main.arena.players.size() == 3)
@@ -94,6 +101,7 @@ func _guest() -> void:
 	_check("cartão ocupado", _pick().cards[_main.lobby.find(1).cousin].disabled)
 	_pick().choose(_main.lobby.find(1).cousin)
 	await _until("a recusa", func() -> bool: return _pick().note.visible)
+	await _skip_after_host()
 	await _at(&"hud")
 	_check("dois no spa", _main.arena.players.size() == 2)
 	_check("a dificuldade de quem criou", _main.arena.spa.level == 2)
@@ -124,6 +132,13 @@ func _finish_day() -> void:
 	await _accept()
 	_check("contratado", Office.has_helper(spa, Helper.Task.BATHS))
 	await _wait(1.0)
+	await _go_to(office.pay_button)
+	await _accept()
+	await _at(&"story")
+	_check("a parcela paga", spa.paid == 1)
+	await _back()
+	await _at(&"office")
+	office = _ui.screen as OfficeScreen
 	await _go_to(office.open_button)
 	await _accept()
 	await _at(&"hud")
@@ -148,8 +163,19 @@ func _build_and_wait_for_the_next_day() -> void:
 	_check("só quem hospeda abre", not office.open_button.visible)
 	await _until("a contratação", func() -> bool: return Office.has_helper(spa, Helper.Task.BATHS))
 	await _until("o ajudante na tela", func() -> bool: return office.helpers[1].mark.visible)
+	await _skip_after_host()
+	await _at(&"office")
 	await _at(&"hud")
 	_check("o dia 2 no convidado", spa.day == 2)
+
+
+## Aceita pular só depois de quem hospeda: a cena tem de esperar pelos dois.
+func _skip_after_host() -> void:
+	await _at(&"story")
+	await _until("o voto de quem criou", func() -> bool: return _main.lobby.count_skipping() == 1)
+	await _wait(2.0)
+	_check("a cena espera por mim", _ui.screen_id == &"story")
+	await _back()
 
 
 ## Chega com o dia aberto e entra sem ninguém fazer nada.

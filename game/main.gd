@@ -137,6 +137,7 @@ func start_over(cousin: int, level: int) -> void:
 	Options.current.cousin = cousin
 	Options.current.save()
 	SpaFile.erase()
+	lobby.tell(0)
 	play_alone(level)
 
 
@@ -148,9 +149,10 @@ func leave_day() -> void:
 	ui.go(&"menu")
 
 
-## Com menu por cima, sozinho, o jogo para. O spa atrás do menu está sempre parado.
+## Com menu por cima, sozinho, o jogo para. O spa atrás do menu está sempre parado, e o
+## da cena da história também, mesmo em grupo.
 func hold(on: bool) -> void:
-	arena.halted = arena.players.is_empty() or (on and session == null)
+	arena.halted = arena.players.is_empty() or (on and session == null) or lobby.tale >= 0
 
 
 ## Abre a sala. O código aparece na tela dela.
@@ -205,6 +207,7 @@ func room_code() -> String:
 ## Sai da sala, ou desiste de entrar. Para quem hospeda, ela acaba para todos.
 func leave_room() -> void:
 	_attempt += 1
+	lobby.tale = -1
 	if session == null:
 		return
 	# Quem sai não vê os outros partirem, e o próximo a hospedar também será o 1.
@@ -253,8 +256,11 @@ func open_spa() -> void:
 		return
 	var crew: Dictionary[int, int] = lobby.crew()
 	_number += 1
-	lobby.go_to(&"day")
 	var spa: Spa = _open_spa(crew, lobby.level)
+	# A sala aberta por argumento é dos testes, que não esperam pela história.
+	if _saved.is_empty() and _players == 0:
+		lobby.tell(0)
+	lobby.go_to(&"day")
 	Office.set_level(spa, lobby.level)
 	_start(spa, crew)
 	for id: int in crew:
@@ -312,6 +318,13 @@ func _show_office() -> void:
 	office_open = true
 
 
+## Paga a parcela da vez e conta o que veio com ela.
+func pay() -> void:
+	if multiplayer.is_server() and Office.pay(arena.spa):
+		_keep()
+		lobby.tell(arena.spa.paid)
+
+
 func open_day() -> void:
 	_keep()
 	Office.open_day(arena.spa)
@@ -322,7 +335,15 @@ func _start(spa: Spa, crew: Dictionary[int, int]) -> void:
 	_set_arena(Arena.new(spa, crew), "Arena%d" % _number)
 	link.open(arena)
 	office_open = false
-	ui.go(&"office" if spa.phase == Spa.Phase.DONE else &"hud")
+	_show_place()
+
+
+## A tela de quem está no spa: a cena aberta ou, sem ela, o escritório ou o dia.
+func _show_place() -> void:
+	if lobby.tale >= 0:
+		ui.go(&"story")
+	else:
+		ui.go(&"office" if arena.spa.phase == Spa.Phase.DONE else &"hud")
 
 
 ## O spa vai primeiro, por `Link.send_first`: quem chega no meio do dia já entra nele.
@@ -456,6 +477,8 @@ func _restart_clock() -> void:
 ## O convidado vai para onde quem hospeda estiver. Quem chega com o spa aberto espera na
 ## sala até acertar o relógio, e `_begin` o leva para dentro.
 func _follow() -> void:
+	if not arena.players.is_empty() and (lobby.tale >= 0) != (ui.screen_id == &"story"):
+		_show_place()
 	var me: GameLobby.Member = lobby.me()
 	if me == null or multiplayer.is_server():
 		return

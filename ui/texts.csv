@@ -358,3 +358,32 @@ LICENSE_USE,"Banho-Maria é um jogo da Draft Take. Você pode instalar e jogar d
 LICENSE_ONLINE,"O jogo online usa os serviços da Epic. Para achar a sala, a Epic recebe um identificador anônimo deste computador e dados técnicos da conexão. Não pedimos nome, e-mail nem conta."
 LICENSE_AS_IS,"O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre."
 LICENSE_ACCEPT,Aceitar e jogar
+STORY_STEP,{0} · {1} de {2}
+STORY_NEXT,Continuar
+STORY_SKIP,Pular cena
+STORY_STAY,Desistir de pular
+STORY_VOTES,Pular: {0} de {1} aceitaram.
+STORY_WAIT,Pular: {0} de {1} aceitaram. Esperando a turma.
+TALE_0,Dia 1
+TALE_0_1,"A avó deixou três coisas para os primos: um spa, uma dívida e uma toalha."
+TALE_0_2,O spa fica em Caldas do Cochilo. A dívida fica no banco. A toalha está molhada.
+TALE_0_3,Dava para vender tudo. Ninguém quis comprar. Então o spa abre hoje.
+TALE_1,1ª parcela
+TALE_1_1,Primeira parcela paga! O padeiro voltou e perguntou se a água ainda é quente.
+TALE_1_2,Atrás do mato apareceu um forno a lenha. Já dá para construir a sauna.
+TALE_2,2ª parcela
+TALE_2_1,No fundo do armário estava o caderno de receitas da avó. Nenhuma é de comida.
+TALE_2_2,Página 1: óleo de alecrim para costas teimosas. Já dá para construir a massagem.
+TALE_3,3ª parcela
+TALE_3_1,"O gerente do banco veio cobrar. Trouxe a pasta, a cara feia e uma touca de banho."
+TALE_3_2,"Foi embora duas horas depois, assobiando. Disse que a lama do quintal é das boas."
+TALE_3_3,Já dá para construir a máscara de lama.
+TALE_4,4ª parcela
+TALE_4_1,"No livro-caixa da avó, toda página termina igual: “Fica para a próxima, meu bem.”"
+TALE_4_2,Foi assim que o spa faliu. Ela nunca cobrou de ninguém.
+TALE_4_3,"Falta uma parcela. Dessa vez, com recibo."
+TALE_5,5ª parcela
+TALE_5_1,"Spa quitado! O banco mandou o recibo, e a cidade inteira veio ver."
+TALE_5_2,"A festa foi na banheira. Com fila, toalha e touca."
+TALE_5_3,"O gerente pediu emprego. Começa amanhã, na lavanderia."
+TALE_5_4,O spa é de vocês. Abram quando quiserem.

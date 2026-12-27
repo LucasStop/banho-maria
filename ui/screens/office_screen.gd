@@ -128,7 +128,7 @@ func _build_debt(column: VBoxContainer) -> void:
 		_debts.append({"box": box, "icon": picture, "when": when})
 	why = UiKit.left(UiLabel.new("OFFICE_CAN"))
 	column.add_child(why)
-	pay_button = UiKit.button("", func() -> void: Office.pay(_spa))
+	pay_button = UiKit.button("", ui.main.pay)
 	column.add_child(pay_button)
 	column.add_child(UiKit.left(UiLabel.new("OFFICE_LEVEL")))
 	levels = Segmented.new(PickScreen.LEVELS, _spa.level)

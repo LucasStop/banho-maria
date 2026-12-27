@@ -235,7 +235,9 @@ A graça está na mania, nunca em corpo, sotaque ou origem.
 ## 7. História
 A herança quebrada. A turma herda um spa cheio de dívidas e precisa salvá-lo antes que o banco tome. Fica numa cidadezinha inventada de águas termais, no interior do Brasil: Caldas do Cochilo (proposta).
 
-Cenas curtas entre os dias, de até 20 segundos, com texto, que podem ser puladas quando todos concordam (proposta).
+Cenas curtas, de até 20 segundos, com texto, que podem ser puladas quando todos concordam (proposta). A primeira vem antes de abrir um spa novo, e o relógio do dia espera por ela; as outras vêm na hora em que a parcela é paga, no escritório. Cada um vira as próprias páginas, que também viram sozinhas.
+
+Sem quitar no dia 10, seguem dias extras, iguais ao dia 10, até a última parcela. Depois dela o spa continua em dias livres, com tudo o que foi construído.
 
 | Momento (proposta) | O que acontece |
 |---|---|

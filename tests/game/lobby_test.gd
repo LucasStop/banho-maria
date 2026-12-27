@@ -88,3 +88,41 @@ func test_two_people_never_share_a_cousin() -> void:
 		)
 		for cousin: int in used:
 			assert_int(used.count(cousin)).is_equal(1)
+
+
+## US-18: em grupo a cena só acaba quando todos aceitam.
+func test_the_scene_ends_when_everyone_accepts() -> void:
+	_lobby.tell(1)
+	_lobby.skip(true)
+	assert_int(_lobby.count_skipping()).is_equal(1)
+	assert_int(_lobby.tale).is_equal(1)
+	_lobby.skip(false)
+	_lobby._mark_skip(GUEST, true, 1)
+	assert_int(_lobby.tale).is_equal(1)
+	_lobby.skip(true)
+	assert_int(_lobby.tale).is_equal(-1)
+	_lobby.tell(2)
+	assert_int(_lobby.count_skipping()).is_zero()
+
+
+## Pedido atrasado, de quem não existe ou de quem ainda está entrando não conta.
+func test_only_who_is_in_the_scene_votes() -> void:
+	_lobby.tell(2)
+	_lobby.add(LATE)
+	for request: Array in [[GUEST, 1], [99, 2], [LATE, 2]]:
+		_lobby._mark_skip(request[0], true, request[1])
+	assert_int(_lobby.count_skipping()).is_zero()
+	# Quem entra no meio passa a contar.
+	_lobby.mark_ready(LATE)
+	_lobby.skip(true)
+	_lobby._mark_skip(GUEST, true, 2)
+	assert_int(_lobby.tale).is_equal(2)
+	_lobby._mark_skip(LATE, true, 2)
+	assert_int(_lobby.tale).is_equal(-1)
+
+
+func test_who_leaves_does_not_hold_the_scene() -> void:
+	_lobby.tell(3)
+	_lobby.skip(true)
+	_lobby.remove(GUEST)
+	assert_int(_lobby.tale).is_equal(-1)
