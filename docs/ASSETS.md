@@ -47,6 +47,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `assets/fonts/Shrikhand-Regular.ttf` | Shrikhand, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Shrikhand.txt` | não | cópia da fonte da marca |
 | `assets/ui/logo-pt.png` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | cópia do logo da marca |
 | `assets/ui/icons/*.png` | Claude (IA), desenhados em `design/prototypes/icones.js` | reservada, ver `LICENSE-ASSETS.md` | sim | exportados em PNG por `art/generator/icons.mjs` |
+| `assets/ui/icons/{key,xbox,ps,switch,pad}_*.png`, `mouse_middle.png` | Claude (IA), copiados do Templo Torto, do mesmo autor | reservada, ver `LICENSE-ASSETS.md` | sim | contorno trocado para a cor `outline` deste jogo |
 | `assets/ui/check.svg` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/audio/sfx/ui_*.wav` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT), copiado do Palco Abaixo, do mesmo autor | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | nenhuma |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |

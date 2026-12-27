@@ -21,6 +21,7 @@ const NAMES: Array[StringName] = [
 	&"volume_sfx",
 	&"text_scale",
 	&"reduce_motion",
+	&"captions",
 	&"fullscreen",
 	&"cousin",
 ]
@@ -43,6 +44,8 @@ var text_scale: float = 1.0:
 	set(value):
 		text_scale = clampf(value, 1.0, TEXT_SCALE_MAX)
 var reduce_motion: bool = false
+## Sons importantes escritos na tela.
+var captions: bool = true
 var fullscreen: bool = false
 ## O primo escolhido por último, na ordem de `Player.COUSINS`.
 var cousin: int = 0

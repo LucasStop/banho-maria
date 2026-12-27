@@ -7,27 +7,6 @@ extends Node3D
 ## Alguém deste computador apertou um botão que pede algo ao spa.
 signal asked(verb: int, target: Vector2i)
 
-const NEEDS: Dictionary[Room.Need, String] = {
-	Room.Need.OPEN_TAP: "abrir a torneira",
-	Room.Need.FILLING: "enchendo",
-	Room.Need.CLOSE_TAP: "FECHAR a torneira",
-	Room.Need.SALTS: "pôr os sais",
-	Room.Need.READY: "pronta",
-	Room.Need.BUSY: "em uso",
-	Room.Need.EMPTY: "esvaziar",
-	Room.Need.DRAINING: "esvaziando",
-	Room.Need.ADD_WOOD: "pôr lenha",
-	Room.Need.STEAM: "jogar água",
-	Room.Need.SWEEP: "varrer a cinza",
-	Room.Need.HEAT: "MAIS UM BALDE",
-	Room.Need.WAKE: "ACORDAR",
-}
-const TASKS: PackedStringArray = ["lavanderia", "banheiras", "lenha", "limpeza"]
-const SERVICES: PackedStringArray = ["banheira", "sauna", "massagem", "lama"]
-const HABITS: PackedStringArray = [
-	"", "seresteiro", "apressada", "friorento", "indecisa", "economista", "dorminhoco"
-]
-const STATIONS: PackedStringArray = ["tanque", "varal", "prateleira", "", "lenha", "balde"]
 const TOWELS: PackedStringArray = ["toalha", "toalha_usada", "toalha_molhada"]
 ## Na ordem de `Thing.Kind`.
 const TOOLS: PackedStringArray = ["", "sais", "pano", "lenha", "balde"]
@@ -58,8 +37,6 @@ const TUB: float = 0.12
 
 var spa: Spa
 var players: Array[Player] = []
-## Onde escrever por cima do spa. Nulo nos testes.
-var notes: Notes
 ## Parado: atrás do menu, ou na pausa de quem joga sozinho.
 var halted: bool = false
 
@@ -67,6 +44,8 @@ var halted: bool = false
 var _kept: Array[Resource] = []
 var _house: House
 var _work: WorkView
+## Em cima do que o botão pegaria ou usaria agora.
+var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color("#5FB7A8"))
 var _puddles: Dictionary[Vector2i, Node3D] = {}
 var _things: Dictionary[int, Node3D] = {}
 var _helpers: Dictionary[int, Body] = {}
@@ -74,7 +53,6 @@ var _clients: Dictionary[int, Body] = {}
 var _rooms: Array[RoomView] = []
 var _noted_tick: int = 0
 var _follow: float = 1.0
-var _mark: MeshInstance3D = Blocks.box(Vector3(0.5, 0.06, 0.5), Color(1, 0.85, 0.2))
 
 
 ## `cousins` diz o primo de cada pessoa; quem não está nele recebe um pela ordem.
@@ -88,9 +66,9 @@ func _init(in_spa: Spa, cousins: Dictionary[int, int] = {}) -> void:
 	add_child(_house)
 	_work = WorkView.new(spa.plan)
 	add_child(_work)
+	add_child(_mark)
 	for person: Person in spa.people:
 		_add_body(person, cousins.get(person.id, free_cousin()))
-	add_child(_mark)
 
 
 func _ready() -> void:
@@ -177,13 +155,6 @@ func _draw() -> void:
 	_draw_things()
 	_draw_clients()
 	_draw_mark()
-	for station: Station in spa.stations:
-		_say(FloorGrid.middle(station.cells[-1]), 0.9, STATIONS[station.kind], 14)
-
-
-func _say(at: Vector2, height: float, text: String, size: int = 18) -> void:
-	if notes != null:
-		notes.say(Blocks.at(at, height), text, size)
 
 
 func _draw_floor() -> void:
@@ -214,23 +185,12 @@ func _draw_rooms() -> void:
 		var middle: Vector2 = FloorGrid.middle(spa.gear_of(room)[1])
 		_rooms[index].position = Blocks.at(middle)
 		_rooms[index].show_room(room, spa.balance)
-		# A toalha quem pede é a pessoa, com a paciência ao lado.
-		if not room.wants_towel:
-			_say(middle, 1.7, NEEDS[room.need(spa.balance)])
 	_rooms.resize(spa.rooms.size())
 	_house.lay(spa.rooms)
 
 
 func _draw_work() -> void:
 	_work.show_work(spa.work_plot, spa.work_is_up)
-	if spa.work_plot < 0:
-		return
-	var cells: Array = spa.plan.plot_cells(spa.work_plot)
-	var middle: Vector2 = (FloorGrid.middle(cells[0]) + FloorGrid.middle(cells[-1])) / 2.0
-	_say(middle, 1.3, "obra %d s" % ceili(spa.work_left))
-	if not spa.work_is_up:
-		var front: Vector2 = FloorGrid.middle(spa.plan.front_of(spa.work_plot))
-		_say(front, 0.3, "libere aqui para a obra", 14)
 
 
 func _draw_things() -> void:
@@ -306,7 +266,6 @@ func _draw_helpers() -> void:
 			body.pose("carry" if is_moving else "hold")
 		else:
 			body.pose("walk" if is_moving else "idle")
-		_say(helper.pos, 1.9, TASKS[helper.task], 14)
 
 
 func _draw_clients() -> void:
@@ -318,10 +277,6 @@ func _draw_clients() -> void:
 		if not _clients.has(client.id):
 			_clients[client.id] = _new_body(CLIENTS[client.habit])
 		_show_client(client, _clients[client.id])
-		# Dentro da sala quem fala é ela, menos quando a pessoa canta.
-		if client.phase != Client.Phase.BATHING or Habits.is_singing(spa, client):
-			var line: String = " ".join([HABITS[client.habit], _wish_of(client)])
-			_say(client.pos, 1.9, line.strip_edges())
 
 
 func _show_client(client: Client, body: Body) -> void:
@@ -340,47 +295,32 @@ func _show_client(client: Client, body: Body) -> void:
 		body.pose("angry" if client.is_angry else "cheer")
 
 
-## O pedido em palavra e a paciência em número: a figura vem com a arte.
-func _wish_of(client: Client) -> String:
-	if client.phase == Client.Phase.LEAVING:
-		if spa.first_in(Thing.Place.CLIENT, client.id) != null:
-			return "LEVA A TOALHA"
-		return "irritado!" if client.is_angry else "feliz"
-	if Habits.is_singing(spa, client):
-		return "canta"
-	if client.phase == Client.Phase.WANTS_TOWEL:
-		return "toalha %d" % ceili(client.patience)
-	if client.phase == Client.Phase.WAITING:
-		if Habits.is_in_doubt(client):
-			return SERVICES[client.wants[0]] + "?"
-		return "%s %d" % [SERVICES[client.wants[0]], ceili(client.patience)]
-	return ""
-
-
-## O que o botão de pegar ou de usar faria agora, para quem joga neste computador.
 func _draw_mark() -> void:
-	var me: Person = _local()
+	var me: Player = mine()
 	_mark.visible = false
 	if me == null:
 		return
-	var parts: PackedStringArray = []
 	for verb: int in [Spa.Verb.GRAB, Spa.Verb.USE]:
-		var target: Vector2i = Reach.target_of(spa, me, verb)
+		var target: Vector2i = Reach.target_of(spa, me.person, verb)
 		if target.x in [Spa.Target.NONE, Spa.Target.FLOOR]:
 			continue
-		parts.append("E" if verb == Spa.Verb.GRAB else "Espaço")
 		_mark.visible = true
 		var height: float = 0.05 if target.x == Spa.Target.THING else 1.3
-		_mark.position = Blocks.at(Reach.spot_of(spa, target, me), height)
-	if Reach.puddle_of(spa, me).x >= 0 or Reach.labor_of(spa, me) >= 0:
-		parts.append("segurar Espaço")
-	_say(me.pos, 1.8, " / ".join(parts), 16)
+		_mark.position = Blocks.at(Reach.spot_of(spa, target, me.person), height)
 
 
-func _local() -> Person:
+## A pessoa deste computador, ou nulo com o spa parado atrás do menu.
+func mine() -> Player:
 	for player: Player in players:
 		if player.input.is_multiplayer_authority():
-			return player.person
+			return player
+	return null
+
+
+func player_with(id: int) -> Player:
+	for player: Player in players:
+		if player.person.id == id:
+			return player
 	return null
 
 

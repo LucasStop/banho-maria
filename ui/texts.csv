@@ -98,3 +98,98 @@ ENDED_HOST_TEXT,O dia acabou para todos. O seu spa continua como estava.
 ENDED_DROP_TITLE,Você perdeu a conexão
 ENDED_DROP_TEXT,Confira a internet. O seu spa continua como estava.
 ENDED_MENU,Voltar ao menu
+HUD_DAY,Dia {0}
+HUD_DOOR,Porta fechada
+HUD_GAIN,mais {0}
+HUD_HANDS,Nas mãos
+HUD_HERE,Aqui!
+HUD_PAID,Pagou {0}.
+HUD_PAID_TIP,Pagou {0} e deixou {1} de gorjeta.
+HUD_GONE,Foi embora sem pagar.
+HUD_GONE_SINGER,Foi embora sem pagar. Era o seresteiro.
+HUD_GONE_HASTY,Foi embora sem pagar. Era a cliente apressada.
+HUD_GONE_CHILLY,Foi embora sem pagar. Era o friorento.
+HUD_GONE_FICKLE,Foi embora sem pagar. Era a indecisa.
+HUD_GONE_THRIFTY,Foi embora sem pagar. Era o economista.
+HUD_GONE_SLEEPY,Foi embora sem pagar. Era o dorminhoco.
+HUD_LAST_MINUTE,Último minuto! Quem entrar agora ainda pode ser atendido.
+HUD_CLOSED,Porta fechada. Termine quem já está aqui: ninguém perde mais a paciência.
+HUD_FLOOD,A banheira transbordou! Feche a torneira e passe o pano.
+HUD_STUCK,O material da obra não tem onde ficar. Libere o corredor em frente.
+HUD_READY_BATH,A banheira ficou pronta! Já pode receber.
+HUD_READY_SAUNA,A sauna ficou pronta! Já pode receber.
+HUD_READY_MASSAGE,A massagem ficou pronta! Já pode receber.
+HUD_READY_MUD,A sala de lama ficou pronta! Já pode receber.
+HUD_PING,{0} apontou um lugar.
+HUD_JOINED,{0} entrou pela porta.
+HUD_LEFT,{0} caiu da sala. O dia segue.
+DONE_HOST,"Fim do dia {0}: {1} atendidos, {2} irritados, {3}. Enter abre o dia seguinte."
+DONE_GUEST,"Fim do dia {0}: {1} atendidos, {2} irritados, {3}. Quem criou a sala abre o dia seguinte."
+SAVE_LOCKED,Há um spa de uma versão mais nova do jogo. Este não será guardado.
+SAVE_FAILED,Não deu para guardar o spa neste computador.
+TIP_GRAB,"pega, larga e entrega."
+TIP_USE_BEFORE,Segure
+TIP_USE,para usar o que está na sua frente.
+CAPTION_IMPATIENT,Cliente batendo o pé
+CAPTION_SINGING,Seresteiro cantando
+CAPTION_SPILLING,Água caindo no chão
+CAPTION_LAST_MINUTE,Música acelerando
+STEP_OPEN_TAP,Abrir a torneira
+STEP_FILLING,Enchendo
+STEP_CLOSE_TAP,Feche a torneira
+STEP_SALTS,Pôr os sais
+STEP_READY,Pronta
+STEP_EMPTY,Esvaziar
+STEP_DRAINING,Esvaziando
+STEP_WOOD,Pôr lenha
+STEP_STEAM,Jogar água
+STEP_SWEEP,Varrer a cinza
+STEP_HEAT,Mais um balde
+STEP_WAKE,Acordar
+SIGN_STOPPED,Parada
+SIGN_TAKING,Levando a toalha
+ACT_GRAB,Pegar {0}
+ACT_HAND,Passar adiante
+ACT_TAKE_BACK,Pegar a toalha de volta
+ACT_DELIVER,Entregar toalha
+ACT_WASH,Pôr para lavar
+ACT_DRY,Pôr para secar
+ACT_SHELF,Guardar toalha
+ACT_COUNTER,Deixar no balcão
+ACT_WOODPILE,Devolver a lenha
+ACT_WELL,Devolver o balde
+ACT_OPEN_TAP,Abrir torneira
+ACT_CLOSE_TAP,Fechar torneira
+ACT_EMPTY,Esvaziar banheira
+ACT_WAKE,Acordar
+ACT_MOP,Passar o pano
+ACT_SWEEP,Varrer a cinza
+ITEM_TOWEL,toalha
+ITEM_TOWEL_USED,toalha usada
+ITEM_TOWEL_WET,toalha molhada
+ITEM_SALTS,sais
+ITEM_MOP,pano
+ITEM_WOOD,lenha
+ITEM_BUCKET,balde
+HAND_FREE,Mãos livres
+HAND_TOWEL,Toalha limpa
+HAND_TOWEL_USED,Toalha usada
+HAND_TOWEL_WET,Toalha molhada
+HAND_SALTS,Sais
+HAND_MOP,Pano
+HAND_WOOD,Lenha
+HAND_BUCKET,Balde
+INPUT_SPACE,Espaço
+INPUT_MIDDLE,Botão do meio
+INPUT_ARROW_UP,Seta para cima
+INPUT_ARROW_DOWN,Seta para baixo
+INPUT_ARROW_LEFT,Seta para a esquerda
+INPUT_ARROW_RIGHT,Seta para a direita
+INPUT_META,Tecla do sistema
+INPUT_CAPS_LOCK,Fixa maiúsculas
+INPUT_PAGE_UP,Página acima
+INPUT_PAGE_DOWN,Página abaixo
+INPUT_MOUSE_LEFT,Botão esquerdo
+INPUT_MOUSE_RIGHT,Botão direito
+INPUT_MOUSE_BACK,Botão lateral 1
+INPUT_MOUSE_FORWARD,Botão lateral 2
