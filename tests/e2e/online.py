@@ -141,7 +141,14 @@ def main():
     target, mode = arguments[:2]
     ssh(f"if not exist {FOLDER} mkdir {FOLDER}", True)
     files = [os.path.join(WINDOWS, name) for name in os.listdir(WINDOWS)]
-    subprocess.run(["scp", "-qC", "-o", f"ControlPath={SOCKET}", *files, f"{target}:{FOLDER.replace(chr(92), '/')}/"], check=True)
+    upload = ["scp", "-qC", "-o", f"ControlPath={SOCKET}", *files, f"{target}:{FOLDER.replace(chr(92), '/')}/"]
+    # Logo depois de uma rodada o Windows ainda segura o .exe por alguns segundos.
+    for _ in range(5):
+        if subprocess.run(upload, check=False).returncode == 0:
+            break
+        time.sleep(3.0)
+    else:
+        raise SystemExit("FALHOU: o Windows não aceitou os arquivos")
     script = f"%USERPROFILE%\\{FOLDER}\\run.cmd"
     ssh(f'schtasks /create /f /tn {TASK} /sc once /st 00:00 /it /tr "{script}"', True)
     try:

@@ -32,7 +32,18 @@ Protótipo cinza com uma banheira, a lavanderia, uma obra e dois jogadores a 100
 | Maior estado enviado | 515 bytes; 780 bytes num spa com 6 salas, 4 pessoas e 3 ajudantes |
 | Quem hospeda cai | o convidado vê o aviso em até 5 s |
 
-O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. O teste também leva uma obra e uma contratação pedidas pelo convidado com o dia aberto. Ainda não testado: três e quatro jogadores, e redes diferentes.
+O medidor foi provado com um deslocamento proposital de 3 m ou mais, que ele reprova. O teste também leva uma obra e uma contratação pedidas pelo convidado com o dia aberto. Quatro robôs num dia curto também terminam iguais, com pior salto de 0,22 m (`two_players.sh four`).
+
+**Resultado em 2026-12-27: aprovado pela internet.** Um robô no Mac e outro num Windows em outra rede, na mesma sala pela Epic, sem mexer no roteador (`tests/e2e/online.py`):
+
+| Rodada | Resultado |
+|---|---|
+| Dia 1 inteiro, Mac hospeda | 8 atendidos, 0 irritados, R$ 237 e os mesmos objetos nos dois; pior salto 0,15 m; 72 ms de ida e volta |
+| Dia curto, Mac hospeda | igual nos dois lados; pior salto 0,14 m |
+| Dia curto, Windows hospeda | igual nos dois lados; pior salto 0,15 m |
+| Quedas, 3 de cada | o dia segue quando o convidado cai; quem hospeda cai e o aviso chega em 4,9 a 5,3 s |
+
+Ainda não testado: três ou quatro computadores pela internet, e a retransmissão da Epic (`relay`).
 
 ## Consequências
 - **Positivas:** regras testáveis sem abrir cena; gravar, entrar no meio e testar usam o mesmo estado.
