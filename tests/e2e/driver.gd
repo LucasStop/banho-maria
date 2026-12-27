@@ -174,6 +174,8 @@ func _grow() -> void:
 	var spa: Spa = _arena.spa
 	if multiplayer.is_server():
 		spa.work_left = minf(spa.work_left, WORK_SECONDS)
+	elif multiplayer.get_unique_id() != _guest:
+		return
 	elif _ticks == BUILD_AT:
 		_main.link.ask(Spa.Verb.BUILD, Vector2i(Room.Kind.BATH, 2))
 	elif _ticks == HIRE_AT:
@@ -206,7 +208,14 @@ func _finish() -> void:
 	var rtt: int = floori(NetworkTimeSynchronizer.rtt * 1000.0)
 	var result: Array = [spa.served, spa.angry, spa.money, hash(kept)]
 	print("E2E result served=%d angry=%d money=%d things=%d" % result, _spa_size())
-	print("E2E taken host=%d guest=%d" % [_taken.get(1, 0), _taken.get(_guest, 0)])
+	# O convidado que menos pegou: um só cujos pedidos não chegam já reprova.
+	var guests: Array = (
+		spa
+		. people
+		. filter(func(one: Person) -> bool: return one.id != 1)
+		. map(func(one: Person) -> int: return _taken.get(one.id, 0))
+	)
+	print("E2E taken host=%d guest=%d" % [_taken.get(1, 0), guests.min() if guests else 0])
 	print("E2E bytes %d" % _main.link.worst_bytes)
 	var facts: Array = [_meter.worst, _raw.worst, rtt, floori(_frame_usec / 1000.0)]
 	print("E2E done worst=%.3f raw=%.3f rtt_ms=%d frame_ms=%d" % facts)

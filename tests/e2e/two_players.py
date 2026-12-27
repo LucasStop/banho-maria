@@ -5,6 +5,7 @@
   two_players.py day     o dia 1 inteiro, 5 minutos (roda à parte, antes de fechar versão)
   two_players.py jump    desloca o convidado 3 m ou mais: o medidor tem de pegar
   two_players.py drops   cai o convidado e o dia segue; cai quem hospeda e o aviso aparece
+  two_players.py four    quatro pessoas num dia curto; um salto reprova
   two_players.py report  como o primeiro, mas salto só é relatado (CI: depende da máquina)
 
 Cada instância é `driver.tscn`. Só encerra processos que ele mesmo criou.
@@ -80,31 +81,32 @@ def values(process, pattern):
     return [found.group(1) for line in process.log if (found := re.search(pattern, line))]
 
 
-def open_room(*extra):
-    """Abre o proxy, quem hospeda e o convidado."""
+def open_room(*extra, guests=1):
+    """Abre o proxy, quem hospeda e os convidados."""
     host_port, proxy_port = free_port(), free_port()
     proxy = spawn(
         sys.executable, "-u", PROXY, "--port", str(proxy_port),
         "--target", f"127.0.0.1:{host_port}", "--delay-ms", str(DELAY_MS),
     )  # fmt: skip
     expect(proxy, "proxy em")
-    host = game("--host", "--players=2", f"--port={host_port}", *extra)
+    host = game("--host", f"--players={guests + 1}", f"--port={host_port}", *extra)
     expect(host, "E2E up")
-    guest = game("--join=127.0.0.1", f"--port={proxy_port}")
-    for process in (host, guest):
-        expect(process, "E2E day players=2")
-    return host, guest
+    joined = [game("--join=127.0.0.1", f"--port={proxy_port}") for _ in range(guests)]
+    for process in (host, *joined):
+        expect(process, f"E2E day players={guests + 1}")
+    return host, *joined
 
 
-def play(limit, *extra):
-    return judge(*open_room(*extra), limit, 2 * DELAY_MS)
+def play(limit, *extra, guests=1, least_taken=3):
+    host, *joined = open_room(*extra, guests=guests)
+    return judge(host, joined, limit, 2 * DELAY_MS, least_taken)
 
 
-def judge(host, guest, limit, least_rtt):
+def judge(host, guests, limit, least_rtt, least_taken=3):
     """Espera o fim do dia e devolve as falhas e as linhas de salto de cada lado."""
     failures, jumps, results = [], [], []
     end = time.monotonic() + limit
-    for role, process in (("host", host), ("convidado", guest)):
+    for role, process in (("host", host), *(("convidado", guest) for guest in guests)):
         try:
             code = process.wait(max(0.1, end - time.monotonic()))
         except subprocess.TimeoutExpired:
@@ -130,8 +132,8 @@ def judge(host, guest, limit, least_rtt):
             failures.append(f"{role}: a obra ou a contratação pedida pelo convidado não aconteceu: {result}")
         # Sem isto, um convidado cujos pedidos nunca chegam passaria por prova.
         taken = values(process, r"E2E taken.* guest=(\d+)")
-        if not taken or int(taken[0]) < 3:
-            failures.append(f"{role}: o convidado pegou {taken} objetos, esperado ao menos 3")
+        if not taken or int(taken[0]) < least_taken:
+            failures.append(f"{role}: o convidado pegou {taken} objetos, esperado ao menos {least_taken}")
         worst = values(process, r"done worst=([\d.-]+)")
         raw = values(process, r"raw=([\d.-]+)")
         rtt = values(process, r"rtt_ms=(\d+)")
@@ -141,8 +143,8 @@ def judge(host, guest, limit, least_rtt):
         print(f"{role}: pior salto {worst} m na tela e {raw} m antes de suavizar, ida e volta {rtt} ms, maior quadro {frame} ms, maior estado {size} bytes")
         if role == "convidado" and (not rtt or int(rtt[0]) < least_rtt):
             failures.append(f"latência medida {rtt} ms, esperada ao menos {least_rtt} ms")
-    if results[0] != results[1]:
-        failures.append(f"os dois lados terminaram diferentes: {results}")
+    if any(result != results[0] for result in results):
+        failures.append(f"os lados terminaram diferentes: {results}")
     return failures, jumps
 
 
@@ -171,7 +173,7 @@ def drops():
 
 def main():
     mode = " ".join(sys.argv[1:])
-    if mode not in ("", "day", "jump", "drops", "report"):
+    if mode not in ("", "day", "jump", "drops", "four", "report"):
         raise SystemExit(__doc__)
     started = time.monotonic()
     jumps = []
@@ -180,6 +182,9 @@ def main():
             failures = drops()
         elif mode == "day":
             failures, jumps = play(430.0)
+        elif mode == "four":
+            # Quatro disputam as mesmas tarefas: cada um pega menos.
+            failures, jumps = play(140.0, "--e2e-seconds=60", guests=3, least_taken=1)
         else:
             extra = ["--e2e-jump"] if mode == "jump" else []
             failures, jumps = play(110.0, "--e2e-seconds=35", *extra)
@@ -189,7 +194,7 @@ def main():
             process.wait()
     for line in jumps:
         print("SALTO:", line)
-    if mode in ("", "day"):
+    if mode in ("", "day", "four"):
         failures += jumps
     elif mode == "jump":
         for role in ("host", "convidado"):
