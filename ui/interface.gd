@@ -12,6 +12,7 @@ const DESIGN_HEIGHT: float = 1080.0
 const DESIGN_WIDTH: float = 1440.0
 ## Uma linha por tela.
 const SCREENS: Dictionary[StringName, String] = {
+	&"license": "res://ui/screens/license_screen.gd",
 	&"menu": "res://ui/screens/menu_screen.gd",
 	&"friends": "res://ui/screens/friends_screen.gd",
 	&"room": "res://ui/screens/room_screen.gd",
@@ -20,6 +21,9 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"build": "res://ui/screens/build_screen.gd",
 	&"result": "res://ui/screens/result_screen.gd",
 	&"office": "res://ui/screens/office_screen.gd",
+	&"options": "res://ui/screens/options_screen.gd",
+	&"read": "res://ui/screens/read_screen.gd",
+	&"support": "res://ui/screens/support_screen.gd",
 }
 ## Teto do texto dos cartões, que não têm para onde crescer.
 const CARD_TEXT_MAX: float = 1.1
@@ -57,7 +61,7 @@ func _ready() -> void:
 	get_window().size_changed.connect(_fit)
 	_fit()
 	if _menu:
-		go(&"menu")
+		go(&"menu" if _options.license == LicenseScreen.VERSION else &"license")
 
 
 func _exit_tree() -> void:

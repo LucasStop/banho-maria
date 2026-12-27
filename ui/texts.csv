@@ -127,6 +127,7 @@ SAVE_LOCKED,Há um spa de uma versão mais nova do jogo. Este não será guardad
 SAVE_FAILED,Não deu para guardar o spa neste computador.
 TIP_GRAB,"pega, larga e entrega."
 TIP_USE_BEFORE,Segure
+TIP_TAP,Aperte
 TIP_USE,para usar o que está na sua frente.
 CAPTION_IMPATIENT,Cliente batendo o pé
 CAPTION_SINGING,Seresteiro cantando
@@ -270,3 +271,60 @@ HELPER_WOOD_TEXT,Mantém a sauna quente.
 HELPER_HIRED,Contratado
 HELPER_LOCKED,Precisa de uma sauna
 HELPER_PRICE,{0} {1}
+MENU_OPTIONS,Abrir opções
+MENU_HELP,Falar com a gente
+COMMON_ON,Ligado
+COMMON_OFF,Desligado
+OPT_TITLE,Opções
+OPT_TAB_SOUND,Som
+OPT_TAB_GAME,Jogo
+OPT_TAB_KEYBOARD,Teclado
+OPT_TAB_PAD,Controle
+OPT_TAB_ABOUT,Sobre
+OPT_VOL_ALL,Volume geral
+OPT_VOL_FX,Efeitos
+OPT_VOL_MUSIC,Música
+OPT_CAPTIONS,Legendas de sons importantes
+OPT_TEXT_SIZE,Tamanho do texto
+OPT_REDUCE,Reduzir movimento
+OPT_FULL,Tela cheia
+OPT_ABOUT_NAME,Banho-Maria {0}
+OPT_ABOUT,"Feito pela Draft Take. Arte, som e código feitos com ajuda de IA."
+OPT_READ_LICENSE,Ler a licença
+OPT_READ_NOTICES,Ler avisos de terceiros
+OPT_NO_FILE,Os avisos vêm com o pacote do jogo e não estão nesta cópia.
+OPT_WALK,Andar
+OPT_LISTENING,Aperte uma tecla
+OPT_LISTENING_PAD,Aperte um botão
+OPT_LISTEN_HELP,Ouvindo: aperte a tecla nova. Esc cancela.
+OPT_LISTEN_HELP_PAD,Ouvindo: aperte o botão novo. {0} cancela.
+OPT_CONFLICT,A tecla {0} já está em “{1}”. Troque as duas ou cancele.
+OPT_CONFLICT_PAD,Esse botão já está em “{0}”. Troque os dois ou cancele.
+OPT_SWAP,Trocar as duas
+OPT_RESTORE,Restaurar padrão
+OPT_RESTORED,Padrão restaurado.
+HELP_TITLE,Fale com a gente
+HELP_OPENED,"O formulário abriu no seu navegador. Serve para pedir ajuda, avisar de erro ou mandar ideia."
+HELP_FAILED,O navegador não abriu. Copie o endereço e abra você.
+HELP_COPY,Copiar endereço
+HELP_COPIED,Endereço copiado
+HELP_PRIVACY,Só o nome e a versão do jogo vão junto. Deixar contato é opcional.
+HELP_RETRY,Tentar abrir de novo
+OPT_USE,Usar
+OPT_USE_HOLD,Segurar o botão
+OPT_USE_TAP,"Um toque liga, outro desliga"
+ACTION_UP,Andar para cima
+ACTION_DOWN,Andar para baixo
+ACTION_LEFT,Andar à esquerda
+ACTION_RIGHT,Andar à direita
+ACTION_GRAB,Pegar e largar
+ACTION_USE,Usar
+ACTION_DASH,Correr
+ACTION_POINT,Apontar um lugar
+ACTION_BUILD,Escolher obra
+ACTION_PAUSE,Pausar
+LICENSE_TITLE,Antes de abrir o spa
+LICENSE_USE,"Banho-Maria é um jogo da Draft Take. Você pode instalar e jogar de graça, mas não pode vender o jogo nem publicar os arquivos em outro lugar."
+LICENSE_ONLINE,"O jogo online usa os serviços da Epic. Para achar a sala, a Epic recebe um identificador anônimo deste computador e dados técnicos da conexão. Não pedimos nome, e-mail nem conta."
+LICENSE_AS_IS,"O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre."
+LICENSE_ACCEPT,Aceitar e jogar

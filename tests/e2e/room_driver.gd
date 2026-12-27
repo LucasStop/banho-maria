@@ -189,7 +189,9 @@ func _type_code(code: String) -> void:
 func _leave_day(warning: String) -> void:
 	await _press(KEY_ESCAPE, JOY_BUTTON_START)
 	_check("a pausa", _ui.dialog is PauseDialog)
-	await _press(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
+	# Sair é o último dos quatro botões.
+	for step: int in 3:
+		await _press(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
 	await _accept()
 	_check("a pergunta", _ui.dialog != null and _ui.dialog.body.key == warning)
 	await _press(KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT)

@@ -23,8 +23,19 @@ func _build(title_key: String, body_key: String, args: Array, _kind: Notice.Kind
 static func open(ui: Interface) -> void:
 	var box: PauseDialog = PauseDialog.new(ui.main.session != null)
 	box.add_action("PAUSE_RESUME", Callable(), &"PrimaryButton")
+	box.add_action("MENU_OPTIONS", ui.go.bind(&"options", {"paused": true}))
+	box.add_action("MENU_HELP", ui.go.bind(&"support", {"paused": true}))
 	box.add_action("PAUSE_LEAVE", ask_leave.bind(ui), &"DangerButton")
 	ui.show_dialog(box)
+
+
+## De volta de uma tela aberta pela pausa ou pelo menu.
+static func leave_to(ui: Interface, data: Dictionary) -> void:
+	if data.get("paused", false):
+		ui.go(&"hud")
+		open(ui)
+	else:
+		ui.go(&"menu")
 
 
 static func ask_leave(ui: Interface) -> void:

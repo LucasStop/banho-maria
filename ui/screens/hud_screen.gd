@@ -235,7 +235,9 @@ func _new_tip(action: StringName) -> PanelContainer:
 	var line: HBoxContainer = HBoxContainer.new()
 	box.add_child(line)
 	if action == &"use":
-		line.add_child(UiKit.one_line("TIP_USE_BEFORE"))
+		line.add_child(
+			UiKit.one_line("TIP_TAP" if Options.current.toggle_use else "TIP_USE_BEFORE")
+		)
 	line.add_child(Prompt.new(action))
 	line.add_child(UiKit.one_line("TIP_USE" if action == &"use" else "TIP_GRAB"))
 	return box

@@ -259,7 +259,7 @@ Uma atualização para cada data comemorativa (Halloween, Natal, Ano-Novo, Dia d
 - Guarda (proposta): dia, dinheiro, parcelas, salas e terrenos, obra em andamento, funcionários.
 
 ## 11. Acessibilidade (proposta)
-- Teclas e botões configuráveis; segurar ou alternar para usar.
+- Teclas e botões configuráveis; segurar ou alternar para usar. Alternando, pegar, largar ou abrir um menu desliga.
 - Pedido em figura e nome; paciência em forma e número, nunca só em cor.
 - Reduzir movimento, tamanho do texto, legendas para sons importantes.
 - O fácil serve para jogar com calma.

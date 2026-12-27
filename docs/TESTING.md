@@ -69,7 +69,7 @@ Critério completo no [PRD](PRD.md). Os arquivos dos marcos V, L e D são planej
 | US-12 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-13 | Quatro primos | `tests/ui/primos_test.gd`, `tests/game/lobby_test.gd` (dois nunca ficam com o mesmo) e revisão manual | componente e manual |
 | US-14 | Spa guardado | `tests/game/save_test.gd`; `tests/ui/telas_test.gd` continua e recomeça pelos botões | integração e migração |
-| US-15 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |
+| US-15 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd`, licença em `tests/ui/telas_test.gd` | integração e componente |
 | US-16 | Massagem | `tests/core/salas_test.gd` | unitário |
 | US-17 | Máscara de lama | `tests/core/salas_test.gd` | unitário |
 | US-18 | História de 10 dias | `tests/core/divida_test.gd`, `tests/ui/cenas_test.gd` | unitário e componente |

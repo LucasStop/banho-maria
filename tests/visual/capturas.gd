@@ -41,6 +41,7 @@ class AsGuest:
 ## Nome do estado, o mesmo de `design/prototypes/telas.html`, e como chegar nele.
 func _states() -> Dictionary[String, Callable]:
 	var found: Dictionary[String, Callable] = {
+		"t00-licenca": func() -> void: _main.ui.go(&"license"),
 		"t01-novo": func() -> void: _main.leave_day(),
 		"t01-salvo": _menu_saved,
 		"t01-apagar":
@@ -65,6 +66,7 @@ func _states() -> Dictionary[String, Callable]:
 	}
 	found.merge(_room_states())
 	found.merge(_day_states())
+	found.merge(_option_states())
 	found.merge(_build_states())
 	found.merge(_office_states())
 	return found
@@ -108,6 +110,41 @@ func _room_states() -> Dictionary[String, Callable]:
 		"t11-anfitriao-saiu": _ended.bind(Session.Reason.HOST_LEFT),
 		"t11-conexao-caiu": _ended.bind(Session.Reason.DROPPED),
 	}
+
+
+func _option_states() -> Dictionary[String, Callable]:
+	return {
+		"t08-som": _options.bind("sound"),
+		"t08-jogo": _options.bind("game"),
+		"t08-teclado": _options.bind("keyboard"),
+		"t08-ouvindo": func() -> void: _options("keyboard").listen(&"use"),
+		"t08-conflito": _clash,
+		"t08-controle": _options.bind("pad"),
+		"t08-sobre": _options.bind("about"),
+		"t08-licenca": func() -> void: _main.ui.go(&"read", {"file": "license_pt.txt"}),
+		"t08-avisos": func() -> void: _main.ui.go(&"read", {"file": "notices.txt"}),
+		"t10-abriu": _support.bind(OK),
+		"t10-nao-abriu": _support.bind(ERR_CANT_OPEN),
+	}
+
+
+func _options(tab: String) -> OptionsScreen:
+	_main.ui.go(&"options", {"tab": tab})
+	return _main.ui.screen as OptionsScreen
+
+
+func _clash() -> void:
+	var screen: OptionsScreen = _options("keyboard")
+	screen.listen(&"grab")
+	var tap: InputEventKey = InputEventKey.new()
+	tap.physical_keycode = KEY_SPACE
+	tap.pressed = true
+	screen._input(tap)
+
+
+func _support(answer: Error) -> void:
+	SupportScreen.opener = func(_address: String) -> Error: return answer
+	_main.ui.go(&"support")
 
 
 func _day_states() -> Dictionary[String, Callable]:
@@ -258,6 +295,9 @@ func _ready() -> void:
 		if args["only"] == "" or id.contains(args["only"]):
 			await _shoot(id, states[id], args["out"], wanted)
 	SpaFile.erase()
+	_leave_room()
+	# Uma função deste arquivo presa numa variável estática derruba a Godot ao fechar.
+	SupportScreen.opener = OS.shell_open
 	# A thread de áudio solta o último som só depois de a cena sair.
 	_main.queue_free()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout

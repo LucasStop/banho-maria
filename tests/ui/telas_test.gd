@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 ## com o controle, sempre pelos botões.
 
 var _file: String = "user://telas_test_%d.json" % OS.get_process_id()
+var _options: String = "user://telas_test_%d.cfg" % OS.get_process_id()
 var _main: Main
 var _pad: bool
 
@@ -12,9 +13,15 @@ func before_test() -> void:
 	SpaFile.path = _file
 	SpaFile.erase()
 	Options.current.cousin = 0
+	# O jogo relê as opções ao abrir: a licença aceita precisa estar no arquivo.
+	Options.path = _options
+	Options.current.license = LicenseScreen.VERSION
+	Options.current.save()
 
 
 func after_test() -> void:
+	DirAccess.remove_absolute(_options)
+	Options.path = ""
 	SpaFile.erase()
 	SpaFile.path = ""
 	Options.current.load_file()
@@ -73,12 +80,34 @@ func _down() -> void:
 	await _press(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
 
 
+## Sair é o último dos quatro botões da pausa.
+func _to_leave() -> void:
+	for step: int in 3:
+		await _down()
+
+
 func _right() -> void:
 	await _press(KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT)
 
 
 func _id() -> StringName:
 	return _main.ui.screen_id
+
+
+## T00: a licença vem antes do menu, uma vez só, e fica guardada.
+func test_the_licence_is_asked_only_once(
+	pad: bool, _test_parameters: Array = [[false], [true]]
+) -> void:
+	DirAccess.remove_absolute(_options)
+	_open(pad)
+	assert_str(_id()).is_equal("license")
+	await _back()
+	assert_str(_id()).is_equal("license")
+	await _accept()
+	assert_str(_id()).is_equal("menu")
+	Options.current.license = ""
+	Options.current.load_file()
+	assert_str(Options.current.license).is_equal(LicenseScreen.VERSION)
 
 
 func test_from_the_menu_to_the_day_with_one_device(
@@ -121,14 +150,14 @@ func test_the_pause_stops_the_day_and_leaving_asks_first(
 	_main.arena._on_tick(1.0, 2)
 	assert_float(_main.arena.spa.clock).is_less(clock)
 	await _pause()
-	await _down()
+	await _to_leave()
 	await _accept()
 	# A confirmação começa no botão que não perde nada.
 	assert_str(_main.ui.dialog.title.key).is_equal("LEAVE_TITLE")
 	await _accept()
 	assert_str(_id()).is_equal("hud")
 	await _pause()
-	await _down()
+	await _to_leave()
 	await _accept()
 	await _right()
 	await _accept()
