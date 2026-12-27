@@ -29,9 +29,10 @@ static func short_day(spa_in: Spa, seconds: float) -> void:
 static func add_room(spa_in: Spa, kind: int, plot: int) -> Room:
 	var room: Room = Room.make(kind, plot)
 	spa_in.rooms.append(room)
+	spa_in.most_rooms += 1
 	for _count: int in spa_in.balance.towels_per_room:
 		var shelf: int = spa_in.station_of(Station.Kind.SHELF)
-		spa_in._add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, shelf)
+		spa_in.add_thing(Thing.Kind.TOWEL).give(Thing.Place.STATION, shelf)
 	spa_in.refresh_grid()
 	return room
 

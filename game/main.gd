@@ -102,7 +102,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var is_over: bool = arena.spa.phase == Spa.Phase.DONE
 	if key.keycode == KEY_ENTER and is_over and multiplayer.is_server():
-		arena.spa.start_day(arena.spa.day + 1)
+		Office.open_day(arena.spa)
 	var order: int = key.keycode - KEY_1
 	if order >= 0 and order < Spa.HIRABLE.size():
 		arena.hire(Spa.HIRABLE[order])

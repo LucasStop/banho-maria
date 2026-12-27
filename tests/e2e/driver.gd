@@ -116,6 +116,7 @@ func _enter() -> void:
 			Bench.short_day(_arena.spa, argument.get_slice("=", 1).to_float())
 	_guest = _arena.spa.people[1].id
 	_arena.spa.money = PURSE
+	_arena.spa.paid = 1
 	print("E2E day players=%d" % _arena.players.size())
 
 

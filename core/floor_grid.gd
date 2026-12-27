@@ -52,6 +52,8 @@ func steps(from: Vector2i, to: Vector2i) -> int:
 
 ## Um passo de quem anda sozinho até o meio de uma casa.
 func walk(at: Vector2, to: Vector2i, distance: float) -> Vector2:
+	if not is_open(cell_at(at)):
+		return _step_out(at, distance)
 	var path: Array[Vector2i] = _paths.get_id_path(cell_at(at), to)
 	if path.is_empty():
 		return at
@@ -65,7 +67,10 @@ func walk(at: Vector2, to: Vector2i, distance: float) -> Vector2:
 
 
 ## Move um corpo quadrado de meia largura `half` e para na parede, um eixo por vez.
+## Quem ficou onde fechou, numa sala demolida, sai para a casa livre ao lado.
 func slide(at: Vector2, by: Vector2, half: float) -> Vector2:
+	if not _fits(at, half):
+		return _step_out(at, by.length())
 	var to: Vector2 = Vector2(at.x + by.x, at.y)
 	if not _fits(to, half):
 		to.x = at.x
@@ -88,6 +93,11 @@ func nearest(from: Vector2i, accepts: Callable) -> Vector2i:
 				seen[cell + side] = true
 				line.append(cell + side)
 	return Vector2i(-1, -1)
+
+
+func _step_out(at: Vector2, distance: float) -> Vector2:
+	var free: Vector2i = nearest(cell_at(at), func(_cell: Vector2i) -> bool: return true)
+	return at if free.x < 0 else at.move_toward(middle(free), distance)
 
 
 func _fits(at: Vector2, half: float) -> bool:

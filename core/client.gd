@@ -11,6 +11,8 @@ var pos: Vector2 = Vector2.ZERO
 ## Serviços que faltam, na ordem, em `Room.Kind`.
 var wants: Array[int] = []
 var patience: float = 0.0
+## Com quanta chegou: depende da dificuldade do dia.
+var patience_most: float = 1.0
 ## Segundos que faltam na sala.
 var wait: float = 0.0
 ## Índice da sala, ou -1.
@@ -23,7 +25,7 @@ func _init(in_id: int = 0) -> void:
 
 
 func fields() -> PackedStringArray:
-	return ["id", "phase", "pos", "wants", "patience", "wait", "room", "is_angry"]
+	return ["id", "phase", "pos", "wants", "patience", "patience_most", "wait", "room", "is_angry"]
 
 
 func is_waiting() -> bool:

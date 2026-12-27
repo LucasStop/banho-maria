@@ -122,7 +122,7 @@ static func plot_near(spa: Spa, person: Person) -> int:
 	var best_gap: float = INF
 	for plot: int in Spa.PLOTS:
 		var gap: float = person.pos.distance_to(FloorGrid.middle(spa.plan.front_of(plot)))
-		if spa.is_free(plot) and gap < best_gap:
+		if Works.is_free(spa, plot) and gap < best_gap:
 			best = plot
 			best_gap = gap
 	return best

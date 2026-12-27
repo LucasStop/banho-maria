@@ -77,6 +77,9 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 6. Sala repetida é permitida; cada uma vale por si (proposta).
 7. **Nenhum caminho sem saída (proposta):** com qualquer obra em qualquer terreno, toda sala, a recepção e a lavanderia continuam alcançáveis, com passagem de pelo menos 1,5 m. Um teste confere todas as combinações.
 8. Não dá para demolir sala com cliente dentro. Demolir devolve metade do preço (proposta).
+   - Também não dá com cliente a caminho dela, nem quando é a única sala (proposta).
+   - O que estava na sala vai para o corredor, e quem estava nela sai andando. As toalhas ficam, e refazer a sala não traz outras (proposta).
+   - Cliente que esperava um tipo de sala que deixou de existir aceita outro (proposta).
 
 ### Funcionários
 1. Cada contratado faz **uma tarefa só**, sozinho e sem parar. O resto é de quem joga.
@@ -94,7 +97,8 @@ Cada pessoa leva **uma coisa por vez** (proposta). Dá para deixar no chão, no 
 
 ### Dívida
 1. São 5 parcelas (proposta). Paga-se quando quiser, entre os dias, sem prazo nem castigo.
-2. Cada parcela paga abre um pedaço da história e do spa.
+2. Cada parcela paga abre um pedaço da história e do spa. A sala que ela abre não pode ser construída antes.
+   - Só quem hospeda paga, muda a dificuldade e abre o dia seguinte (proposta, como na T06).
 3. A ameaça do banco é piada: o gerente aparece, ameaça e acaba pedindo um banho.
 4. **10 dias e ritmo próprio (proposta):** cada parcela só pode ser paga a partir de um certo dia. Quem chega ao dia 10 sem quitar ganha dias extras, com clientes do dia 10, até pagar. O final vem com a última parcela.
 
@@ -165,16 +169,18 @@ Todos são proposta e moram em um arquivo de dados.
 "Mãos" é o tempo do dia dividido pelo número de serviços. Um serviço ocupa de 20 a 30 segundos de alguém, então a partir do dia 4 fica apertado sem ajudantes. É a hipótese que o protótipo mede.
 
 ### Conta da dívida
-Dinheiro no fim de cada dia, pagando a parcela no primeiro dia possível e fazendo as três obras, com gorjeta média de 25%. Contratar ajudantes e repetir salas sai da sobra.
+Dinheiro no fim de cada dia, antes de pagar. A conta é feita por `tests/core/divida_test.gd`, com as regras e os preços do jogo. Ela supõe:
+- parcela paga e obra começada assim que dá, sem contratar ajudante nem repetir sala;
+- gorjeta média de 25%;
+- serviços divididos por igual entre os tipos de sala prontos. No dia da obra, a sala nova só atende depois dos 4 minutos.
 
-| Caso | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Fácil, atende 85% | 85 | 87 | 138 | 162 | 329 | 298 | 508 | 364 | 771 | 515 |
-| Médio, atende 70% | 88 | 92 | 147 | 178 | 354 | 332 | 552 | 421 | 840 | 596 |
-| Difícil, atende 55% | 86 | 89 | 141 | 168 | 338 | 311 | 524 | 386 | 797 | 545 |
-| Médio, atende 40% | 50 | 10 | 7 | -61 | -12 | -175 | -117 | -428 | -189 | -628 |
+| Caso | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Fácil, atende 85% | 85 | 191 | 143 | 358 | 298 | 617 | 446 | 858 | 720 |
+| Médio, atende 70% | 88 | 193 | 140 | 376 | 332 | 660 | 499 | 914 | 779 |
+| Difícil, atende 55% | 83 | 193 | 141 | 373 | 318 | 653 | 500 | 915 | 780 |
 
-Valor negativo quer dizer que a parcela ou a obra fica para depois. Quem atende mal ainda termina, só que em dias extras.
+Nos três casos a última parcela é paga no escritório, antes de abrir o dia 10. Ajudantes saem de uma sobra de 20 a 80: contratar cedo pode empurrar uma parcela para o dia seguinte. Quem atende só 40% no médio quita antes de abrir o dia 15.
 
 ## 5. Controles (proposta)
 
