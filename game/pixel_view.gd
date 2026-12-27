@@ -5,6 +5,8 @@ extends SubViewportContainer
 ## cenário; nunca estica (DESIGN.md §3).
 
 const LINES: int = 360
+## O spa inteiro, com as paredes, cabe nesta largura.
+const COLUMNS: int = 600
 const HEIGHT_IN_METERS: float = 11.5
 const ANGLE: Vector3 = Vector3(-50, 0, 0)
 const FAR: float = 160.0
@@ -30,7 +32,7 @@ func _ready() -> void:
 
 
 static func zoom_for(window: Vector2i) -> int:
-	return maxi(1, mini(floori(window.x / 480.0), floori(window.y / float(LINES))))
+	return maxi(1, mini(floori(window.x / float(COLUMNS)), floori(window.y / float(LINES))))
 
 
 ## Mira um ponto do spa. Anda de pixel em pixel, para o cenário parado não tremer.

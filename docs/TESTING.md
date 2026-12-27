@@ -16,7 +16,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 |---|---|---|---|---|---|
 | Regras (`core/`) | Pagamento, paciência, objeto ou dia errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados do spa (`data/`) | Obra que tranca o caminho; dívida impossível | unitário | gdUnit4: `obra_test.gd` procura caminho em toda combinação de salas e obra nos 6 terrenos; `divida_test.gd` simula os 10 dias nas 3 dificuldades | local, PR | Confere que dá para pagar; se é divertido, o playtest diz |
-| Cenas, personagens e funcionários (`game/`) | Objeto inalcançável, funcionário travado | componente, integração | gdUnit4 scene runner; roteiro automático joga um dia sozinho em cada dificuldade | PR | Sensação de correria fica com o playtest |
+| Cenas, personagens e funcionários (`game/`) | Objeto inalcançável, funcionário travado | componente, integração | gdUnit4 scene runner; roteiro automático joga um dia sozinho em cada dificuldade; `pixel_view_test.gd` confere que o spa inteiro cabe em cada formato de janela | PR | Sensação de correria fica com o playtest |
 | Rede e salas (`net/`) | Objeto duplicado, dessincronia, sala que não abre | integração, E2E | duas instâncias da Godot com 100 ms simulados (`tests/e2e/two_players.sh`); quatro, a criar com a sala; `tests/net/` confere sala, estado e pacote ruim | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
@@ -92,6 +92,7 @@ tests/e2e/two_players.sh drops    # cai o convidado, depois cai quem hospeda
 tests/epic_keys.sh          # só o Lucas, porque lê o .env; guarda as chaves em .export/
 tests/online_build.sh       # pacotes de teste para Mac e Windows com as chaves e o robô; não distribuir
 tests/e2e/online.py USUARIO@WINDOWS cross   # sala pela Epic entre dois computadores; `swap`, `day` e `drops`
+godot --path . --resolution 1920x1080 res://tests/visual/art_test.tscn -- <pasta>   # teste de arte: uma captura por pose
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```

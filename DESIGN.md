@@ -24,7 +24,7 @@ Status do design system: aprovado em 2026-12-25 (Lucas).
 | Item | Regra |
 |---|---|
 | Altura interna | 360 linhas, ampliadas por número inteiro com `nearest` |
-| Janela fora de 16:9 | O fator continua inteiro e a câmera mostra mais cenário; nunca estica |
+| Janela fora de 16:9 | O fator continua inteiro e a câmera mostra mais cenário; nunca estica nem corta o spa: cabem sempre 600 colunas |
 | Câmera | Ortográfica, oblíqua, fixa, com o spa inteiro na tela. O protótipo confirma se dá para ler os pedidos |
 | Contorno | 1 pixel externo na cor `outline` |
 | Luz | Manhã, tarde e fim de tarde ao longo do dia, em 4 níveis, sombra de borda dura |
@@ -101,6 +101,8 @@ Estados obrigatórios: padrão, foco, pressionado e desabilitado; carregando e e
 ## 6. Padrões
 - Tudo funciona só com teclado ou só com controle. O foco começa na ação principal.
 - Um botão primário por tela.
+- O HUD do dia fica numa coluna à direita, fora do chão jogável; por isso o spa aparece um pouco à esquerda do centro.
+- Painel tem uma faixa de azulejo rosa e verde-água em cima.
 - Espera de rede mostra texto depois de 300 ms, sempre com opção de cancelar.
 - Só sair no meio do dia e demolir sala pedem confirmação.
 
@@ -120,3 +122,4 @@ Nenhuma tela é prototipada antes da B00 aprovada, nem implementada sem protóti
 
 ## Histórico
 - 2026-12-25: marca escolhida pelo Lucas; primeira versão deste documento.
+- 2026-12-27: largura mínima de 600 colunas na imagem do jogo; HUD em coluna à direita; faixa de azulejo nos painéis.
