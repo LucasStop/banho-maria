@@ -31,7 +31,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 | A08 | Toalhas, baldes, sais e lenha | objeto | fatia | no jogo |
 | A09 | Massagem e óleos | sala | lançamento | no jogo |
 | A10 | Máscara de lama | sala | lançamento | no jogo |
-| A11 | Cenas da história | ilustração | lançamento | a fazer |
+| A11 | Cenas da história | cena no próprio spa, sem arte nova | lançamento | no jogo |
 
 ## Origem e licença
 
