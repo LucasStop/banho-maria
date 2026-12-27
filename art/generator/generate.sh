@@ -8,6 +8,7 @@ blockbench="${BLOCKBENCH:-/Applications/Blockbench.app/Contents/MacOS/Blockbench
 port="${PORT:-9333}"
 art="$root/art/models"
 assets="$root/assets/models"
+people="prancheta bermuda galocha gravata cliente seresteiro apressada friorento indecisa economista dorminhoco ajudante pedreiro"
 if [ -n "${OUT:-}" ]; then art="$OUT" assets="$OUT"; fi
 mkdir -p "$art" "$assets"
 if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
@@ -28,7 +29,7 @@ if [ -z "${OUT:-}" ]; then
 		rm "$file.bak"
 	done
 	# As pessoas passam por game/model_import.gd, que marca as animações que repetem.
-	for name in prancheta cliente; do
+	for name in $people; do
 		sed -i.bak 's|^import_script/path=.*|import_script/path="res://game/model_import.gd"|' "$assets/$name.glb.import"
 		rm "$assets/$name.glb.import.bak"
 		grep -q model_import.gd "$assets/$name.glb.import"
