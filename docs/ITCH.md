@@ -1,6 +1,6 @@
 # Página do itch.io: Banho-Maria
 
-Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2026-12-27 ([editar](https://itch.io/game/edit/5792378), só com a conta do estúdio). **Nada foi publicado.** Antes de mudar um texto, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
+Textos da página para a versão 1.0.0. A página está **no ar** desde 2026-12-27, a pedido do Lucas: https://drafttake.itch.io/spa-heirs ([editar](https://itch.io/game/edit/5792378), só com a conta do estúdio). Antes de mudar um texto, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
 
 ## Configuração
 
@@ -10,7 +10,7 @@ Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2
 | Endereço | `spa-heirs` |
 | Tipo de projeto | Downloadable |
 | Classificação | Game |
-| Estado | Draft |
+| Estado | Public |
 | Preço | No payments (grátis) |
 | Gênero | Simulation |
 | Tags | `co-op`, `management`, `cozy`, `funny`, `brazil`, `voxel`, `casual` |
@@ -21,6 +21,7 @@ Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
 | Capa | `design/store/cover.png`, 630 × 500 |
+| Trailer | https://www.youtube.com/watch?v=oVPWRpNJUng (canal https://www.youtube.com/@drafttake) |
 | Banner | `design/store/banner.png`, 960 × 300 |
 | Capturas | `design/store/1-obra.png` a `5-escritorio.png`, 1920 × 1080, nesta ordem |
 | Tema | BG `#5fb7a8`, BG2 `#fff6e9`, texto `#5b2333`, link `#2c6e8f` |
@@ -89,15 +90,29 @@ Textos da página para a versão 1.0.0. A página existe em **rascunho** desde 2
 >
 > Um jogo do estúdio Draft Take. Achou um problema ou quer contar como foi o dia no spa? Use o botão "Fale com a gente" dentro do jogo ou comente aqui na página.
 
-## Estado do rascunho
+## Publicação
 
-- **No rascunho:** textos, capa, cinco capturas, três GIFs (`design/store/gifs/`), banner, tema, tags, metadados e os três pacotes, cada um marcado com o seu sistema. O SHA-256 foi conferido no navegador antes do envio; os arquivos ainda não foram baixados de volta.
-- **Trailer:** pronto, 35 s, fora do git. Entra em "Gameplay video" depois que o Lucas aprovar e o vídeo estiver no YouTube.
+- **No ar em 2026-12-27:** página, trailer e devlog. Os três pacotes foram baixados da página pública, sem login, e o SHA-256 é igual ao dos pacotes jogados no Mac e no Windows.
+- **Trailer:** 35 s, fora do git.
+
+## Devlog de lançamento (publicado em 2026-12-27)
+
+Endereço: https://drafttake.itch.io/spa-heirs/devlog/1922507/banho-maria-100-o-spa-abriu-a-obra-continua
+
+**Título:** Banho-Maria 1.0.0: o spa abriu, a obra continua
+
+Vocês herdaram um spa e a dívida dele. A primeira versão do Banho-Maria já está disponível, grátis, para Windows, macOS e Linux.
+
+São quatro salas para construir e uma história de dez dias, para 1 a 4 pessoas, sozinho ou online por código de sala. O spa não fecha para reforma: a obra ocupa o corredor enquanto os clientes esperam a toalha.
+
+Se jogar, conte nos comentários quem deixou a banheira transbordar.
 
 ## Antes de publicar
-1. Lucas aprovar a página em rascunho.
+A 1.0.0 foi liberada pelo Lucas em 2026-12-27, com o teste em computador limpo ainda aberto na #34. O resultado da pesquisa de marca (passo 4) não foi registrado. A lista vale para as próximas versões.
+
+1. Lucas aprovar as mudanças da página.
 2. Ler a licença (`ui/legal/license_pt.txt`), escrita sem advogado.
 3. Conferir a declaração de IA com `docs/ASSETS.md`.
-4. Pesquisar "Banho-Maria" e "Spa Heirs" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
+4. Pesquisar "Banho-Maria" e "Spa Heirs" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/).
 5. Se o jogo mudar até lá, rodar `tests/release_build.sh` na `main` e trocar os três pacotes.
 6. Baixar os três pacotes da página e comparar com `shasum -a 256`.
